@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#121212">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -83,12 +83,32 @@ footer.penuh{background:linear-gradient(var(--warna,#333),#121212 80%)}
 .penuh #besar{transform:scale(.82);transition:transform .35s;box-shadow:0 12px 40px #0008}
 .penuh.main #besar{transform:scale(1)}
 #pesan{position:fixed;left:50%;transform:translateX(-50%);bottom:170px;background:#fff;color:#111;padding:8px 14px;border-radius:20px;font-size:.85rem;white-space:nowrap;z-index:9}
+html,body,button,li,div,span,footer,nav,dialog{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
+li{touch-action:pan-y}
+footer:not(.penuh),footer:not(.penuh) *,.penuh #besar,.penuh #besar *,.penuh .info,.penuh .info *,.antre i{touch-action:none}
+li.bagian,.bagian *{touch-action:pan-x pan-y}
+li.bagian{display:block}
+.bagian h2{font-size:1.15rem;margin:14px 0 8px}
+.geser{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}
+.kartu{flex:none;width:130px;background:none;padding:0;text-align:left}
+.kartu .sampul{display:grid;width:130px;height:130px;font-size:2rem;border-radius:10px}
+.kartu b,.kartu small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
+.kartu small,.kepala small{color:#a7a7a7}
+.kolase{flex:none;display:grid;grid-template-columns:1fr 1fr;width:48px;height:48px;border-radius:6px;overflow:hidden}
+.kolase .sampul{width:100%;height:100%;border-radius:0;font-size:.7rem}
+.kolase.satu{grid-template-columns:1fr}
+li.kepala{text-align:center}
+.kepala .kolase,.kepala>.sampul{width:180px;height:180px;margin:0 auto 8px;border-radius:12px;font-size:3rem}
+.aksi button{white-space:nowrap;font-size:.9rem;padding:10px 12px}
+nav button{min-width:0}
 </style>
 </head>
 <body>
 <header><h1 id="judulTab">Lagu</h1><button id="tambah" aria-label="Tambah lagu dari HP">+</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
 <input id="cari" type="search" placeholder="Cari lagu atau artis..." hidden>
-<div class="aksi"><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="hapusPl" hidden>Hapus playlist</button></div>
+<div class="aksi"><button id="putarSemua" hidden>▶&#xFE0E; Putar</button><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="hapusPl" hidden>Hapus playlist</button></div>
 <p id="status" aria-live="polite"></p>
 <p id="infoLirik" style="font-size:.8rem;color:#a7a7a7;margin:0 0 8px"></p>
 <ul id="lagu"></ul>
@@ -110,7 +130,8 @@ footer.penuh{background:linear-gradient(var(--warna,#333),#121212 80%)}
   </div>
 </footer>
 <nav>
-  <button data-tab="" class="on"><span>♫&#xFE0E;</span>Lagu</button>
+  <button data-tab="beranda" class="on"><span>⌂</span>Beranda</button>
+  <button data-tab=""><span>♫&#xFE0E;</span>Lagu</button>
   <button data-tab="favorit"><span>♥&#xFE0E;</span>Favorit</button>
   <button data-tab="playlist"><span>☰</span>Playlist</button>
   <button data-tab="cari"><span>⌕</span>Cari</button>
