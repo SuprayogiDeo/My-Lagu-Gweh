@@ -59,6 +59,23 @@ dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:70vh;border:0;bor
 dialog::backdrop{background:#0009}
 dialog button{display:block;width:100%;text-align:left;background:none}
 dialog b{display:block;padding:4px 14px 10px}
+#tbLirik,#tbAntre,#panel{display:none}
+.penuh #tbLirik,.penuh #tbAntre{display:block}
+.alat{display:flex;justify-content:center;gap:10px}
+footer:not(.penuh) .alat{display:none}
+.penuh.lirik #besar,.penuh.lirik #suka{display:none}
+.penuh.lirik #panel{display:block;flex:1;min-height:180px;overflow:auto;position:relative;font-size:1.45rem;font-weight:700;line-height:1.35}
+#panel p{margin:0;padding:8px 0;color:#777;cursor:pointer}
+#panel p.kini{color:#fff}
+#panel.polos p{color:#ddd;font-size:1.1rem;cursor:default}
+#panel .opsi button{white-space:nowrap;padding:8px 10px}
+#panel .opsi{flex-wrap:wrap;font-size:.85rem;display:flex;gap:8px;padding:12px 0}
+dialog h3{font-size:.85rem;color:#a7a7a7;margin:10px 4px}
+.antre{display:flex;align-items:center;gap:8px;touch-action:pan-y;position:relative;background:#242424}
+.antre span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 4px}
+.antre i{font-style:normal;padding:12px;touch-action:none;cursor:grab}
+dialog .antre button{width:auto}
+textarea{width:100%;height:35vh;background:#121212;color:#fff;border:0;border-radius:10px;padding:10px;font:inherit}
 </style>
 </head>
 <body>
@@ -66,14 +83,17 @@ dialog b{display:block;padding:4px 14px 10px}
 <input id="cari" type="search" placeholder="Cari lagu atau artis..." hidden>
 <div class="aksi"><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="hapusPl" hidden>Hapus playlist</button></div>
 <p id="status" aria-live="polite"></p>
+<p id="infoLirik" style="font-size:.8rem;color:#a7a7a7;margin:0 0 8px"></p>
 <ul id="lagu"></ul>
 <footer>
   <button id="tutup" aria-label="Tutup pemutar">⌄</button>
   <span id="besar" class="sampul">♫</span>
+  <div id="panel"></div>
   <div class="info"><div id="kini">Belum ada lagu diputar</div><div id="artis"></div></div>
   <button id="suka" aria-label="Favorit">♡</button>
   <input id="geser" type="range" min="0" max="100" value="0" aria-label="Posisi lagu">
   <div class="waktu"><span id="lewat">0:00</span><span id="total">0:00</span></div>
+  <div class="alat"><button id="tbLirik">Lirik</button><button id="tbAntre">Antrean</button></div>
   <div class="kontrol">
     <button id="acak">Acak</button>
     <button id="prev" aria-label="Sebelumnya">⏮&#xFE0E;</button>
