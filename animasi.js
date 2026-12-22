@@ -99,3 +99,31 @@ function gantiGeser(dx,ganti){
     gerak(bagianGeser(),-s*jauh,0,{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'},[0,1]);
   };
 }
+
+// ---- menu, antrean, buat playlist: tarik turun untuk menutup ----
+const lembar=$('menu');
+let l=null;
+lembar.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  l=e.touches.length===1&&!e.target.closest('i,textarea,input:not([type=checkbox])')?{x:t.clientX,y:t.clientY,t:e.timeStamp,atas:lembar.scrollTop<=0,d:0,aktif:false}:null;
+},{passive:true});
+lembar.addEventListener('touchmove',e=>{
+  if(!l)return;
+  const dx=e.touches[0].clientX-l.x, dy=e.touches[0].clientY-l.y;
+  if(!l.aktif){
+    if(Math.hypot(dx,dy)<6)return;
+    if(!l.atas||dy<=Math.abs(dx))return l=null;
+    l.aktif=true; lembar.style.transition='none';
+  }
+  e.preventDefault(); l.d=Math.max(0,dy); lembar.style.transform=`translateY(${l.d}px)`;
+},{passive:false});
+function lepasLembar(e){
+  if(!l?.aktif)return l=null;
+  const tutup=e.type==='touchend'&&(l.d>120||(l.d>40&&l.d/(e.timeStamp-l.t)>.5));
+  l=null; lembar.style.transition=''; lembar.offsetWidth; lembar.style.transform='';
+  if(tutup)lembar.close();
+}
+lembar.addEventListener('touchend',lepasLembar);
+lembar.addEventListener('touchcancel',lepasLembar);
+// isi layar berganti (langkah playlist) dengan pudar halus
+new MutationObserver(()=>{if(lembar.open&&!hemat()&&lembar.className==='layar')for(const e of lembar.children)e.animate([{opacity:0},{opacity:1}],220)}).observe(lembar,{childList:true});

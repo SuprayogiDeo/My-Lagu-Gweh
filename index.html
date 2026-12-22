@@ -132,6 +132,10 @@ dialog.layar{height:100%;max-height:100%;border-radius:0;padding-top:calc(14px +
 dialog .pilih b{padding:0}
 dialog .pilih input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:#ff5c7a}
 .layar,.layar *{touch-action:pan-y}
+.penuh.lirik #panel{-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent)}
+dialog{transition-duration:.3s;transition-timing-function:cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+dialog::backdrop{opacity:0;transition:opacity .3s,overlay .3s allow-discrete,display .3s allow-discrete}
+dialog[open]::backdrop{opacity:1}
 </style>
 </head>
 <body>
