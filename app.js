@@ -154,14 +154,14 @@ function play(id){
 }
 function step(d){
   const ada=new Set(allSongs().map(s=>s.id)); order=order.filter(i=>ada.has(i)); if(!order.length)return;
-  if(!navigator.onLine){
-    const n=order.length, mulai=order.indexOf(cur);
-    for(let k=1;k<=n;k++){const id=order[((mulai+d*k)%n+n)%n];if(bisa(allSongs().find(s=>s.id===id)))return play(id)}
-    return lompat();
-  }
   let i=order.indexOf(cur)+d;
   if(shuffle&&i>=order.length){kocok(order);if(order.length>1&&order[0]===cur)order.push(order.shift());i=0}
-  play(order[(i+order.length)%order.length]);
+  const n=order.length;
+  for(let k=0;k<n;k++){
+    const id=order[((i+d*k)%n+n)%n];
+    if(navigator.onLine||bisa(allSongs().find(s=>s.id===id)))return play(id);
+  }
+  lompat();
 }
 function toggle(){
   if(!cur){queue=shown().map(s=>s.id);susun();return play(order[0])}
