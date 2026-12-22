@@ -162,6 +162,13 @@ function menu(s){
   judul.textContent=s.title; m.replaceChildren(judul);
   const item=(teks,fn)=>m.append(btn(teks,teks,async()=>{m.close();await fn()}));
   item(favorit.has(s.id)?'♥ Hapus dari favorit':'♡ Tambah ke favorit',()=>suka(s.id));
+  if(!s.isBank)item('🗑 Hapus lagu dari HP',async()=>{
+    if(!confirm('Hapus "'+s.title+'"?'))return;
+    await req(store('songs','readwrite').delete(s.id));
+    antre=antre.filter(x=>x!==s.id);
+    if(cur===s.id){audio.pause();audio.removeAttribute('src');audio.load();cur=null;tulis('terakhir',null)}
+    await load(); tampilKini();
+  });
   if(cur!==null){
     item('⇥ Putar berikutnya',()=>{antre.unshift(s.id);ingat()});
     item('≡ Tambah ke antrean',()=>{antre.push(s.id);ingat()});
@@ -173,13 +180,6 @@ function menu(s){
     if(i>0)item('↑ Naikkan urutan',()=>{[l.ids[i-1],l.ids[i]]=[l.ids[i],l.ids[i-1]];return saveList(l)});
     item('✕ Keluarkan dari playlist',()=>{l.ids=l.ids.filter(x=>x!==s.id);return saveList(l)});
   }
-  if(!s.isBank)item('🗑 Hapus lagu dari HP',async()=>{
-    if(!confirm('Hapus "'+s.title+'"?'))return;
-    await req(store('songs','readwrite').delete(s.id));
-    antre=antre.filter(x=>x!==s.id);
-    if(cur===s.id){audio.pause();audio.removeAttribute('src');audio.load();cur=null;tulis('terakhir',null)}
-    await load(); tampilKini();
-  });
   item('Batal',()=>{});
   m.className='';m.showModal();
 }
@@ -205,6 +205,7 @@ function rak(nama,songs){
   li.append(elemen('h2','',nama),g); li.dataset.k=songs.map(s=>s.id).join();
   for(const s of songs){
     const b=btn('','Putar '+s.title,()=>putar(songs.map(x=>x.id),s.id),'kartu');
+    b.oncontextmenu=e=>{e.preventDefault();menu(s)};
     b.append(sampul(s),elemen('b','',s.title),elemen('small','',s.artist||'Lagu dari HP')); g.append(b);
   }
   return li;
@@ -231,7 +232,7 @@ function render(){
   if(cur!==lirikId)tampilLirik();
   $('suka').textContent=f?'♥':'♡'; $('suka').classList.toggle('on',f);
   $('judulTab').textContent=l?l.name:{beranda:'Beranda','':'Lagu',favorit:'Favorit',playlist:'Playlist',cari:'Cari',offline:'Tersimpan offline'}[view];
-  $('cari').hidden=view!=='cari'; $('baru').hidden=!daftar; $('hapusPl').hidden=$('ubahPl').hidden=$('tambahLagu').hidden=!l;
+  $('cari').hidden=view!=='cari'; $('baru').hidden=$('hapusPl').hidden=$('ubahPl').hidden=$('tambahLagu').hidden=true;
   const tab=l||view==='offline'?'playlist':view;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const berkepala=!!l||view==='favorit'||view==='offline';
@@ -244,8 +245,9 @@ function render(){
   }else if(daftar){
     $('acakSemua').hidden=true;
     const ikon=t=>Object.assign(document.createElement('span'),{className:'sampul',textContent:t});
-    isi=[baris(ikon('↓'),'Tersimpan offline',allSongs().filter(bisa).length+' lagu',()=>buka('offline')),
-      ...lists.map(p=>{const li=baris(kolase(cariLagu(p.ids),p.foto),p.name,p.ids.length+' lagu',()=>buka(p.id));li.dataset.k=p.id;return li})];
+    isi=[baris(ikon('+'),'Buat playlist baru','Beri nama, lalu tambah lagu',()=>buatPlaylist([])),
+      baris(ikon('↓'),'Tersimpan offline',allSongs().filter(bisa).length+' lagu',()=>buka('offline')),
+      ...lists.map(p=>{const li=baris(kolase(cariLagu(p.ids),p.foto),p.name,p.ids.length+' lagu',()=>buka(p.id));li.dataset.k=p.id;li.append(btn('⋮','Menu '+p.name,()=>menuPlaylist(p.id),'titik'));return li})];
   }else{
     const items=shown(); $('acakSemua').hidden=!items.length;
     isi=items.map(s=>{
@@ -258,11 +260,19 @@ function render(){
       return li;
     });
   }
-  if(berkepala&&isi.length){
+  if(l||berkepala&&isi.length){
     const items=shown(), menit=Math.round(items.reduce((n,s)=>n+(durasi[s.id]||0),0)/60);
     const li=elemen('li','bagian kepala');
     li.dataset.k=view; li.append(kolase(items,l?.foto),elemen('small','',items.length+' lagu'+(menit?' · '+menit+' menit':'')));
-    isi.unshift(li); $('putarSemua').hidden=false;
+    if(l)li.append(btn('+ Tambah lagu','Tambah lagu',()=>pilihLagu(current()),'pil'),btn('⋮','Menu playlist',()=>menuPlaylist(view),'titik'));
+    isi.unshift(li); $('putarSemua').hidden=!items.length;
+  }
+  if(l){
+    const saran=allSongs().filter(s=>!l.ids.includes(s.id)).slice(0,5);
+    if(saran.length){
+      const li=elemen('li','bagian'); li.dataset.k='saran'+l.id;
+      li.append(elemen('h2','','Disarankan'),...saran.map(s=>barisPilih(s,l.id))); isi.push(li);
+    }
   }
   pasang($('lagu'),isi);
   document.querySelectorAll('.geser').forEach((e,i)=>e.scrollLeft=posisi[i]||0);
@@ -339,41 +349,57 @@ $('file').onchange=async e=>{
   }catch{alert('Lagu gagal disimpan. Cek ruang penyimpanan HP.')}
   e.target.value=''; await load(); hitungDurasi();
 };
-$('baru').onclick=()=>buatPlaylist([]);
-$('tambahLagu').onclick=()=>pilihLagu(current());
 function bukaLayar(...isi){const m=$('menu');m.replaceChildren(...isi);m.className='layar';if(!m.open)m.showModal();m.scrollTop=0}
-// langkah 1: nama dan foto
 function buatPlaylist(awal){
-  let foto;
-  const nama=elemen('input'), file=elemen('input'), pilih=btn('📷','Pilih foto playlist',()=>file.click(),'fotoBaru');
-  nama.placeholder='Nama playlist'; nama.maxLength=60; file.type='file'; file.accept='image/*'; file.hidden=true;
-  file.onchange=async()=>{try{foto=await kecilkan(file.files[0]);const i=new Image();i.src=foto;i.alt='';pilih.replaceChildren(i)}catch{pesan('Foto tidak bisa dibaca')}};
-  bukaLayar(btn('✕ Batal','Batal',()=>$('menu').close()),elemen('h2','','Playlist baru'),pilih,file,nama,
-    btn('Lanjut','Lanjut pilih lagu',()=>{
-      const name=nama.value.trim(); if(!name){pesan('Isi nama playlist dulu');return nama.focus()}
-      pilihLagu({name,foto,ids:[...awal]});
-    },'utama'));
-}
-// langkah 2: centang lagu
-function pilihLagu(l){
-  const dipilih=new Set(l.ids), cari=elemen('input'), daftar=elemen('div');
-  const simpan=btn('','Simpan playlist',async()=>{
-    simpan.disabled=true;
-    l.ids=[...l.ids.filter(i=>dipilih.has(i)),...[...dipilih].filter(i=>!l.ids.includes(i))];
-    const id=await req(store('lists','readwrite').put(l));
+  const nama=elemen('input'); nama.value='Playlist #'+(lists.length+1); nama.maxLength=60; nama.setAttribute('aria-label','Nama playlist');
+  const ok=btn('Buat','Buat playlist',async()=>{
+    ok.disabled=true;
+    const id=await req(store('lists','readwrite').put({name:nama.value.trim()||'Playlist',ids:[...awal]}));
     $('menu').close(); await load(); buka(id);
   },'utama');
-  const hitungPilih=()=>simpan.textContent='Simpan ('+dipilih.size+')';
-  cari.type='search'; cari.placeholder='Cari lagu...';
-  const baris_lagu=allSongs().map(s=>{
-    const r=elemen('label','pilih'), c=elemen('input'), t=elemen('span'); c.type='checkbox'; c.checked=dipilih.has(s.id);
-    c.onchange=()=>{c.checked?dipilih.add(s.id):dipilih.delete(s.id);hitungPilih()};
-    t.append(elemen('b','',s.title),elemen('small','',s.artist||'Lagu dari HP')); r.append(sampul(s),t,c);
-    r.kata=(s.title+' '+(s.artist||'')).toLowerCase(); return r;
+  bukaLayar(btn('✕ Batal','Batal',()=>$('menu').close()),elemen('h2','','Beri nama playlist'),nama,ok);
+  nama.blur();
+}
+function barisPilih(s,id){
+  const r=elemen('div','pilih'), t=elemen('span'), ada=()=>lists.find(l=>l.id===id)?.ids.includes(s.id);
+  const b=btn('','Tambah atau keluarkan '+s.title,async()=>{
+    const l=lists.find(l=>l.id===id); if(!l)return;
+    l.ids=ada()?l.ids.filter(i=>i!==s.id):[...l.ids,s.id];
+    tanda(); await saveList(l);
+  },'bulat');
+  const tanda=()=>b.textContent=ada()?'✓':'⊕';
+  t.append(elemen('b','',s.title),elemen('small','',s.artist||'Lagu dari HP')); r.append(sampul(s),t,b); tanda();
+  r.dataset.k=s.id; r.kata=(s.title+' '+(s.artist||'')).toLowerCase(); return r;
+}
+function pilihLagu(l){
+  const cari=elemen('input'), daftar=elemen('div'), isi=allSongs().map(s=>barisPilih(s,l.id));
+  cari.type='search'; cari.placeholder='Cari lagu atau artis';
+  cari.oninput=()=>isi.forEach(r=>r.hidden=!r.kata.includes(cari.value.toLowerCase()));
+  daftar.append(...isi);
+  bukaLayar(elemen('h2','','Tambah lagu'),cari,daftar,btn('Selesai','Selesai',()=>$('menu').close(),'utama'));
+}
+function aturLagu(id){
+  const l=lists.find(l=>l.id===id), daftar=elemen('div');
+  const simpan=async()=>{await saveList(l);aturLagu(id)};
+  cariLagu(l.ids).forEach(s=>{
+    const r=elemen('div','pilih'), i=l.ids.indexOf(s.id);
+    r.append(sampul(s),elemen('span','',s.title),
+      btn('↑','Naikkan '+s.title,()=>{if(i>0){[l.ids[i-1],l.ids[i]]=[l.ids[i],l.ids[i-1]];simpan()}},'bulat'),
+      btn('✕','Keluarkan '+s.title,()=>{l.ids.splice(i,1);simpan()},'bulat'));
+    daftar.append(r);
   });
-  cari.oninput=()=>baris_lagu.forEach(r=>r.hidden=!r.kata.includes(cari.value.toLowerCase()));
-  daftar.append(...baris_lagu); hitungPilih();
-  bukaLayar(btn('✕ Batal','Batal',()=>$('menu').close()),elemen('h2','','Tambah lagu'),cari,daftar,simpan);
+  bukaLayar(elemen('h2','','Urutkan atau keluarkan'),daftar,btn('Selesai','Selesai',()=>$('menu').close(),'utama'));
+}
+function menuPlaylist(id){
+  const m=$('menu'), l=lists.find(l=>l.id===id); if(!l)return;
+  const item=(teks,fn)=>btn(teks,teks,()=>{m.close();fn()});
+  m.replaceChildren(elemen('b','',l.name),
+    item('+ Tambah lagu',()=>pilihLagu(l)),
+    item('✎ Ubah nama dan foto',()=>{view=id;render();$('ubahPl').click()}),
+    item('≡ Urutkan atau keluarkan lagu',()=>aturLagu(id)),
+    item('🗑 Hapus playlist',()=>{view=id;render();$('hapusPl').click()}),
+    item('Batal',()=>{}));
+  m.className='';m.showModal();
 }
 $('hapusPl').onclick=async()=>{if(!confirm('Hapus playlist ini? Lagunya tetap ada.'))return;await req(store('lists','readwrite').delete(current().id));view='playlist';await load()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>buka(b.dataset.tab));
