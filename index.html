@@ -103,12 +103,25 @@ li.kepala{text-align:center}
 .kepala .kolase,.kepala>.sampul{width:180px;height:180px;margin:0 auto 8px;border-radius:12px;font-size:3rem}
 .aksi button{white-space:nowrap;font-size:.9rem;padding:10px 12px}
 nav button{min-width:0}
+@keyframes naik{from{transform:translateY(100%)}}
+@keyframes muncul{from{opacity:0}}
+footer.penuh{animation:naik .32s cubic-bezier(.2,.8,.2,1)}
+footer:not(.penuh){animation:muncul .25s}
+dialog[open]{animation:naik .26s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop,#pesan{animation:muncul .25s}
+button{transition:transform .12s,background-color .2s,opacity .12s}
+button:active{transform:scale(.95);opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::backdrop{animation:none!important;transition:none!important}}
+#panel p{transform-origin:left center;transform:scale(.92);opacity:.6;transition:color .5s ease,opacity .5s ease,transform .5s cubic-bezier(.25,.8,.25,1)}
+#panel p.kini{transform:none;opacity:1}
+#panel.polos p{transform:none;opacity:1}
+dialog input:not([type=file]){width:100%;background:#121212;margin-bottom:8px}
 </style>
 </head>
 <body>
 <header><h1 id="judulTab">Lagu</h1><button id="tambah" aria-label="Tambah lagu dari HP">+</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
 <input id="cari" type="search" placeholder="Cari lagu atau artis..." hidden>
-<div class="aksi"><button id="putarSemua" hidden>▶&#xFE0E; Putar</button><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="hapusPl" hidden>Hapus playlist</button></div>
+<div class="aksi"><button id="putarSemua" hidden>▶&#xFE0E; Putar</button><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="ubahPl" hidden>✎ Ubah</button><button id="hapusPl" hidden>Hapus</button></div>
 <p id="status" aria-live="polite"></p>
 <p id="infoLirik" style="font-size:.8rem;color:#a7a7a7;margin:0 0 8px"></p>
 <ul id="lagu"></ul>
