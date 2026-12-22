@@ -3,71 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b1530">
+<meta name="theme-color" content="#121212">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <title>Laguku</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#1b1530;color:#f3f0ff;padding:calc(16px + env(safe-area-inset-top)) 16px 170px}
-.unduhan{display:flex;color:#8ee6a8}
-#status{font-size:.8rem;color:#b7abe0;margin:0 0 8px}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#121212;color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px calc(180px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit;background:#242424;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.8rem;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cari{width:100%;margin-top:12px;cursor:text}
+[hidden]{display:none!important}
+.aksi{display:flex;gap:8px;margin:12px 0}
+#status{font-size:.8rem;color:#a7a7a7;margin:4px 0 8px}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:12px;padding:5px 0}
 li.redup .judul{opacity:.4}
-header{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-h1{font-size:1.3rem;margin:0}
-button,select,input{font:inherit;color:inherit;background:#2a2248;border:1px solid #443875;border-radius:8px;padding:8px 12px;cursor:pointer}
-button:hover,select:hover{background:#372d5e}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.bar input{flex:1;min-width:140px;cursor:text}
-ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
-li{display:flex;align-items:center;gap:6px;background:#241c3f;padding:6px 8px;border-radius:8px}
-li.aktif{background:#3c2e70;border:1px solid #7c63d6}
-li .judul{flex:1;text-align:left;background:none;border:none;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-footer{position:fixed;left:0;right:0;bottom:0;background:#130e24;border-top:1px solid #352b5c;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-li select{width:48px;padding:8px 4px}
-#kini{font-size:.9rem;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6ccff}
-#geser{width:100%;margin-bottom:8px;padding:0}
-.kontrol{display:flex;justify-content:center;gap:10px;align-items:center}
-.kontrol button.on{background:#684fc7;border-color:#9b84f5}
-body{background:#121212}
-footer{background:#181818;border-color:#282828}
-button,select,input{background:#242424;border-color:#333}
-li,li.aktif{background:none;border:0;gap:12px;padding:4px 0}
-li.aktif .judul b{color:#b49cff}
-li .judul b,li .judul small{display:block;overflow:hidden;text-overflow:ellipsis}
-li .judul b{font-weight:600}
+li.aktif .judul b{color:#ff5c7a}
+li .judul{flex:1;min-width:0;text-align:left;background:none;padding:4px 0}
+li .judul b,li .judul small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li .judul small{color:#a7a7a7;font-size:.8rem}
-li .judul{min-width:0}
-.sampul{position:relative;flex:none;width:48px;height:48px;border-radius:4px;display:grid;place-items:center;font-weight:700;overflow:hidden}
+.titik{background:none;padding:10px;font-size:1.2rem}
+.sampul{position:relative;flex:none;width:48px;height:48px;border-radius:6px;display:grid;place-items:center;font-weight:700;overflow:hidden;background:#333}
 .sampul img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+footer,nav{position:fixed;left:10px;right:10px;background:rgba(45,45,48,.75);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid #ffffff22;border-radius:30px}
+nav{bottom:calc(10px + env(safe-area-inset-bottom));display:flex;padding:5px;z-index:2}
+nav button{flex:1;background:none;border-radius:26px;padding:6px 0;font-size:.72rem}
+nav button span{display:block;font-size:1.4rem;line-height:1.6rem}
+nav button.on{background:#ffffff1c;color:#ff5c7a}
+footer{bottom:calc(82px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px 14px;z-index:2;cursor:pointer}
+.info{flex:1;min-width:0}
+#kini,#artis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kini{font-weight:600}#artis{font-size:.8rem;color:#bbb}
+#besar{width:44px;height:44px}
+.kontrol{display:flex;justify-content:center;align-items:center;gap:4px}
+.kontrol button{background:none;padding:8px 10px}
+#prev,#play,#next{font-size:1.5rem;min-width:44px}
+.kontrol button.on{background:#ff5c7a;color:#fff}
+#tutup,#suka,#geser,.waktu,#acak,#prev,#ulang{display:none}
+footer.penuh{inset:0;border-radius:0;border:0;background:#181818;flex-direction:column;align-items:stretch;justify-content:safe center;gap:12px;padding:64px 20px calc(20px + env(safe-area-inset-bottom));z-index:5;overflow:auto;cursor:default}
+.penuh .info{flex:none;text-align:center}
+.penuh #besar{align-self:center;width:min(80vw,45vh);height:min(80vw,45vh);font-size:4rem;border-radius:12px}
+.penuh #kini{font-size:1.3rem;white-space:normal}
+.penuh #tutup{display:block;position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top))}
+.penuh #suka{display:block;align-self:center;background:none;font-size:1.8rem}
+#suka.on{color:#ff5c7a}
+.penuh #acak,.penuh #prev,.penuh #ulang{display:block}
+.penuh .waktu{display:flex;justify-content:space-between;font-size:.75rem;color:#a7a7a7}
+.penuh #geser{display:block;width:100%;-webkit-appearance:none;appearance:none;height:28px;background:none;padding:0;margin:0}
+#geser::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#444}
+#geser::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff}
+dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:70vh;border:0;border-radius:20px 20px 0 0;background:#242424;color:#fff;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+dialog::backdrop{background:#0009}
+dialog button{display:block;width:100%;text-align:left;background:none}
+dialog b{display:block;padding:4px 14px 10px}
 </style>
 </head>
 <body>
-<header>
-  <h1>Laguku</h1>
-  <button id="tambah">+ Tambah Lagu</button>
-  <input id="file" type="file" accept="audio/*" multiple hidden>
-</header>
-<div class="bar">
-  <select id="daftar" aria-label="Pilih playlist"></select>
-  <input id="cari" type="search" placeholder="Cari lagu...">
-  <button id="baru">Playlist baru</button>
-  <button id="hapusPl" hidden>Hapus playlist</button>
-</div>
+<header><h1 id="judulTab">Lagu</h1><button id="tambah" aria-label="Tambah lagu dari HP">+</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
+<input id="cari" type="search" placeholder="Cari lagu atau artis..." hidden>
+<div class="aksi"><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="hapusPl" hidden>Hapus playlist</button></div>
 <p id="status" aria-live="polite"></p>
 <ul id="lagu"></ul>
 <footer>
-  <div id="kini">Belum ada lagu diputar</div>
+  <button id="tutup" aria-label="Tutup pemutar">⌄</button>
+  <span id="besar" class="sampul">♫</span>
+  <div class="info"><div id="kini">Belum ada lagu diputar</div><div id="artis"></div></div>
+  <button id="suka" aria-label="Favorit">♡</button>
   <input id="geser" type="range" min="0" max="100" value="0" aria-label="Posisi lagu">
+  <div class="waktu"><span id="lewat">0:00</span><span id="total">0:00</span></div>
   <div class="kontrol">
     <button id="acak">Acak</button>
-    <button id="prev" aria-label="Sebelumnya">⏮</button>
-    <button id="play" aria-label="Putar atau jeda">▶</button>
-    <button id="next" aria-label="Berikutnya">⏭</button>
+    <button id="prev" aria-label="Sebelumnya">⏮&#xFE0E;</button>
+    <button id="play" aria-label="Putar atau jeda">▶&#xFE0E;</button>
+    <button id="next" aria-label="Berikutnya">⏭&#xFE0E;</button>
     <button id="ulang">Ulang</button>
   </div>
 </footer>
+<nav>
+  <button data-tab="" class="on"><span>♫&#xFE0E;</span>Lagu</button>
+  <button data-tab="favorit"><span>♥&#xFE0E;</span>Favorit</button>
+  <button data-tab="playlist"><span>☰</span>Playlist</button>
+  <button data-tab="cari"><span>⌕</span>Cari</button>
+</nav>
+<dialog id="menu"></dialog>
 <script src="app.js"></script>
 </body>
 </html>
