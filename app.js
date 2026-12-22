@@ -264,6 +264,8 @@ function render(){
     const items=shown(), menit=Math.round(items.reduce((n,s)=>n+(durasi[s.id]||0),0)/60);
     const li=elemen('li','bagian kepala');
     li.dataset.k=view; li.append(kolase(items,l?.foto),elemen('small','',items.length+' lagu'+(menit?' · '+menit+' menit':'')));
+    if(l){const c=li.firstChild;c.onclick=()=>$('ubahPl').click();c.setAttribute('role','button');c.setAttribute('aria-label','Ganti foto playlist');
+      const u=l.foto?'Ganti foto':'Upload foto (opsional)';c.after(btn(u,u,c.onclick,'unggah'))}
     if(l)li.append(btn('+ Tambah lagu','Tambah lagu',()=>pilihLagu(current()),'pil'),btn('⋮','Menu playlist',()=>menuPlaylist(view),'titik'));
     isi.unshift(li); $('putarSemua').hidden=!items.length;
   }
