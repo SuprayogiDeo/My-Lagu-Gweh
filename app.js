@@ -297,7 +297,7 @@ function ingat(){
 }
 function lanjutkan(){
   const x=baca('terakhir'), s=x&&allSongs().find(v=>v.id===x.id); if(!s)return;
-  ({queue,order,shuffle}=x); repeat=+x.repeat===1&&x.repeat!==true?1:x.repeat?2:0; antre=x.antre||[]; jangkar=x.jangkar??x.id; cur=x.id; posisiUlang=x.t;
+  ({queue,order,shuffle}=x); repeat=+x.repeat===1&&x.repeat!==true?1:x.repeat?2:0; antre=x.antre||[]; jangkar=x.jangkar??x.id; cur=x.id; posisiUlang=0;
   $('acak').classList.toggle('on',shuffle); labelUlang();
   muat(s); render();
 }
@@ -534,6 +534,9 @@ function tempel(s,v){
   m.className='';m.showModal();
 }
 audio.addEventListener('timeupdate',sorot);
+const segarkan=()=>{aktifIdx=-1;jeda=0;sorot()};
+for(const t of ['emptied','loadedmetadata','play','seeked'])audio.addEventListener(t,segarkan);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)segarkan()});
 // saat lirik digulir dengan jari, jangan ditarik balik selama 3 detik
 for(const t of ['touchmove','wheel'])$('panel').addEventListener(t,()=>{jeda=Date.now()+3000;aktifIdx=-1},{passive:true});
 $('tbLirik').onclick=()=>{pemutar.classList.toggle('lirik');tampilLirik();$(pemutar.classList.contains('lirik')?'panel':'besar').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'})};

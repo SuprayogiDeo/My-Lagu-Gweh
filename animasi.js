@@ -6,7 +6,12 @@ function siapAdegan(){
   const buka=pemutar.classList.contains('penuh');
   pemutar.classList.remove('penuh');
   const kecil=$('besar').getBoundingClientRect(), tinggi=pemutar.getBoundingClientRect().top;
+  const mini=pemutar.cloneNode(true);
+  mini.style.cssText='pointer-events:none;z-index:5;opacity:0';
+  mini.querySelector('#besar').style.visibility='hidden';
   pemutar.classList.add('penuh');
+  document.body.append(mini);
+  pemutar.style.borderRadius='28px 28px 0 0';
   const c=$('besar'); c.style.transition='none'; pemutar.scrollTop=0;
   const r=c.getBoundingClientRect();
   let bayang=null;
@@ -16,18 +21,20 @@ function siapAdegan(){
     document.body.append(bayang); c.style.visibility='hidden';
   }
   pemutar.style.willChange='transform,opacity';
-  adegan={kecil,r,tinggi,bayang};
+  adegan={kecil,r,tinggi,bayang,mini};
   p=buka?1:0;
 }
 function gambar(x){
   p=x;
-  const {kecil:k,r,tinggi,bayang}=adegan;
+  const {kecil:k,r,tinggi,bayang,mini}=adegan;
+  mini.style.opacity=Math.max(0,Math.min(1,1-x*4));
   pemutar.style.transform=`translateY(${(1-x)*tinggi}px)`;
-  pemutar.style.opacity=Math.max(0,Math.min(1,x*5));
+  pemutar.style.opacity=Math.max(0,Math.min(1,x*3));
   if(bayang){const s=k.width/r.width;bayang.style.transform=`translate(${(k.left-r.left)*(1-x)}px,${(k.top-r.top)*(1-x)}px) scale(${s+(1-s)*x})`}
 }
 function selesai(tujuan){
-  adegan.bayang?.remove();
+  adegan.bayang?.remove(); adegan.mini.remove();
+  pemutar.style.borderRadius='';
   pemutar.style.transform=pemutar.style.opacity=pemutar.style.willChange='';
   if(!tujuan)pemutar.classList.remove('penuh');
   const c=$('besar'); c.style.visibility=''; c.offsetWidth; c.style.transition='';
@@ -40,7 +47,7 @@ function pegas(tujuan,v=0){
   let t0=performance.now();
   const maju=t=>{
     let dt=Math.max(0,Math.min(.032,(t-t0)/1000)); t0=t;
-    for(let i=0;i<4;i++){v+=(320*(tujuan-p)-32*v)*dt/4;p+=v*dt/4}
+    for(let i=0;i<4;i++){v+=(220*(tujuan-p)-30*v)*dt/4;p=Math.max(0,p+v*dt/4)}
     if(Math.abs(tujuan-p)<.002&&Math.abs(v)<.05)return selesai(tujuan);
     gambar(p); raf=requestAnimationFrame(maju);
   };
