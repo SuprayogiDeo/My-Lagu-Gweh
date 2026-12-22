@@ -38,9 +38,14 @@ if links:
         ydl.download(links)
 
 daftar_lagu = []
+lama = {}
+if os.path.exists(FILE_KATALOG):
+    with open(FILE_KATALOG, encoding="utf-8") as f:
+        lama = {x["url"]: x for x in json.load(f)}
 for nama_file in sorted(os.listdir(FOLDER_MUSIK)):
     if nama_file.lower().endswith(".mp3"):
-        daftar_lagu.append({
+        url = f"{FOLDER_MUSIK}/{nama_file}"
+        daftar_lagu.append(lama.get(url) or {
             "title": os.path.splitext(nama_file)[0],
             "url": f"{FOLDER_MUSIK}/{nama_file}"
         })

@@ -11,7 +11,7 @@ async function start(){
     const res=await fetch('bank.json');
     if(res.ok){
       const data=await res.json();
-      bankSongs=data.map((item,idx)=>({id:'bank_'+idx,title:item.title,url:item.url,isBank:true}));
+      bankSongs=data.map((item,idx)=>({id:'bank_'+idx,title:item.title,url:item.url,artist:item.artist,cover:item.cover,isBank:true}));
     }
   }catch{}
   await cekCache().catch(()=>{});
@@ -54,8 +54,10 @@ async function unduhSemua(){
   const info=$('status'), jumlah=()=>bankSongs.filter(bisa).length;
   try{
     await cekCache();
+    const c=await caches.open(M);
     for(const s of bankSongs){
       if(!navigator.onLine)break;
+      if(s.cover&&!await c.match(s.cover))await c.add(s.cover).catch(()=>{});
       if(bisa(s))continue;
       info.textContent='Mengunduh '+(jumlah()+1)+'/'+bankSongs.length+'…';
       await simpan(s.url);
@@ -93,11 +95,17 @@ const current=()=>lists.find(l=>l.id==view);
 const shown=()=>{
   const l=current(), q=$('cari').value.toLowerCase(), gabungan=allSongs();
   const all=l?l.ids.map(i=>gabungan.find(s=>s.id===i)).filter(Boolean):gabungan;
-  return all.filter(s=>view!=='offline'||bisa(s)).filter(s=>s.title.toLowerCase().includes(q));
+  return all.filter(s=>view!=='offline'||bisa(s)).filter(s=>(s.title+' '+(s.artist||'')).toLowerCase().includes(q));
 };
 function btn(text,label,fn,cls){const b=document.createElement('button');b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;if(cls)b.className=cls;return b}
 async function saveList(l){await req(store('lists','readwrite').put(l));await load()}
 
+function sampul(s){
+  const d=document.createElement('span'); d.className='sampul'; d.textContent=s.title[0].toUpperCase();
+  d.style.background='hsl('+[...s.title].reduce((h,x)=>(h*31+x.charCodeAt(0))%360,0)+' 35% 32%)';
+  if(s.cover){const i=new Image();i.src=s.cover;i.alt='';i.onerror=()=>i.remove();d.append(i)}
+  return d;
+}
 function render(){
   const l=current(), items=shown(), gabungan=allSongs();
   $('hapusPl').hidden=!l;
@@ -106,6 +114,9 @@ function render(){
     if(s.id===cur)li.className='aktif';
     if(!navigator.onLine&&!bisa(s))li.classList.add('redup');
     li.append(btn(s.title,'Putar '+s.title,()=>{queue=shown().map(x=>x.id);cur=s.id;susun();play(s.id)},'judul'));
+    const judul=li.querySelector('.judul'), nama=document.createElement('b'), artis=document.createElement('small');
+    nama.textContent=s.title; artis.textContent=s.artist||'Lagu dari HP'; judul.textContent=''; judul.append(nama,artis);
+    li.prepend(sampul(s));
     if(bisa(s)){
       const ikon=document.createElement('span');
       ikon.className='unduhan'; ikon.title='Tersimpan offline';
@@ -148,7 +159,7 @@ function play(id){
     audio.src=url;
   }
   audio.play().catch(()=>{}); $('kini').textContent=s.title;
-  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.title});
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',artwork:s.cover?[{src:s.cover,sizes:'500x500',type:'image/jpeg'}]:[]});
   render();
   siapkan();
 }
