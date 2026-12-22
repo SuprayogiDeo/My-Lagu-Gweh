@@ -368,12 +368,6 @@ function pilihLagu(l){
   daftar.append(...baris_lagu); hitungPilih();
   bukaLayar(btn('✕ Batal','Batal',()=>$('menu').close()),elemen('h2','','Tambah lagu'),cari,daftar,simpan);
 }
-// pemutar penuh turun dengan animasi saat ditutup
-function tutupPemutar(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return pemutar.classList.remove('penuh');
-  const an=pemutar.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:220,easing:'ease-in',fill:'forwards'});
-  an.onfinish=()=>{pemutar.classList.remove('penuh');an.cancel()};
-}
 $('hapusPl').onclick=async()=>{if(!confirm('Hapus playlist ini? Lagunya tetap ada.'))return;await req(store('lists','readwrite').delete(current().id));view='playlist';await load()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buka(b.dataset.tab);if(view==='cari')$('cari').focus()});
 $('putarSemua').onclick=()=>{
@@ -409,7 +403,7 @@ const pemutar=document.querySelector('footer');
 let barusanGeser=false;
 pemutar.onclick=e=>{
   if(barusanGeser||cur===null||pemutar.classList.contains('penuh')||e.target.closest('button'))return;
-  pemutar.classList.add('penuh');
+  bukaPemutar();
 };
 $('tutup').onclick=e=>{e.stopPropagation();tutupPemutar()};
 // ---- tombol kembali: tutup menu > pemutar > halaman, baru keluar ----
@@ -426,19 +420,6 @@ addEventListener('popstate',e=>{
 });
 // ketuk area gelap di luar menu untuk menutup
 $('menu').addEventListener('click',e=>{const m=$('menu');if(e.target===m&&e.clientY<m.getBoundingClientRect().top)m.close()});
-// ---- gesture pemutar: geser samping ganti lagu, geser turun tutup ----
-let mulai=null;
-pemutar.addEventListener('pointerdown',e=>{
-  barusanGeser=false;
-  const penuh=pemutar.classList.contains('penuh');
-  mulai=!e.target.closest('button,input,#panel')&&(!penuh||e.target.closest('#besar,.info'))?[e.clientX,e.clientY]:null;
-});
-pemutar.addEventListener('pointerup',e=>{
-  if(!mulai)return;
-  const dx=e.clientX-mulai[0], dy=e.clientY-mulai[1]; mulai=null;
-  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){barusanGeser=true;step(dx<0?1:-1)}
-  else if(dy>90&&pemutar.classList.contains('penuh')){barusanGeser=true;tutupPemutar()}
-});
 audio.addEventListener('play',()=>pemutar.classList.add('main'));
 audio.addEventListener('pause',()=>pemutar.classList.remove('main'));
 $('suka').onclick=()=>suka(cur);

@@ -105,8 +105,7 @@ li.kepala{text-align:center}
 nav button{min-width:0}
 @keyframes naik{from{transform:translateY(100%)}}
 @keyframes muncul{from{opacity:0}}
-footer.penuh{animation:naik .32s cubic-bezier(.2,.8,.2,1)}
-footer:not(.penuh){animation:muncul .25s}
+footer.penuh{backdrop-filter:none;-webkit-backdrop-filter:none}
 dialog[open]{animation:naik .26s cubic-bezier(.2,.8,.2,1)}
 dialog[open]::backdrop,#pesan{animation:muncul .25s}
 button{transition:transform .12s,background-color .2s,opacity .12s}
@@ -169,5 +168,6 @@ dialog .pilih input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:
 <div id="pesan" role="status" hidden></div>
 <dialog id="menu"></dialog>
 <script src="app.js"></script>
+<script src="animasi.js"></script>
 </body>
 </html>
