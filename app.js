@@ -353,13 +353,17 @@ $('file').onchange=async e=>{
 };
 function bukaLayar(...isi){const m=$('menu');m.replaceChildren(...isi);m.className='layar';if(!m.open)m.showModal();m.scrollTop=0}
 function buatPlaylist(awal){
+  let foto;
+  const file=elemen('input'), pilih=btn('📷','Pilih foto playlist',()=>file.click(),'fotoBaru'), ket=elemen('small','ket','Upload foto (opsional)');
+  file.type='file'; file.accept='image/*'; file.hidden=true;
+  file.onchange=async()=>{try{foto=await kecilkan(file.files[0]);const i=new Image();i.src=foto;i.alt='';pilih.replaceChildren(i);ket.textContent='Ganti foto'}catch{pesan('Foto tidak bisa dibaca')}};
   const nama=elemen('input'); nama.value='Playlist #'+(lists.length+1); nama.maxLength=60; nama.setAttribute('aria-label','Nama playlist');
   const ok=btn('Buat','Buat playlist',async()=>{
     ok.disabled=true;
-    const id=await req(store('lists','readwrite').put({name:nama.value.trim()||'Playlist',ids:[...awal]}));
+    const id=await req(store('lists','readwrite').put({name:nama.value.trim()||'Playlist',foto,ids:[...awal]}));
     $('menu').close(); await load(); buka(id);
   },'utama');
-  bukaLayar(btn('✕ Batal','Batal',()=>$('menu').close()),elemen('h2','','Beri nama playlist'),nama,ok);
+  bukaLayar(btn('✕ Batal','Batal',()=>$('menu').close()),elemen('h2','','Playlist baru'),pilih,file,ket,nama,ok);
   nama.blur();
 }
 function barisPilih(s,id){
@@ -625,3 +629,30 @@ function lihatAntre(){
 }
 $('tbAntre').onclick=lihatAntre;
 start().catch(()=>$('lagu').textContent='Penyimpanan browser tidak bisa dibuka. Jangan pakai mode samaran.');
+
+// ---- cuplikan 20 detik saat memilih lagu untuk playlist ----
+const coba=new Audio(); let cobaBaris=null, cobaAwal=0, lanjutUtama=false;
+function stopCuplikan(sambung=true){
+  if(!cobaBaris)return;
+  coba.pause(); cobaBaris.classList.remove('dicoba'); cobaBaris=null;
+  if(sambung&&lanjutUtama)audio.play().catch(()=>{});
+}
+function cuplik(r){
+  if(r===cobaBaris)return stopCuplikan();
+  const s=allSongs().find(x=>String(x.id)===r.dataset.k); if(!s)return;
+  if(!navigator.onLine&&!bisa(s))return pesan('Lagu belum tersimpan offline');
+  const utama=cobaBaris?lanjutUtama:!audio.paused;
+  stopCuplikan(false); lanjutUtama=utama; audio.pause();
+  cobaBaris=r; r.classList.add('dicoba');
+  if(coba.src.startsWith('blob:'))URL.revokeObjectURL(coba.src);
+  coba.src=s.isBank?s.url:URL.createObjectURL(s.file);
+  coba.onloadedmetadata=()=>{cobaAwal=Math.min(45,coba.duration/3);coba.currentTime=cobaAwal};
+  coba.play().catch(()=>{});
+}
+coba.ontimeupdate=()=>{if(coba.currentTime>cobaAwal+20)stopCuplikan()};
+coba.onended=()=>stopCuplikan();
+audio.addEventListener('play',()=>stopCuplikan(false));
+$('menu').addEventListener('close',()=>stopCuplikan());
+$('menu').addEventListener('click',e=>{const r=e.target.closest('.pilih[data-k]');if(r&&!e.target.closest('button'))cuplik(r)});
+// baris "Disarankan" di halaman playlist juga bisa dicoba
+$('lagu').addEventListener('click',e=>{const r=e.target.closest('.pilih[data-k]');if(r&&!e.target.closest('button'))cuplik(r)});
