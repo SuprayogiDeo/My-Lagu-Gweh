@@ -1,57 +1,9 @@
 [
   {
-    "title": "No One Noticed",
-    "url": "musik/@TheMarias - No One Noticed (Lyrics).mp3",
-    "artist": "The Marías",
-    "cover": "sampul/ec46ff481c.jpg"
-  },
-  {
-    "title": "WHUT",
-    "url": "musik/Aisha Retno - WHUT (Lyrics).mp3",
-    "artist": "Aisha Retno",
-    "cover": "sampul/6010a8678a.jpg"
-  },
-  {
-    "title": "WILDFLOWER",
-    "url": "musik/Billie Eilish - WILDFLOWER (BILLIE BY FINNEAS).mp3",
-    "artist": "Billie Eilish",
-    "cover": "sampul/22934d32d9.jpg"
-  },
-  {
-    "title": "Risk It All",
-    "url": "musik/Bruno Mars - Risk It All (Lyrics).mp3",
-    "artist": "Bruno Mars",
-    "cover": "sampul/daa816edce.jpg"
-  },
-  {
-    "title": "Cry",
-    "url": "musik/Cigarettes After Sex - Cry (Lyrics).mp3",
-    "artist": "Cigarettes After Sex",
-    "cover": "sampul/8ed71af977.jpg"
-  },
-  {
-    "title": "The Cut That Always Bleeds",
-    "url": "musik/Conan Gray - The Cut That Always Bleeds (Lyric Video).mp3",
-    "artist": "Conan Gray",
-    "cover": "sampul/2fff85b84c.jpg"
-  },
-  {
-    "title": "Cukup",
-    "url": "musik/Cukup - Ziva Magnolya ｜ Lirik Lagu.mp3",
-    "artist": "Ziva Magnolya",
-    "cover": "sampul/fed78984fb.jpg"
-  },
-  {
-    "title": "Who Knows",
-    "url": "musik/Daniel Caesar - Who Knows (Official Lyric Video).mp3",
-    "artist": "Daniel Caesar",
-    "cover": "sampul/420644f553.jpg"
-  },
-  {
-    "title": "Dinda",
-    "url": "musik/Dinda - MASDO (Lirik).mp3",
-    "artist": "MASDO",
-    "cover": "sampul/2488a80407.jpg"
+    "title": "Backburner",
+    "url": "musik/NIKI - Backburner ｜ Lirik Terjemahan Indonesia.mp3",
+    "artist": "NIKI",
+    "cover": "sampul/a5cb49aa88.jpg"
   },
   {
     "title": "Best Part",
@@ -60,64 +12,28 @@
     "cover": "sampul/012382ba43.jpg"
   },
   {
-    "title": "Pelangi",
-    "url": "musik/HIVI! - Pelangi (Official Music Video).mp3",
-    "artist": "HIVI!",
-    "cover": "sampul/5c8584d55b.jpg"
+    "title": "Cry",
+    "url": "musik/Cigarettes After Sex - Cry (Lyrics).mp3",
+    "artist": "Cigarettes After Sex",
+    "cover": "sampul/8ed71af977.jpg"
   },
   {
-    "title": "Remaja",
-    "url": "musik/HIVI! - Remaja (lirik).mp3",
-    "artist": "HIVI!",
-    "cover": "sampul/d74d7a60fd.jpg"
-  },
-  {
-    "title": "Siapkah Kau 'Tuk Jatuh Cinta Lagi",
-    "url": "musik/HIVI! - Siapkah Kau 'Tuk Jatuh Cinta Lagi (Official Lyric Video).mp3",
-    "artist": "HIVI!",
-    "cover": "sampul/2ce2209156.jpg"
-  },
-  {
-    "title": "ours to keep",
-    "url": "musik/Kendis, Adis - ours to keep (Official Visualizer).mp3",
-    "artist": "Kendis, Adis",
-    "cover": "sampul/f29d41a3c3.jpg"
-  },
-  {
-    "title": "LOVE",
-    "url": "musik/LOVE - Keyshia Cole (lyrics).mp3",
-    "artist": "Keyshia Cole",
-    "cover": "sampul/5e14a28932.jpg"
-  },
-  {
-    "title": "Staying",
-    "url": "musik/Lizzy McAlpine - Staying (Official Audio).mp3",
-    "artist": "Lizzy McAlpine",
-    "cover": "sampul/6f2c7841a2.jpg"
-  },
-  {
-    "title": "Reckless",
-    "url": "musik/Madison Beer - Reckless (Mix Lyrics) Stephen Sanchez, Olivia Rodrigo.mp3",
-    "artist": "Madison Beer",
-    "cover": "sampul/02d5e92292.jpg"
-  },
-  {
-    "title": "My Love Mine All Mine",
-    "url": "musik/Mitski - My Love Mine All Mine (Official Lyric Video).mp3",
-    "artist": "Mitski",
-    "cover": "sampul/e1c1335125.jpg"
-  },
-  {
-    "title": "Backburner",
-    "url": "musik/NIKI - Backburner ｜ Lirik Terjemahan Indonesia.mp3",
-    "artist": "NIKI",
-    "cover": "sampul/a5cb49aa88.jpg"
+    "title": "Cukup",
+    "url": "musik/Cukup - Ziva Magnolya ｜ Lirik Lagu.mp3",
+    "artist": "Ziva Magnolya",
+    "cover": "sampul/fed78984fb.jpg"
   },
   {
     "title": "Deja Vu",
     "url": "musik/Olivia Rodrigo - Deja Vu (lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/3e25adc75a.jpg"
+  },
+  {
+    "title": "Dinda",
+    "url": "musik/Dinda - MASDO (Lirik).mp3",
+    "artist": "MASDO",
+    "cover": "sampul/2488a80407.jpg"
   },
   {
     "title": "drivers license",
@@ -132,16 +48,40 @@
     "cover": "sampul/5eccdd6575.jpg"
   },
   {
-    "title": "the cure",
-    "url": "musik/Olivia Rodrigo - the cure (Lyrics).mp3",
-    "artist": "Olivia Rodrigo",
-    "cover": "sampul/2c112cc087.jpg"
+    "title": "Linger",
+    "url": "musik/the cranberries - Linger (lyrics).mp3",
+    "artist": "the cranberries",
+    "cover": "sampul/0edfed36cf.jpg"
   },
   {
-    "title": "Traitor",
-    "url": "musik/Olivia Rodrigo – Traitor (Lyrics).mp3",
-    "artist": "Olivia Rodrigo",
-    "cover": "sampul/9668bd09aa.jpg"
+    "title": "LOVE",
+    "url": "musik/LOVE - Keyshia Cole (lyrics).mp3",
+    "artist": "Keyshia Cole",
+    "cover": "sampul/5e14a28932.jpg"
+  },
+  {
+    "title": "My Love Mine All Mine",
+    "url": "musik/Mitski - My Love Mine All Mine (Official Lyric Video).mp3",
+    "artist": "Mitski",
+    "cover": "sampul/e1c1335125.jpg"
+  },
+  {
+    "title": "No One Noticed",
+    "url": "musik/@TheMarias - No One Noticed (Lyrics).mp3",
+    "artist": "The Marías",
+    "cover": "sampul/ec46ff481c.jpg"
+  },
+  {
+    "title": "ours to keep",
+    "url": "musik/Kendis, Adis - ours to keep (Official Visualizer).mp3",
+    "artist": "Kendis, Adis",
+    "cover": "sampul/f29d41a3c3.jpg"
+  },
+  {
+    "title": "Pelangi",
+    "url": "musik/HIVI! - Pelangi (Official Music Video).mp3",
+    "artist": "HIVI!",
+    "cover": "sampul/5c8584d55b.jpg"
   },
   {
     "title": "Pergilah Kau",
@@ -150,9 +90,69 @@
     "cover": "sampul/a24db07a80.jpg"
   },
   {
-    "title": "Linger",
-    "url": "musik/the cranberries - Linger (lyrics).mp3",
-    "artist": "the cranberries",
-    "cover": "sampul/0edfed36cf.jpg"
+    "title": "Reckless",
+    "url": "musik/Madison Beer - Reckless (Mix Lyrics) Stephen Sanchez, Olivia Rodrigo.mp3",
+    "artist": "Madison Beer",
+    "cover": "sampul/02d5e92292.jpg"
+  },
+  {
+    "title": "Remaja",
+    "url": "musik/HIVI! - Remaja (lirik).mp3",
+    "artist": "HIVI!",
+    "cover": "sampul/d74d7a60fd.jpg"
+  },
+  {
+    "title": "Risk It All",
+    "url": "musik/Bruno Mars - Risk It All (Lyrics).mp3",
+    "artist": "Bruno Mars",
+    "cover": "sampul/daa816edce.jpg"
+  },
+  {
+    "title": "Siapkah Kau 'Tuk Jatuh Cinta Lagi",
+    "url": "musik/HIVI! - Siapkah Kau 'Tuk Jatuh Cinta Lagi (Official Lyric Video).mp3",
+    "artist": "HIVI!",
+    "cover": "sampul/2ce2209156.jpg"
+  },
+  {
+    "title": "Staying",
+    "url": "musik/Lizzy McAlpine - Staying (Official Audio).mp3",
+    "artist": "Lizzy McAlpine",
+    "cover": "sampul/6f2c7841a2.jpg"
+  },
+  {
+    "title": "the cure",
+    "url": "musik/Olivia Rodrigo - the cure (Lyrics).mp3",
+    "artist": "Olivia Rodrigo",
+    "cover": "sampul/2c112cc087.jpg"
+  },
+  {
+    "title": "The Cut That Always Bleeds",
+    "url": "musik/Conan Gray - The Cut That Always Bleeds (Lyric Video).mp3",
+    "artist": "Conan Gray",
+    "cover": "sampul/2fff85b84c.jpg"
+  },
+  {
+    "title": "Traitor",
+    "url": "musik/Olivia Rodrigo – Traitor (Lyrics).mp3",
+    "artist": "Olivia Rodrigo",
+    "cover": "sampul/9668bd09aa.jpg"
+  },
+  {
+    "title": "Who Knows",
+    "url": "musik/Daniel Caesar - Who Knows (Official Lyric Video).mp3",
+    "artist": "Daniel Caesar",
+    "cover": "sampul/420644f553.jpg"
+  },
+  {
+    "title": "WHUT",
+    "url": "musik/Aisha Retno - WHUT (Lyrics).mp3",
+    "artist": "Aisha Retno",
+    "cover": "sampul/6010a8678a.jpg"
+  },
+  {
+    "title": "WILDFLOWER",
+    "url": "musik/Billie Eilish - WILDFLOWER (BILLIE BY FINNEAS).mp3",
+    "artist": "Billie Eilish",
+    "cover": "sampul/22934d32d9.jpg"
   }
 ]
