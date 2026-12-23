@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   update:
@@ -34,3 +35,8 @@ jobs:
           git add musik/ sampul/ bank.json
           git commit -m "Tambah lagu baru otomatis" || exit 0
           git push
+
+      - name: Tayangkan ulang situs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

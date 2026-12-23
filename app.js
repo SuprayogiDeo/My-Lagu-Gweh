@@ -46,31 +46,28 @@ function simpan(u){
   return sedang.get(k);
 }
 // simpan lagu yang diputar + 2 lagu berikutnya, satu per satu
-async function siapkan(){
-  const i=order.indexOf(jangkar);
-  for(const id of [cur,...antre.slice(0,2),...order.slice(i+1,i+3)]){
-    const s=allSongs().find(x=>x.id===id);
-    if(s?.isBank&&navigator.onLine)await simpan(s.url);
-  }
-}
+async function siapkan(){}
 // unduh semua lagu Bank Musik otomatis, satu per satu
 let mengunduh=false;
-async function unduhSemua(){
-  if(mengunduh||!('caches' in window))return;
-  mengunduh=true;
-  const info=$('status'), jumlah=()=>bankSongs.filter(bisa).length;
-  try{
-    await cekCache();
-    const c=await caches.open(M);
-    for(const s of bankSongs){
-      if(!navigator.onLine)break;
-      if(s.cover&&!await c.match(s.cover))await c.add(s.cover).catch(()=>{});
-      if(bisa(s))continue;
-      info.textContent='Mengunduh '+(jumlah()+1)+'/'+bankSongs.length+'…';
-      await simpan(s.url);
-    }
-    info.textContent=!bankSongs.length?'':jumlah()===bankSongs.length?'Semua lagu tersimpan offline':jumlah()+'/'+bankSongs.length+' lagu tersimpan, sisanya dilanjutkan saat online';
-  }finally{mengunduh=false}
+async function unduhSemua(){ // otomatis hanya sampul; lagu diunduh manual
+  if(!('caches' in window))return;
+  await cekCache();
+  const c=await caches.open(M);
+  for(const s of bankSongs){
+    if(!navigator.onLine)break;
+    if(s.cover&&!await c.match(s.cover))await c.add(s.cover).catch(()=>{});
+  }
+}
+async function unduhDaftar(daftar){
+  const perlu=daftar.filter(s=>!bisa(s)); if(!perlu.length)return;
+  if(!navigator.onLine)return pesan('Butuh internet untuk mengunduh');
+  let gagal=0;
+  for(const [i,s] of perlu.entries()){
+    $('status').textContent='Mengunduh '+(i+1)+'/'+perlu.length+'…';
+    if(!await simpan(s.url))gagal++;
+  }
+  $('status').textContent='';
+  pesan(gagal?gagal+' lagu gagal diunduh, coba lagi':'Unduhan selesai');
 }
 addEventListener('online',()=>bankSongs.length?unduhSemua():start());
 
@@ -162,6 +159,8 @@ function menu(s){
   judul.textContent=s.title; m.replaceChildren(judul);
   const item=(teks,fn)=>m.append(btn(teks,teks,async()=>{m.close();await fn()}));
   item(favorit.has(s.id)?'♥ Hapus dari favorit':'♡ Tambah ke favorit',()=>suka(s.id));
+  if(s.isBank&&!bisa(s))item('↓ Unduh lagu',()=>unduhDaftar([s]));
+  if(s.isBank&&bisa(s))item('✕ Hapus unduhan',async()=>{await (await caches.open(M)).delete(s.url,{ignoreVary:true});await cekCache();render()});
   if(!s.isBank)item('🗑 Hapus lagu dari HP',async()=>{
     if(!confirm('Hapus "'+s.title+'"?'))return;
     await req(store('songs','readwrite').delete(s.id));
@@ -266,6 +265,10 @@ function render(){
     li.dataset.k=view; li.append(kolase(items,l?.foto),elemen('small','',items.length+' lagu'+(menit?' · '+menit+' menit':'')));
     if(l){const c=li.firstChild;c.onclick=()=>$('ubahPl').click();c.setAttribute('role','button');c.setAttribute('aria-label','Ganti foto playlist');
       const u=l.foto?'Ganti foto':'Upload foto (opsional)';c.after(btn(u,u,c.onclick,'unggah'))}
+    if(l&&items.some(s=>s.isBank)){
+      const semua=items.every(bisa);
+      li.append(btn(semua?'✓ Tersimpan offline':'↓ Unduh semua','Unduh semua lagu playlist',()=>unduhDaftar(cariLagu(current().ids)),'pil2'));
+    }
     if(l)li.append(btn('+ Tambah lagu','Tambah lagu',()=>pilihLagu(current()),'pil'),btn('⋮','Menu playlist',()=>menuPlaylist(view),'titik'));
     isi.unshift(li); $('putarSemua').hidden=!items.length;
   }
@@ -291,7 +294,7 @@ async function pramuat(){
   const i=order.indexOf(jangkar), id=antre[0]??order[i+1]??order[0];
   if(repeat===2||id===cur||id===siap.id)return;
   const s=allSongs().find(x=>x.id===id); if(!s?.isBank||!('caches' in window))return;
-  const r=await (await caches.open(M)).match(s.url,{ignoreVary:true}); if(!r)return;
+  const r=await (await caches.open(M)).match(s.url,{ignoreVary:true})||(navigator.onLine?await fetch(s.url):null); if(r?.status!==200)return;
   const b=await r.blob();
   URL.revokeObjectURL(siap.url);
   siap={id,url:URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))};
@@ -707,7 +710,7 @@ if('serviceWorker' in navigator){
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.4';
+const VERSI='1.5';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
@@ -731,3 +734,17 @@ if(!baca('rapi13')&&'caches' in window)caches.open(M).then(async c=>{
 const isiBilah=()=>$('geser').style.setProperty('--isi',($('geser').value||0)+'%');
 for(const t of ['timeupdate','emptied','loadedmetadata','seeked'])audio.addEventListener(t,isiBilah);
 $('geser').addEventListener('input',isiBilah);
+
+// ---- lagu baru muncul saat app dibuka lagi ----
+async function cekLaguBaru(){
+  if(document.hidden||!navigator.onLine||!bankSongs.length)return;
+  const res=await fetch('bank.json',{cache:'no-cache'}); if(!res.ok)return;
+  const data=await res.json(), lama=new Set(bankSongs.map(s=>s.url));
+  const baru=data.filter(x=>!lama.has(x.url)).length;
+  if(!baru&&data.length===lama.size)return;
+  bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,cover:x.cover,isBank:true}));
+  await load(); render();
+  if(baru)pesan(baru+' lagu baru');
+  await unduhSemua(); await hitungDurasi(); semuaLirik();
+}
+document.addEventListener('visibilitychange',()=>cekLaguBaru().catch(()=>{}));
