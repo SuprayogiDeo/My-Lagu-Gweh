@@ -1,4 +1,4 @@
-const C='laguku-v31', M='laguku-musik', F=['./','index.html','app.js','animasi.js','manifest.json','bank.json','icon-192.png','icon-512.png'];
+const C='laguku-v33', M='laguku-musik', F=['./','index.html','app.js','animasi.js','manifest.json','bank.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 async function musik(req){

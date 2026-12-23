@@ -232,7 +232,7 @@ function render(){
   if(cur!==lirikId)tampilLirik();
   $('suka').textContent=f?'♥':'♡'; $('suka').classList.toggle('on',f);
   $('judulTab').textContent=l?l.name:{beranda:'Beranda','':'Lagu',favorit:'Favorit',playlist:'Playlist',cari:'Cari',offline:'Tersimpan offline'}[view];
-  $('cari').hidden=view!=='cari'; $('baru').hidden=$('hapusPl').hidden=$('ubahPl').hidden=$('tambahLagu').hidden=true;
+  $('cari').hidden=view!=='cari'; $('baru').hidden=$('hapusPl').hidden=$('ubahPl').hidden=$('tambahLagu').hidden=true; if($('versi'))$('versi').hidden=view!=='beranda';
   const tab=l||view==='offline'?'playlist':view;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const berkepala=!!l||view==='favorit'||view==='offline';
@@ -682,3 +682,39 @@ $('menu').addEventListener('close',()=>stopCuplikan());
 $('menu').addEventListener('click',e=>{const r=e.target.closest('.pilih[data-k]');if(r&&!e.target.closest('button'))cuplik(r)});
 // baris "Disarankan" di halaman playlist juga bisa dicoba
 $('lagu').addEventListener('click',e=>{const r=e.target.closest('.pilih[data-k]');if(r&&!e.target.closest('button'))cuplik(r)});
+
+// ---- notifikasi dan layar kunci: status putar dan bilah waktu ----
+if('mediaSession' in navigator){
+  const m=navigator.mediaSession;
+  const posisi=()=>{
+    m.playbackState=audio.paused?'paused':'playing';
+    const d=audio.duration;
+    if(m.setPositionState&&isFinite(d)&&d>0)try{m.setPositionState({duration:d,position:Math.min(audio.currentTime,d),playbackRate:audio.playbackRate||1})}catch{}
+  };
+  for(const t of ['loadedmetadata','playing','pause','seeked','ratechange','durationchange'])audio.addEventListener(t,posisi);
+  try{m.setActionHandler('seekto',e=>{audio.currentTime=e.seekTime;posisi()})}catch{}
+}
+// ---- tombol muat ulang saat versi baru sudah terpasang ----
+if('serviceWorker' in navigator){
+  let lama=navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!lama){lama=true;return} // pemasangan pertama, bukan pembaruan
+    if(!$('versiBaru'))document.body.append(Object.assign(btn('Versi baru tersedia · Muat ulang','Muat ulang app',()=>location.reload()),{id:'versiBaru'}));
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})});
+}
+
+// ---- versi app dan panduan agar musik tidak berhenti ----
+const VERSI='1.1';
+function panduan(){
+  const m=$('menu');
+  m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
+    elemen('p','','Saat layar mati, penghemat baterai HP bisa menghentikan musik.'),
+    elemen('p','','Buka Pengaturan HP → Aplikasi → Chrome (dan Laguku bila ada) → Baterai → pilih "Tidak dibatasi".'),
+    elemen('small','','Nama menu bisa berbeda di tiap merek. Laguku versi '+VERSI),
+    btn('Mengerti','Mengerti',()=>m.close(),'utama'));
+  m.className='';m.showModal();
+  tulis('panduan',1);
+}
+$('lagu').after(Object.assign(btn('Laguku versi '+VERSI+' · Bantuan','Versi dan bantuan',panduan),{id:'versi'}));
+if(/Android/i.test(navigator.userAgent))setTimeout(()=>{if(!baca('panduan')&&!$('menu').open)panduan()},1500);
