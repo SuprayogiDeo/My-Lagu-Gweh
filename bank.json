@@ -42,6 +42,12 @@
     "cover": "sampul/65e4d76094.jpg"
   },
   {
+    "url": "musik/Oasis - Champagne Supernova.mp3",
+    "title": "Champagne Supernova",
+    "artist": "Oasis",
+    "cover": "sampul/1db1bf8b9c.jpg"
+  },
+  {
     "title": "Cry",
     "url": "musik/Cigarettes After Sex - Cry (Lyrics).mp3",
     "artist": "Cigarettes After Sex",
@@ -72,6 +78,12 @@
     "cover": "sampul/c17957cc20.jpg"
   },
   {
+    "url": "musik/Oasis - Don't Go Away.mp3",
+    "title": "Don't Go Away",
+    "artist": "Oasis",
+    "cover": "sampul/019c3f8d21.jpg"
+  },
+  {
     "url": "musik/Oasis - Don't Look Back in Anger.mp3",
     "title": "Don't Look Back in Anger",
     "artist": "Oasis",
@@ -82,6 +94,12 @@
     "url": "musik/Olivia Rodrigo - drivers license (Lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/21d06e0f6a.jpg"
+  },
+  {
+    "url": "musik/Hindia - Evakuasi.mp3",
+    "title": "Evakuasi",
+    "artist": "Hindia",
+    "cover": "sampul/cd8296d32d.jpg"
   },
   {
     "url": "musik/Hindia - Evaluasi.mp3",
@@ -100,6 +118,18 @@
     "url": "musik/Olivia Rodrigo - honeybee (Lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/5eccdd6575.jpg"
+  },
+  {
+    "url": "musik/Hindia - kids.mp3",
+    "title": "kids",
+    "artist": "Hindia",
+    "cover": "sampul/6b5686235d.jpg"
+  },
+  {
+    "url": "musik/Hindia - Kita Ke Sana.mp3",
+    "title": "Kita Ke Sana",
+    "artist": "Hindia",
+    "cover": "sampul/2a9c25b8ca.jpg"
   },
   {
     "title": "Linger",
@@ -132,10 +162,22 @@
     "cover": "sampul/e1c1335125.jpg"
   },
   {
+    "url": "musik/.Feast - Nina.mp3",
+    "title": "Nina",
+    "artist": ".Feast",
+    "cover": "sampul/0edfb83d7e.jpg"
+  },
+  {
     "title": "No One Noticed",
     "url": "musik/@TheMarias - No One Noticed (Lyrics).mp3",
     "artist": "The Marías",
     "cover": "sampul/ec46ff481c.jpg"
+  },
+  {
+    "url": "musik/.Feast - o,Tuan.mp3",
+    "title": "o,Tuan",
+    "artist": ".Feast",
+    "cover": "sampul/3c0ddb9c49.jpg"
   },
   {
     "title": "ours to keep",
@@ -186,6 +228,18 @@
     "cover": "sampul/8d8f022d7e.jpg"
   },
   {
+    "url": "musik/Hindia - Secukupnya.mp3",
+    "title": "Secukupnya",
+    "artist": "Hindia",
+    "cover": "sampul/a13664dbf5.jpg"
+  },
+  {
+    "url": "musik/Hindia - semua lagu cinta terdengar sama.mp3",
+    "title": "semua lagu cinta terdengar sama",
+    "artist": "Hindia",
+    "cover": "sampul/4d1bb870b4.jpg"
+  },
+  {
     "title": "Siapkah Kau 'Tuk Jatuh Cinta Lagi",
     "url": "musik/HIVI! - Siapkah Kau 'Tuk Jatuh Cinta Lagi (Official Lyric Video).mp3",
     "artist": "HIVI!",
@@ -208,6 +262,12 @@
     "title": "Stop Crying Your Heart Out",
     "artist": "Oasis",
     "cover": "sampul/f0a10b6446.jpg"
+  },
+  {
+    "url": "musik/.Feast - Tarot.mp3",
+    "title": "Tarot",
+    "artist": ".Feast",
+    "cover": "sampul/8f933e4ca2.jpg"
   },
   {
     "title": "the cure",
@@ -244,6 +304,12 @@
     "title": "Welcome to the Black Parade",
     "artist": "My Chemical Romance",
     "cover": "sampul/545e96315c.jpg"
+  },
+  {
+    "url": "musik/Oasis - Whatever.mp3",
+    "title": "Whatever",
+    "artist": "Oasis",
+    "cover": "sampul/e21468fbc0.jpg"
   },
   {
     "title": "Who Knows",
