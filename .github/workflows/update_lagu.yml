@@ -1,0 +1,36 @@
+name: Update Bank Musik Otomatis
+
+on:
+  push:
+    paths:
+      - 'daftar_lagu.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg dan yt-dlp
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -U yt-dlp
+
+      - name: Jalankan auto_github.py
+        run: python auto_github.py
+
+      - name: Simpan hasil ke GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add musik/ sampul/ bank.json
+          git commit -m "Tambah lagu baru otomatis" || exit 0
+          git push
