@@ -504,7 +504,14 @@ let lirikId=null, baris_=[], aktifIdx=-1, samakan=false, jeda=0, vLirik=null;
 const kunci=id=>'lirik:'+id, polos=t=>(t||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const berwaktu=v=>!!v&&/\[\d+:\d+/.test(v.t);
 async function ambilLirik(s){
-  const ada=baca(kunci(s.id)); if(!s.artist||ada?.manual||berwaktu(ada))return ada;
+  const ada=baca(kunci(s.id)); if(ada?.manual||berwaktu(ada))return ada;
+  // file lirik milik pemilik app: lirik/<nama file lagu>.txt
+  if(s.isBank)try{
+    const r=await fetch('lirik/'+encodeURIComponent(s.url.split('/').pop().replace(/\.mp3$/i,''))+'.txt',{cache:'no-cache'});
+    const t=r.ok?(await r.text()).trim():'';
+    if(t){const v={t,geser:0}; tulis(kunci(s.id),v); return v}
+  }catch{}
+  if(!s.artist)return ada;
   const judul=s.title.replace(/\(.*?\)/g,'').trim(), artis=s.artist.split(/,|&| feat| ft\./i)[0].trim(), d=durasi[s.id];
   const beda=x=>d?Math.abs(x.duration-d):0;
   const cari=async q=>{
@@ -710,7 +717,7 @@ if('serviceWorker' in navigator){
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.5';
+const VERSI='1.6';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
