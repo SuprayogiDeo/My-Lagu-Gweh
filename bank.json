@@ -1,9 +1,27 @@
 [
   {
+    "url": "musik/The 1975 - About You.mp3",
+    "title": "About You",
+    "artist": "The 1975",
+    "cover": "sampul/d0c1f72992.jpg"
+  },
+  {
+    "url": "musik/Cigarettes After Sex - Apocalypse.mp3",
+    "title": "Apocalypse",
+    "artist": "Cigarettes After Sex",
+    "cover": "sampul/ff403d6173.jpg"
+  },
+  {
     "url": "musik/.Feast - Arteri.mp3",
     "title": "Arteri",
     "artist": ".Feast",
     "cover": "sampul/8c9045791e.jpg"
+  },
+  {
+    "url": "musik/sombr - back to friends.mp3",
+    "title": "back to friends",
+    "artist": "sombr",
+    "cover": "sampul/f7ee838397.jpg"
   },
   {
     "title": "Backburner",
@@ -16,6 +34,12 @@
     "title": "Berdansalah, Karir Ini Tak Ada Artinya",
     "artist": "Hindia",
     "cover": "sampul/d64d40b6f4.jpg"
+  },
+  {
+    "url": "musik/Nadhif Basalamah - bergema sampai selamanya.mp3",
+    "title": "bergema sampai selamanya",
+    "artist": "Nadhif Basalamah",
+    "cover": "sampul/0b4bdcc784.jpg"
   },
   {
     "url": "musik/Nadin Amizah - Bertaut.mp3",
@@ -36,6 +60,24 @@
     "cover": "sampul/012382ba43.jpg"
   },
   {
+    "url": "musik/Billie Eilish - BIRDS OF A FEATHER.mp3",
+    "title": "BIRDS OF A FEATHER",
+    "artist": "Billie Eilish",
+    "cover": "sampul/fc64ffbd2d.jpg"
+  },
+  {
+    "url": "musik/Rio Clappy - Bunga Abadi.mp3",
+    "title": "Bunga Abadi",
+    "artist": "Rio Clappy",
+    "cover": "sampul/da1e9b0611.jpg"
+  },
+  {
+    "url": "musik/The Lantis - Bunga Maaf.mp3",
+    "title": "Bunga Maaf",
+    "artist": "The Lantis",
+    "cover": "sampul/93025e3b5a.jpg"
+  },
+  {
     "url": "musik/My Chemical Romance - Cancer.mp3",
     "title": "Cancer",
     "artist": "My Chemical Romance",
@@ -46,6 +88,18 @@
     "title": "Champagne Supernova",
     "artist": "Oasis",
     "cover": "sampul/1db1bf8b9c.jpg"
+  },
+  {
+    "url": "musik/Hindia - Cincin.mp3",
+    "title": "Cincin",
+    "artist": "Hindia",
+    "cover": "sampul/bda505d9c2.jpg"
+  },
+  {
+    "url": "musik/Lana Del Rey - Cinnamon Girl.mp3",
+    "title": "Cinnamon Girl",
+    "artist": "Lana Del Rey",
+    "cover": "sampul/8e050dc30c.jpg"
   },
   {
     "title": "Cry",
@@ -64,6 +118,12 @@
     "url": "musik/Olivia Rodrigo - Deja Vu (lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/3e25adc75a.jpg"
+  },
+  {
+    "url": "musik/SAMSONS - Di Ujung Jalan.mp3",
+    "title": "Di Ujung Jalan",
+    "artist": "SAMSONS",
+    "cover": "sampul/04826502eb.jpg"
   },
   {
     "title": "Dinda",
@@ -96,6 +156,12 @@
     "cover": "sampul/21d06e0f6a.jpg"
   },
   {
+    "url": "musik/Henry Moodie - drunk text.mp3",
+    "title": "drunk text",
+    "artist": "Henry Moodie",
+    "cover": "sampul/b3ed329492.jpg"
+  },
+  {
     "url": "musik/Hindia - Evakuasi.mp3",
     "title": "Evakuasi",
     "artist": "Hindia",
@@ -114,10 +180,52 @@
     "cover": "sampul/41a8b09b0f.jpg"
   },
   {
+    "url": "musik/Radiohead - Fake Plastic Trees.mp3",
+    "title": "Fake Plastic Trees",
+    "artist": "Radiohead",
+    "cover": "sampul/6b6322ae9c.jpg"
+  },
+  {
+    "url": "musik/Sal Priadi - Gala bunga matahari.mp3",
+    "title": "Gala bunga matahari",
+    "artist": "Sal Priadi",
+    "cover": "sampul/b60f3cbf0b.jpg"
+  },
+  {
+    "url": "musik/My Chemical Romance - Helena.mp3",
+    "title": "Helena",
+    "artist": "My Chemical Romance",
+    "cover": "sampul/d04efc295c.jpg"
+  },
+  {
     "title": "honeybee",
     "url": "musik/Olivia Rodrigo - honeybee (Lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/5eccdd6575.jpg"
+  },
+  {
+    "url": "musik/My Chemical Romance - I Dont Love You.mp3",
+    "title": "I Dont Love You",
+    "artist": "My Chemical Romance",
+    "cover": "sampul/28346d4aab.jpg"
+  },
+  {
+    "url": "musik/She & Him - I Thought I Saw Your Face Today.mp3",
+    "title": "I Thought I Saw Your Face Today",
+    "artist": "She & Him",
+    "cover": "sampul/e67717a6c4.jpg"
+  },
+  {
+    "url": "musik/Ifan Seventeen - Jangan Paksa Rindu (Beda).mp3",
+    "title": "Jangan Paksa Rindu (Beda)",
+    "artist": "Ifan Seventeen",
+    "cover": "sampul/5ef6cc7554.jpg"
+  },
+  {
+    "url": "musik/Bernadya - Kata Mereka Ini Berlebihan.mp3",
+    "title": "Kata Mereka Ini Berlebihan",
+    "artist": "Bernadya",
+    "cover": "sampul/03a1694d84.jpg"
   },
   {
     "url": "musik/Hindia - kids.mp3",
@@ -132,6 +240,24 @@
     "cover": "sampul/2a9c25b8ca.jpg"
   },
   {
+    "url": "musik/Nadhif Basalamah - kota ini tak sama tanpamu.mp3",
+    "title": "kota ini tak sama tanpamu",
+    "artist": "Nadhif Basalamah",
+    "cover": "sampul/f49c15ba2f.jpg"
+  },
+  {
+    "url": "musik/Radiohead - Let Down.mp3",
+    "title": "Let Down",
+    "artist": "Radiohead",
+    "cover": "sampul/3803b05f4c.jpg"
+  },
+  {
+    "url": "musik/Aku Jeje - Lihat Kebunku (Taman Bunga).mp3",
+    "title": "Lihat Kebunku (Taman Bunga)",
+    "artist": "Aku Jeje",
+    "cover": "sampul/14069897b3.jpg"
+  },
+  {
     "title": "Linger",
     "url": "musik/the cranberries - Linger (lyrics).mp3",
     "artist": "the cranberries",
@@ -142,6 +268,12 @@
     "url": "musik/LOVE - Keyshia Cole (lyrics).mp3",
     "artist": "Keyshia Cole",
     "cover": "sampul/5e14a28932.jpg"
+  },
+  {
+    "url": "musik/Ravyn Lenae - Love Me Not.mp3",
+    "title": "Love Me Not",
+    "artist": "Ravyn Lenae",
+    "cover": "sampul/1758671185.jpg"
   },
   {
     "url": "musik/Oasis - Married With Children.mp3",
@@ -156,10 +288,28 @@
     "cover": "sampul/825aebbe83.jpg"
   },
   {
+    "url": "musik/Cup of Joe - Multo.mp3",
+    "title": "Multo",
+    "artist": "Cup of Joe",
+    "cover": "sampul/7390f02736.jpg"
+  },
+  {
     "title": "My Love Mine All Mine",
     "url": "musik/Mitski - My Love Mine All Mine (Official Lyric Video).mp3",
     "artist": "Mitski",
     "cover": "sampul/e1c1335125.jpg"
+  },
+  {
+    "url": "musik/Hindia - Nabi Palsu.mp3",
+    "title": "Nabi Palsu",
+    "artist": "Hindia",
+    "cover": "sampul/df6148d7f6.jpg"
+  },
+  {
+    "url": "musik/Batas Senja - Nanti Kita Seperti Ini.mp3",
+    "title": "Nanti Kita Seperti Ini",
+    "artist": "Batas Senja",
+    "cover": "sampul/06e4144bb1.jpg"
   },
   {
     "url": "musik/.Feast - Nina.mp3",
@@ -172,6 +322,12 @@
     "url": "musik/@TheMarias - No One Noticed (Lyrics).mp3",
     "artist": "The Marías",
     "cover": "sampul/ec46ff481c.jpg"
+  },
+  {
+    "url": "musik/Radiohead - No Surprises.mp3",
+    "title": "No Surprises",
+    "artist": "Radiohead",
+    "cover": "sampul/56c9430cdc.jpg"
   },
   {
     "url": "musik/.Feast - o,Tuan.mp3",
@@ -192,10 +348,22 @@
     "cover": "sampul/5c8584d55b.jpg"
   },
   {
+    "url": "musik/Nadhif Basalamah - penjaga hati.mp3",
+    "title": "penjaga hati",
+    "artist": "Nadhif Basalamah",
+    "cover": "sampul/e2590873a0.jpg"
+  },
+  {
     "title": "Pergilah Kau",
     "url": "musik/Sherina - Pergilah Kau ｜ Official Lyrics Video.mp3",
     "artist": "Sherina",
     "cover": "sampul/a24db07a80.jpg"
+  },
+  {
+    "url": "musik/Nidji - Rahasia Hati.mp3",
+    "title": "Rahasia Hati",
+    "artist": "Nidji",
+    "cover": "sampul/96ab54e1cc.jpg"
   },
   {
     "title": "Reckless",
@@ -222,6 +390,12 @@
     "cover": "sampul/d59214ee83.jpg"
   },
   {
+    "url": "musik/Gigi Perez - Sailor Song.mp3",
+    "title": "Sailor Song",
+    "artist": "Gigi Perez",
+    "cover": "sampul/a78da972db.jpg"
+  },
+  {
     "url": "musik/Bernadya - Satu Bulan.mp3",
     "title": "Satu Bulan",
     "artist": "Bernadya",
@@ -238,6 +412,12 @@
     "title": "semua lagu cinta terdengar sama",
     "artist": "Hindia",
     "cover": "sampul/4d1bb870b4.jpg"
+  },
+  {
+    "url": "musik/eńau & Ari Lesmana - Sesi Potret.mp3",
+    "title": "Sesi Potret",
+    "artist": "eńau & Ari Lesmana",
+    "cover": "sampul/cd98c46665.jpg"
   },
   {
     "title": "Siapkah Kau 'Tuk Jatuh Cinta Lagi",
@@ -264,10 +444,22 @@
     "cover": "sampul/f0a10b6446.jpg"
   },
   {
+    "url": "musik/Cigarettes After Sex - Sunsetz.mp3",
+    "title": "Sunsetz",
+    "artist": "Cigarettes After Sex",
+    "cover": "sampul/04f4eee379.jpg"
+  },
+  {
     "url": "musik/.Feast - Tarot.mp3",
     "title": "Tarot",
     "artist": ".Feast",
     "cover": "sampul/8f933e4ca2.jpg"
+  },
+  {
+    "url": "musik/My Chemical Romance - Teenagers.mp3",
+    "title": "Teenagers",
+    "artist": "My Chemical Romance",
+    "cover": "sampul/c51197a21a.jpg"
   },
   {
     "title": "the cure",
@@ -280,6 +472,12 @@
     "url": "musik/Conan Gray - The Cut That Always Bleeds (Lyric Video).mp3",
     "artist": "Conan Gray",
     "cover": "sampul/2fff85b84c.jpg"
+  },
+  {
+    "url": "musik/The Script - The Man Who Can't Be Moved.mp3",
+    "title": "The Man Who Can't Be Moved",
+    "artist": "The Script",
+    "cover": "sampul/9f454acdd0.jpg"
   },
   {
     "url": "musik/My Chemical Romance - The World Is Ugly.mp3",
@@ -328,5 +526,11 @@
     "url": "musik/Billie Eilish - WILDFLOWER (BILLIE BY FINNEAS).mp3",
     "artist": "Billie Eilish",
     "cover": "sampul/22934d32d9.jpg"
+  },
+  {
+    "url": "musik/Oasis - Wonderwall.mp3",
+    "title": "Wonderwall",
+    "artist": "Oasis",
+    "cover": "sampul/e71cea6232.jpg"
   }
 ]
