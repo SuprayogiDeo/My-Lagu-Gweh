@@ -699,13 +699,16 @@ if('serviceWorker' in navigator){
   let lama=navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!lama){lama=true;return} // pemasangan pertama, bukan pembaruan
-    if(!$('versiBaru'))document.body.append(Object.assign(btn('Versi baru tersedia · Muat ulang','Muat ulang app',()=>location.reload()),{id:'versiBaru'}));
+    if($('versiBaru'))return;
+    const d=Object.assign(elemen('dialog'),{id:'versiBaru'});
+    d.append(elemen('b','','Versi terbaru hadir'),elemen('p','','Muat ulang untuk memakai pembaruan.'),btn('Perbarui sekarang','Perbarui app',()=>location.reload(),'utama'),btn('Nanti','Nanti',()=>d.remove()));
+    document.body.append(d); d.showModal();
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})});
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.1';
+const VERSI='1.2';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
