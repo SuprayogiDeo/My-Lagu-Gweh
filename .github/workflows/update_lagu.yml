@@ -10,11 +10,25 @@ permissions:
   contents: write
   pages: write
 
+concurrency: update-lagu
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/Laguku-Musik
+          token: ${{ secrets.MUSIK_TOKEN }}
+          path: _gudang/Laguku-Musik
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/Laguku-Musik-2
+          token: ${{ secrets.MUSIK_TOKEN }}
+          path: _gudang/Laguku-Musik-2
 
       - uses: actions/setup-python@v5
         with:
@@ -27,6 +41,18 @@ jobs:
 
       - name: Jalankan auto_github.py
         run: python auto_github.py
+
+      - name: Simpan MP3 ke repo gudang
+        run: |
+          for d in _gudang/*; do
+            cd "$d"
+            touch .nojekyll
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet || { git commit -m "Tambah lagu"; git push; }
+            cd "$GITHUB_WORKSPACE"
+          done
 
       - name: Simpan hasil ke GitHub
         run: |
