@@ -2,7 +2,8 @@
   {
     "url": "musik/.Feast - Arteri.mp3",
     "title": "Arteri",
-    "artist": ".Feast"
+    "artist": ".Feast",
+    "cover": "sampul/8c9045791e.jpg"
   },
   {
     "title": "Backburner",
@@ -13,7 +14,8 @@
   {
     "url": "musik/Nadin Amizah - Bertaut.mp3",
     "title": "Bertaut",
-    "artist": "Nadin Amizah"
+    "artist": "Nadin Amizah",
+    "cover": "sampul/b51f681613.jpg"
   },
   {
     "title": "Best Part",
@@ -54,7 +56,8 @@
   {
     "url": "musik/Hindia - Evaluasi.mp3",
     "title": "Evaluasi",
-    "artist": "Hindia"
+    "artist": "Hindia",
+    "cover": "sampul/91a3102044.jpg"
   },
   {
     "title": "honeybee",
@@ -73,6 +76,12 @@
     "url": "musik/LOVE - Keyshia Cole (lyrics).mp3",
     "artist": "Keyshia Cole",
     "cover": "sampul/5e14a28932.jpg"
+  },
+  {
+    "url": "musik/Hindia, Rara Sekar - Membasuh.mp3",
+    "title": "Membasuh",
+    "artist": "Hindia, Rara Sekar",
+    "cover": "sampul/825aebbe83.jpg"
   },
   {
     "title": "My Love Mine All Mine",
@@ -121,6 +130,12 @@
     "url": "musik/Bruno Mars - Risk It All (Lyrics).mp3",
     "artist": "Bruno Mars",
     "cover": "sampul/daa816edce.jpg"
+  },
+  {
+    "url": "musik/Bernadya - Satu Bulan.mp3",
+    "title": "Satu Bulan",
+    "artist": "Bernadya",
+    "cover": "sampul/8d8f022d7e.jpg"
   },
   {
     "title": "Siapkah Kau 'Tuk Jatuh Cinta Lagi",
