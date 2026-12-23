@@ -1,9 +1,19 @@
 [
   {
+    "url": "musik/.Feast - Arteri.mp3",
+    "title": "Arteri",
+    "artist": ".Feast"
+  },
+  {
     "title": "Backburner",
     "url": "musik/NIKI - Backburner ｜ Lirik Terjemahan Indonesia.mp3",
     "artist": "NIKI",
     "cover": "sampul/a5cb49aa88.jpg"
+  },
+  {
+    "url": "musik/Nadin Amizah - Bertaut.mp3",
+    "title": "Bertaut",
+    "artist": "Nadin Amizah"
   },
   {
     "title": "Best Part",
@@ -40,6 +50,11 @@
     "url": "musik/Olivia Rodrigo - drivers license (Lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/21d06e0f6a.jpg"
+  },
+  {
+    "url": "musik/Hindia - Evaluasi.mp3",
+    "title": "Evaluasi",
+    "artist": "Hindia"
   },
   {
     "title": "honeybee",
