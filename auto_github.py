@@ -24,7 +24,7 @@ def polos(s: str) -> str:
 
 def cari_sampul_itunes(judul: str, artis: str):
     q = urllib.parse.urlencode({"term": f"{artis} {judul}", "entity": "song", "limit": 10})
-    with urllib.request.urlopen("https://apple.com?" + q, timeout=20) as r:
+    with urllib.request.urlopen("https://itunes.apple.com/search?" + q, timeout=20) as r:
         for x in json.load(r)["results"]:
             if polos(artis.split(",")[0]) in polos(x["artistName"]) and polos(judul) in polos(x["trackName"]):
                 return x["artworkUrl100"].replace("100x100", "500x500")
