@@ -159,6 +159,13 @@ html,body{overscroll-behavior-y:none}
 #versi[hidden]{display:none}
 #menu p{margin:10px 4px;line-height:1.45}
 #tambah{display:none}
+#geser{-webkit-appearance:none;appearance:none;height:32px;background:transparent;margin-left:0;margin-right:0;padding:0;--tebal:8px}
+#geser:active{--tebal:16px}
+#geser::-webkit-slider-runnable-track{height:var(--tebal);border-radius:99px;background:linear-gradient(90deg,#fff var(--isi,0%),#ffffff40 var(--isi,0%));transition:height .2s}
+#geser::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:var(--tebal);margin-top:0;opacity:0}
+#geser::-moz-range-track{height:var(--tebal);border-radius:99px;background:#ffffff40}
+#geser::-moz-range-progress{height:var(--tebal);border-radius:99px;background:#fff}
+#geser::-moz-range-thumb{width:2px;height:2px;opacity:0;border:0}
 </style>
 </head>
 <body>

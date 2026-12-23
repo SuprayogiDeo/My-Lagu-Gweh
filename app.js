@@ -707,7 +707,7 @@ if('serviceWorker' in navigator){
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.3';
+const VERSI='1.4';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
@@ -726,3 +726,8 @@ if(!baca('rapi13')&&'caches' in window)caches.open(M).then(async c=>{
   for(const u of ["musik/Hindia - Evakuasi.mp3", "musik/Hindia - Evaluasi.mp3"]){await c.delete(u,{ignoreVary:true});delete durasi[bankSongs.find(s=>s.url===u)?.id]}
   tulis('rapi13',1); unduhSemua();
 });
+
+// ---- bilah waktu: bagian yang sudah diputar terisi ----
+const isiBilah=()=>$('geser').style.setProperty('--isi',($('geser').value||0)+'%');
+for(const t of ['timeupdate','emptied','loadedmetadata','seeked'])audio.addEventListener(t,isiBilah);
+$('geser').addEventListener('input',isiBilah);
