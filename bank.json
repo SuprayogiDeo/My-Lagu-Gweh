@@ -1,5 +1,11 @@
 [
   {
+    "url": "musik/Arctic Monkeys - 505.mp3",
+    "title": "505",
+    "artist": "Arctic Monkeys",
+    "cover": "sampul/d393f0bef9.jpg"
+  },
+  {
     "url": "musik/The 1975 - About You.mp3",
     "title": "About You",
     "artist": "The 1975",
@@ -18,6 +24,12 @@
     "cover": "sampul/c1021e1cdf.jpg"
   },
   {
+    "url": "musik/Sal Priadi & Nadin Amizah - Amin Paling Serius.mp3",
+    "title": "Amin Paling Serius",
+    "artist": "Sal Priadi & Nadin Amizah",
+    "cover": "sampul/c0cc3bb7e0.jpg"
+  },
+  {
     "url": "musik/Cigarettes After Sex - Apocalypse.mp3",
     "title": "Apocalypse",
     "artist": "Cigarettes After Sex",
@@ -28,6 +40,12 @@
     "title": "Arteri",
     "artist": ".Feast",
     "cover": "sampul/8c9045791e.jpg"
+  },
+  {
+    "url": "musik/Joji - ATTENTION.mp3",
+    "title": "ATTENTION",
+    "artist": "Joji",
+    "cover": "sampul/5fa190f127.jpg"
   },
   {
     "url": "musik/sombr - back to friends.mp3",
@@ -66,6 +84,12 @@
     "cover": "sampul/4fbeb0e810.jpg"
   },
   {
+    "url": "musik/Rex Orange County - Best Friend.mp3",
+    "title": "Best Friend",
+    "artist": "Rex Orange County",
+    "cover": "sampul/05df9c3ed4.jpg"
+  },
+  {
     "title": "Best Part",
     "url": "musik/H.E.R. - Best Part (Lyrics) Ft. Daniel Caesar.mp3",
     "artist": "H.E.R.",
@@ -100,6 +124,12 @@
     "title": "Champagne Supernova",
     "artist": "Oasis",
     "cover": "sampul/1db1bf8b9c.jpg"
+  },
+  {
+    "url": "musik/Adele - Chasing Pavements.mp3",
+    "title": "Chasing Pavements",
+    "artist": "Adele",
+    "cover": "sampul/39841f8d7d.jpg"
   },
   {
     "url": "musik/Hindia - Cincin.mp3",
@@ -144,6 +174,18 @@
     "cover": "sampul/04826502eb.jpg"
   },
   {
+    "url": "musik/Joji - Die For You.mp3",
+    "title": "Die For You",
+    "artist": "Joji",
+    "cover": "sampul/24240d85e0.jpg"
+  },
+  {
+    "url": "musik/Lady Gaga & Bruno Mars - Die With A Smile.mp3",
+    "title": "Die With A Smile",
+    "artist": "Lady Gaga & Bruno Mars",
+    "cover": "sampul/dd83819903.jpg"
+  },
+  {
     "title": "Dinda",
     "url": "musik/Dinda - MASDO (Lirik).mp3",
     "artist": "MASDO",
@@ -174,10 +216,22 @@
     "cover": "sampul/3ef0f3fdd3.jpg"
   },
   {
+    "url": "musik/Adele - Don't You Remember.mp3",
+    "title": "Don't You Remember",
+    "artist": "Adele",
+    "cover": "sampul/eb553cdb0a.jpg"
+  },
+  {
     "title": "drivers license",
     "url": "musik/Olivia Rodrigo - drivers license (Lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/21d06e0f6a.jpg"
+  },
+  {
+    "url": "musik/Bring Me The Horizon - Drown (New).mp3",
+    "title": "Drown (New)",
+    "artist": "Bring Me The Horizon",
+    "cover": "sampul/66ed84fcfe.jpg"
   },
   {
     "url": "musik/Henry Moodie - drunk text.mp3",
@@ -222,10 +276,22 @@
     "cover": "sampul/1c5f872d7b.jpg"
   },
   {
+    "url": "musik/Fourtwnty - Fana Merah Jambu.mp3",
+    "title": "Fana Merah Jambu",
+    "artist": "Fourtwnty",
+    "cover": "sampul/ed68360060.jpg"
+  },
+  {
     "url": "musik/Sal Priadi - Gala bunga matahari.mp3",
     "title": "Gala bunga matahari",
     "artist": "Sal Priadi",
     "cover": "sampul/b60f3cbf0b.jpg"
+  },
+  {
+    "url": "musik/Joji - Glimpse of Us.mp3",
+    "title": "Glimpse of Us",
+    "artist": "Joji",
+    "cover": "sampul/887e99cbe4.jpg"
   },
   {
     "url": "musik/Seventeen - Hal Terindah.mp3",
@@ -256,6 +322,11 @@
     "title": "Helena",
     "artist": "My Chemical Romance",
     "cover": "sampul/d04efc295c.jpg"
+  },
+  {
+    "url": "musik/Stand Here Alone - Hilang Harapan.mp3",
+    "title": "Hilang Harapan",
+    "artist": "Stand Here Alone"
   },
   {
     "title": "honeybee",
@@ -318,10 +389,22 @@
     "cover": "sampul/2a9c25b8ca.jpg"
   },
   {
+    "url": "musik/Sal Priadi - Kita usahakan rumah itu.mp3",
+    "title": "Kita usahakan rumah itu",
+    "artist": "Sal Priadi",
+    "cover": "sampul/a8abb11bd4.jpg"
+  },
+  {
     "url": "musik/Nadhif Basalamah - kota ini tak sama tanpamu.mp3",
     "title": "kota ini tak sama tanpamu",
     "artist": "Nadhif Basalamah",
     "cover": "sampul/f49c15ba2f.jpg"
+  },
+  {
+    "url": "musik/Green Day - Last Night On Earth.mp3",
+    "title": "Last Night On Earth",
+    "artist": "Green Day",
+    "cover": "sampul/9ad08c81ca.jpg"
   },
   {
     "url": "musik/Radiohead - Let Down.mp3",
@@ -354,6 +437,12 @@
     "cover": "sampul/1758671185.jpg"
   },
   {
+    "url": "musik/Lana Del Rey - Margaret (feat. Bleachers).mp3",
+    "title": "Margaret (feat. Bleachers)",
+    "artist": "Lana Del Rey",
+    "cover": "sampul/897d2411e9.jpg"
+  },
+  {
     "url": "musik/Oasis - Married With Children.mp3",
     "title": "Married With Children",
     "artist": "Oasis",
@@ -372,10 +461,27 @@
     "cover": "sampul/583c0c199c.jpg"
   },
   {
+    "url": "musik/Young the Giant - Mind Over Matter.mp3",
+    "title": "Mind Over Matter",
+    "artist": "Young the Giant",
+    "cover": "sampul/8f1920dcc1.jpg"
+  },
+  {
+    "url": "musik/Ricky Montgomery - Mr Loverman.mp3",
+    "title": "Mr Loverman",
+    "artist": "Ricky Montgomery",
+    "cover": "sampul/f8eff72651.jpg"
+  },
+  {
     "url": "musik/Cup of Joe - Multo.mp3",
     "title": "Multo",
     "artist": "Cup of Joe",
     "cover": "sampul/7390f02736.jpg"
+  },
+  {
+    "url": "musik/The Rock - Munajat Cinta.mp3",
+    "title": "Munajat Cinta",
+    "artist": "The Rock"
   },
   {
     "title": "My Love Mine All Mine",
@@ -414,16 +520,40 @@
     "cover": "sampul/56c9430cdc.jpg"
   },
   {
+    "url": "musik/Arctic Monkeys - No. 1 Party Anthem.mp3",
+    "title": "No. 1 Party Anthem",
+    "artist": "Arctic Monkeys",
+    "cover": "sampul/56d81b946f.jpg"
+  },
+  {
+    "url": "musik/SZA - Nobody Gets Me.mp3",
+    "title": "Nobody Gets Me",
+    "artist": "SZA",
+    "cover": "sampul/756d8ce84d.jpg"
+  },
+  {
     "url": "musik/.Feast - o,Tuan.mp3",
     "title": "o,Tuan",
     "artist": ".Feast",
     "cover": "sampul/3c0ddb9c49.jpg"
   },
   {
+    "url": "musik/Billie Eilish - ocean eyes.mp3",
+    "title": "ocean eyes",
+    "artist": "Billie Eilish",
+    "cover": "sampul/6287852a72.jpg"
+  },
+  {
     "title": "ours to keep",
     "url": "musik/Kendis, Adis - ours to keep (Official Visualizer).mp3",
     "artist": "Kendis, Adis",
     "cover": "sampul/f29d41a3c3.jpg"
+  },
+  {
+    "url": "musik/Nosstress - Pegang Tanganku.mp3",
+    "title": "Pegang Tanganku",
+    "artist": "Nosstress",
+    "cover": "sampul/cff5489e4a.jpg"
   },
   {
     "title": "Pelangi",
@@ -448,6 +578,12 @@
     "url": "musik/Sherina - Pergilah Kau ｜ Official Lyrics Video.mp3",
     "artist": "Sherina",
     "cover": "sampul/a24db07a80.jpg"
+  },
+  {
+    "url": "musik/SIENNA SPIRO - Pure.mp3",
+    "title": "Pure",
+    "artist": "SIENNA SPIRO",
+    "cover": "sampul/ad5a0e3a33.jpg"
   },
   {
     "url": "musik/Nidji - Rahasia Hati.mp3",
@@ -478,6 +614,12 @@
     "title": "Risk It All",
     "artist": "Bruno Mars",
     "cover": "sampul/c818d5787f.jpg"
+  },
+  {
+    "url": "musik/Dewa 19 - Roman Picisan.mp3",
+    "title": "Roman Picisan",
+    "artist": "Dewa 19",
+    "cover": "sampul/da554ede80.jpg"
   },
   {
     "url": "musik/Hindia - Rumah Ke Rumah.mp3",
@@ -516,6 +658,12 @@
     "cover": "sampul/4d1bb870b4.jpg"
   },
   {
+    "url": "musik/Dewa 19 - Separuh Nafas.mp3",
+    "title": "Separuh Nafas",
+    "artist": "Dewa 19",
+    "cover": "sampul/4bc70767c0.jpg"
+  },
+  {
     "url": "musik/eńau & Ari Lesmana - Sesi Potret.mp3",
     "title": "Sesi Potret",
     "artist": "eńau & Ari Lesmana",
@@ -526,6 +674,24 @@
     "url": "musik/HIVI! - Siapkah Kau 'Tuk Jatuh Cinta Lagi (Official Lyric Video).mp3",
     "artist": "HIVI!",
     "cover": "sampul/2ce2209156.jpg"
+  },
+  {
+    "url": "musik/Clairo - Sofia.mp3",
+    "title": "Sofia",
+    "artist": "Clairo",
+    "cover": "sampul/260bb0460f.jpg"
+  },
+  {
+    "url": "musik/Keane - Somewhere Only We Know.mp3",
+    "title": "Somewhere Only We Know",
+    "artist": "Keane",
+    "cover": "sampul/5c6e53fd99.jpg"
+  },
+  {
+    "url": "musik/Coldplay - Sparks.mp3",
+    "title": "Sparks",
+    "artist": "Coldplay",
+    "cover": "sampul/0eabd91c39.jpg"
   },
   {
     "url": "musik/Oasis - Stand By Me.mp3",
@@ -546,10 +712,22 @@
     "cover": "sampul/f0a10b6446.jpg"
   },
   {
+    "url": "musik/Lana Del Rey - Summertime Sadness.mp3",
+    "title": "Summertime Sadness",
+    "artist": "Lana Del Rey",
+    "cover": "sampul/0826d98a12.jpg"
+  },
+  {
     "url": "musik/Cigarettes After Sex - Sunsetz.mp3",
     "title": "Sunsetz",
     "artist": "Cigarettes After Sex",
     "cover": "sampul/04f4eee379.jpg"
+  },
+  {
+    "url": "musik/Cigarettes After Sex - Sweet.mp3",
+    "title": "Sweet",
+    "artist": "Cigarettes After Sex",
+    "cover": "sampul/9ae9eed10c.jpg"
   },
   {
     "url": "musik/.Feast - Tarot.mp3",
@@ -562,6 +740,17 @@
     "title": "Teenagers",
     "artist": "My Chemical Romance",
     "cover": "sampul/c51197a21a.jpg"
+  },
+  {
+    "url": "musik/Cafuné - Tek It.mp3",
+    "title": "Tek It",
+    "artist": "Cafuné",
+    "cover": "sampul/83cd11e7b6.jpg"
+  },
+  {
+    "url": "musik/Rex Orange County - Television  so Far so Good.mp3",
+    "title": "Television / so Far so Good",
+    "artist": "Rex Orange County"
   },
   {
     "title": "the cure",
@@ -582,10 +771,34 @@
     "cover": "sampul/9f454acdd0.jpg"
   },
   {
+    "url": "musik/Coldplay - The Scientist.mp3",
+    "title": "The Scientist",
+    "artist": "Coldplay",
+    "cover": "sampul/3a37ce5566.jpg"
+  },
+  {
+    "url": "musik/SIENNA SPIRO - The Visitor.mp3",
+    "title": "The Visitor",
+    "artist": "SIENNA SPIRO",
+    "cover": "sampul/46aaa8e7a9.jpg"
+  },
+  {
     "url": "musik/My Chemical Romance - The World Is Ugly.mp3",
     "title": "The World Is Ugly",
     "artist": "My Chemical Romance",
     "cover": "sampul/13053dfef4.jpg"
+  },
+  {
+    "url": "musik/The Smiths - There Is a Light That Never Goes Out.mp3",
+    "title": "There Is a Light That Never Goes Out",
+    "artist": "The Smiths",
+    "cover": "sampul/e53ec1ebfe.jpg"
+  },
+  {
+    "url": "musik/New West - Those Eyes.mp3",
+    "title": "Those Eyes",
+    "artist": "New West",
+    "cover": "sampul/69130ebdab.jpg"
   },
   {
     "title": "Traitor",
@@ -598,6 +811,12 @@
     "title": "Untuk Apa / Untuk Apa?",
     "artist": "Hindia",
     "cover": "sampul/278b50ef33.jpg"
+  },
+  {
+    "url": "musik/Payung Teduh - Untuk Perempuan Yang Sedang Di Pelukan.mp3",
+    "title": "Untuk Perempuan Yang Sedang Di Pelukan",
+    "artist": "Payung Teduh",
+    "cover": "sampul/9c3fc6109b.jpg"
   },
   {
     "url": "musik/Bernadya - Untungnya, Hidup Harus Tetap Berjalan.mp3",
@@ -618,10 +837,28 @@
     "cover": "sampul/292115366e.jpg"
   },
   {
+    "url": "musik/Billie Eilish - What Was I Made For (From The Motion Picture Barbie).mp3",
+    "title": "What Was I Made For? (From The Motion Picture \"Barbie\")",
+    "artist": "Billie Eilish",
+    "cover": "sampul/eaba77f2ea.jpg"
+  },
+  {
     "url": "musik/Oasis - Whatever.mp3",
     "title": "Whatever",
     "artist": "Oasis",
     "cover": "sampul/e21468fbc0.jpg"
+  },
+  {
+    "url": "musik/Adele - When We Were Young.mp3",
+    "title": "When We Were Young",
+    "artist": "Adele",
+    "cover": "sampul/70cbc1a804.jpg"
+  },
+  {
+    "url": "musik/Dr. Dog - Where'd All the Time Go.mp3",
+    "title": "Where'd All the Time Go?",
+    "artist": "Dr. Dog",
+    "cover": "sampul/8e927494ea.jpg"
   },
   {
     "title": "Who Knows",
@@ -646,5 +883,16 @@
     "title": "Wonderwall",
     "artist": "Oasis",
     "cover": "sampul/e71cea6232.jpg"
+  },
+  {
+    "url": "musik/Seventeen - Yang Tlah Merelakanmu.mp3",
+    "title": "Yang Tlah Merelakanmu",
+    "artist": "Seventeen"
+  },
+  {
+    "url": "musik/Coldplay - Yellow.mp3",
+    "title": "Yellow",
+    "artist": "Coldplay",
+    "cover": "sampul/55d74f8b7c.jpg"
   }
 ]
