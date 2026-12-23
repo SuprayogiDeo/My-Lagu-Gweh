@@ -326,7 +326,8 @@
   {
     "url": "musik/Stand Here Alone - Hilang Harapan.mp3",
     "title": "Hilang Harapan",
-    "artist": "Stand Here Alone"
+    "artist": "Stand Here Alone",
+    "cover": "sampul/511bb71002.jpg"
   },
   {
     "title": "honeybee",
@@ -481,7 +482,8 @@
   {
     "url": "musik/The Rock - Munajat Cinta.mp3",
     "title": "Munajat Cinta",
-    "artist": "The Rock"
+    "artist": "The Rock",
+    "cover": "sampul/8e124cddf1.jpg"
   },
   {
     "title": "My Love Mine All Mine",
@@ -750,7 +752,8 @@
   {
     "url": "musik/Rex Orange County - Television  so Far so Good.mp3",
     "title": "Television / so Far so Good",
-    "artist": "Rex Orange County"
+    "artist": "Rex Orange County",
+    "cover": "sampul/871702e80e.jpg"
   },
   {
     "title": "the cure",
@@ -887,7 +890,8 @@
   {
     "url": "musik/Seventeen - Yang Tlah Merelakanmu.mp3",
     "title": "Yang Tlah Merelakanmu",
-    "artist": "Seventeen"
+    "artist": "Seventeen",
+    "cover": "sampul/dc37bb9f25.jpg"
   },
   {
     "url": "musik/Coldplay - Yellow.mp3",
