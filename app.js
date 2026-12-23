@@ -559,7 +559,6 @@ async function tampilLirik(){
   if(baris_.length)o.append(btn('Lirik −0,5 dtk','Majukan lirik',()=>geser(-.5)),btn('+0,5 dtk','Mundurkan lirik',()=>geser(.5)),btn('Samakan','Samakan waktu lirik',e=>{
     samakan=true;p.classList.add('samakan');e.target.textContent='Ketuk baris yang terdengar';
   }));
-  o.append(btn('Tempel lirik','Tempel lirik sendiri',()=>tempel(s,v)));
   p.append(o); sorot();
 }
 function sorot(){
@@ -708,7 +707,7 @@ if('serviceWorker' in navigator){
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.2';
+const VERSI='1.3';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
@@ -721,3 +720,9 @@ function panduan(){
 }
 $('lagu').after(Object.assign(btn('Laguku versi '+VERSI+' · Bantuan','Versi dan bantuan',panduan),{id:'versi'}));
 if(/Android/i.test(navigator.userAgent))setTimeout(()=>{if(!baca('panduan')&&!$('menu').open)panduan()},1500);
+
+// file lagu yang dipotong heningnya: buang salinan lama sekali saja, lalu unduh ulang
+if(!baca('rapi13')&&'caches' in window)caches.open(M).then(async c=>{
+  for(const u of ["musik/Hindia - Evakuasi.mp3", "musik/Hindia - Evaluasi.mp3"]){await c.delete(u,{ignoreVary:true});delete durasi[bankSongs.find(s=>s.url===u)?.id]}
+  tulis('rapi13',1); unduhSemua();
+});
