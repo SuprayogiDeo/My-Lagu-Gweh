@@ -25,8 +25,9 @@
   },
   {
     "url": "/Laguku-Musik/musik/Bruno Mars, Anderson .Paak, Silk Sonic, Thundercat, Bootsy Collins - After Last Night (with Thundercat u0026 Bootsy Collins).mp3",
-    "title": "After Last Night (with Thundercat \\u0026 Bootsy Collins)",
-    "artist": "Bruno Mars, Anderson .Paak, Silk Sonic, Thundercat, Bootsy Collins"
+    "title": "After Last Night (with Thundercat & Bootsy Collins)",
+    "artist": "Bruno Mars, Anderson .Paak, Silk Sonic, Thundercat, Bootsy Collins",
+    "cover": "sampul/6c898ff15a.jpg"
   },
   {
     "url": "musik/Payung Teduh - Akad.mp3",
@@ -39,11 +40,6 @@
     "title": "All I Ask",
     "artist": "Adele",
     "cover": "sampul/b14123aadc.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/Adele - All I AskBillie Eilish - WILDFLOWER.mp3",
-    "title": "All I AskBillie Eilish - WILDFLOWER",
-    "artist": "Adele"
   },
   {
     "url": "/Laguku-Musik/musik/Taylor Swift - All Too Well (Taylor's Version).mp3",
@@ -116,12 +112,6 @@
     "url": "musik/NIKI - Backburner ｜ Lirik Terjemahan Indonesia.mp3",
     "artist": "NIKI",
     "cover": "sampul/a5cb49aa88.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/NIKI - Backburner.mp3",
-    "title": "Backburner",
-    "artist": "NIKI",
-    "cover": "sampul/51fb57992d.jpg"
   },
   {
     "url": "/Laguku-Musik/musik/wave to earth - bad.mp3",
@@ -294,12 +284,6 @@
     "url": "musik/Olivia Rodrigo - Deja Vu (lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/3e25adc75a.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/Olivia Rodrigo - deja vu.mp3",
-    "title": "deja vu",
-    "artist": "Olivia Rodrigo",
-    "cover": "sampul/69eba766ee.jpg"
   },
   {
     "url": "musik/SAMSONS - Di Ujung Jalan.mp3",
@@ -535,12 +519,6 @@
     "cover": "sampul/5eccdd6575.jpg"
   },
   {
-    "url": "/Laguku-Musik/musik/My Chemical Romance - I Don't Love You.mp3",
-    "title": "I Don't Love You",
-    "artist": "My Chemical Romance",
-    "cover": "sampul/56d3d6d23c.jpg"
-  },
-  {
     "url": "musik/My Chemical Romance - I Dont Love You.mp3",
     "title": "I Dont Love You",
     "artist": "My Chemical Romance",
@@ -609,7 +587,8 @@
   {
     "url": "/Laguku-Musik/musik/Suara Kayu & Feby Putri - Kembali Pulang.mp3",
     "title": "Kembali Pulang",
-    "artist": "Suara Kayu & Feby Putri"
+    "artist": "Suara Kayu & Feby Putri",
+    "cover": "sampul/17e5194f9c.jpg"
   },
   {
     "url": "musik/Hindia - kids.mp3",
@@ -654,12 +633,6 @@
     "cover": "sampul/9ad08c81ca.jpg"
   },
   {
-    "url": "/Laguku-Musik/musik/Green Day - Last Night on Earth.mp3",
-    "title": "Last Night on Earth",
-    "artist": "Green Day",
-    "cover": "sampul/9df3bd3bea.jpg"
-  },
-  {
     "url": "musik/Radiohead - Let Down.mp3",
     "title": "Let Down",
     "artist": "Radiohead",
@@ -688,12 +661,6 @@
     "url": "musik/the cranberries - Linger (lyrics).mp3",
     "artist": "the cranberries",
     "cover": "sampul/0edfed36cf.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/The Cranberries - Linger.mp3",
-    "title": "Linger",
-    "artist": "The Cranberries",
-    "cover": "sampul/0cccbf18fd.jpg"
   },
   {
     "title": "LOVE",
@@ -774,12 +741,6 @@
     "cover": "sampul/f8eff72651.jpg"
   },
   {
-    "url": "/Laguku-Musik/musik/Ricky Montgomery - Mr. Loverman.mp3",
-    "title": "Mr. Loverman",
-    "artist": "Ricky Montgomery",
-    "cover": "sampul/758e8fced2.jpg"
-  },
-  {
     "url": "musik/Cup of Joe - Multo.mp3",
     "title": "Multo",
     "artist": "Cup of Joe",
@@ -796,12 +757,6 @@
     "url": "musik/Mitski - My Love Mine All Mine (Official Lyric Video).mp3",
     "artist": "Mitski",
     "cover": "sampul/e1c1335125.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/Mitski - My Love Mine All Mine.mp3",
-    "title": "My Love Mine All Mine",
-    "artist": "Mitski",
-    "cover": "sampul/92c59af9a0.jpg"
   },
   {
     "url": "musik/Hindia - Nabi Palsu.mp3",
@@ -866,7 +821,8 @@
   {
     "url": "/Laguku-Musik/musik/The Weeknd, JENNIE, Lily-Rose Depp - One Of The Girls (with JENNIE, Lily Rose Depp).mp3",
     "title": "One Of The Girls (with JENNIE, Lily Rose Depp)",
-    "artist": "The Weeknd, JENNIE, Lily-Rose Depp"
+    "artist": "The Weeknd, JENNIE, Lily-Rose Depp",
+    "cover": "sampul/cfbdf58b29.jpg"
   },
   {
     "url": "/Laguku-Musik/musik/LEEHI - ONLY.mp3",
@@ -879,12 +835,6 @@
     "url": "musik/Kendis, Adis - ours to keep (Official Visualizer).mp3",
     "artist": "Kendis, Adis",
     "cover": "sampul/f29d41a3c3.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/Kendis, adis - ours to keep.mp3",
-    "title": "ours to keep",
-    "artist": "Kendis, adis",
-    "cover": "sampul/564e7330c8.jpg"
   },
   {
     "url": "/Laguku-Musik/musik/Billie Eilish - party favor.mp3",
@@ -937,19 +887,14 @@
   {
     "url": "/Laguku-Musik/musik/Dave, Tems - Raindance (feat. Tems).mp3",
     "title": "Raindance (feat. Tems)",
-    "artist": "Dave, Tems"
+    "artist": "Dave, Tems",
+    "cover": "sampul/1202be3ca6.jpg"
   },
   {
     "title": "Reckless",
     "url": "musik/Madison Beer - Reckless (Mix Lyrics) Stephen Sanchez, Olivia Rodrigo.mp3",
     "artist": "Madison Beer",
     "cover": "sampul/02d5e92292.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/Madison Beer - Reckless.mp3",
-    "title": "Reckless",
-    "artist": "Madison Beer",
-    "cover": "sampul/923ad291c7.jpg"
   },
   {
     "title": "Remaja",
@@ -962,12 +907,6 @@
     "url": "musik/Bruno Mars - Risk It All (Lyrics).mp3",
     "artist": "Bruno Mars",
     "cover": "sampul/daa816edce.jpg"
-  },
-  {
-    "url": "musik/Bruno Mars - Risk It All.mp3",
-    "title": "Risk It All",
-    "artist": "Bruno Mars",
-    "cover": "sampul/c818d5787f.jpg"
   },
   {
     "url": "musik/Dewa 19 - Roman Picisan.mp3",
@@ -1084,12 +1023,6 @@
     "cover": "sampul/6f2c7841a2.jpg"
   },
   {
-    "url": "/Laguku-Musik/musik/Lizzy McAlpine - Staying.mp3",
-    "title": "Staying",
-    "artist": "Lizzy McAlpine",
-    "cover": "sampul/34ab4e63db.jpg"
-  },
-  {
     "url": "musik/Oasis - Stop Crying Your Heart Out.mp3",
     "title": "Stop Crying Your Heart Out",
     "artist": "Oasis",
@@ -1162,12 +1095,6 @@
     "cover": "sampul/2fff85b84c.jpg"
   },
   {
-    "url": "/Laguku-Musik/musik/Conan Gray - The Cut That Always Bleeds.mp3",
-    "title": "The Cut That Always Bleeds",
-    "artist": "Conan Gray",
-    "cover": "sampul/43a7e55934.jpg"
-  },
-  {
     "url": "musik/The Script - The Man Who Can't Be Moved.mp3",
     "title": "The Man Who Can't Be Moved",
     "artist": "The Script",
@@ -1208,12 +1135,6 @@
     "url": "musik/Olivia Rodrigo – Traitor (Lyrics).mp3",
     "artist": "Olivia Rodrigo",
     "cover": "sampul/9668bd09aa.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/Olivia Rodrigo - traitor.mp3",
-    "title": "traitor",
-    "artist": "Olivia Rodrigo",
-    "cover": "sampul/c705b55fef.jpg"
   },
   {
     "url": "musik/Hindia - Untuk Apa  Untuk Apa.mp3",
@@ -1258,12 +1179,6 @@
     "cover": "sampul/292115366e.jpg"
   },
   {
-    "url": "musik/Billie Eilish - What Was I Made For (From The Motion Picture Barbie).mp3",
-    "title": "What Was I Made For? (From The Motion Picture \"Barbie\")",
-    "artist": "Billie Eilish",
-    "cover": "sampul/eaba77f2ea.jpg"
-  },
-  {
     "url": "musik/Oasis - Whatever.mp3",
     "title": "Whatever",
     "artist": "Oasis",
@@ -1286,12 +1201,6 @@
     "url": "musik/Daniel Caesar - Who Knows (Official Lyric Video).mp3",
     "artist": "Daniel Caesar",
     "cover": "sampul/420644f553.jpg"
-  },
-  {
-    "url": "/Laguku-Musik/musik/Daniel Caesar - Who Knows.mp3",
-    "title": "Who Knows",
-    "artist": "Daniel Caesar",
-    "cover": "sampul/53afd14ddb.jpg"
   },
   {
     "title": "WHUT",
