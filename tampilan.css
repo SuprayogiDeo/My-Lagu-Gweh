@@ -73,3 +73,15 @@ footer.penuh #volume{display:block;width:130px;accent-color:#fff}
 footer.penuh.lirik #besar{position:relative;width:300px!important;height:300px!important;left:auto;top:auto;grid-row:auto;overflow:hidden;object-fit:cover}
 footer.penuh.lirik #besar img{width:100%;height:100%;object-fit:cover}
 }
+
+/* polesan: pemutar rata kiri, judul satu baris, jarak aman poni, daftar memudar */
+.penuh:not(.lirik){padding-top:calc(64px + env(safe-area-inset-top,0px))}
+.penuh #kini{white-space:nowrap}
+.penuh:not(.lirik) .info{text-align:left;padding-right:52px}
+.penuh:not(.lirik) #suka{align-self:flex-end;width:44px;height:44px;padding:0;margin:-56px -8px 0 0}
+.penuh.lirik #kini{font-size:1.1rem}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(170px + env(safe-area-inset-bottom,0px));background:linear-gradient(#12121200,#121212eb 70%);pointer-events:none;z-index:1}
+@media(min-width:900px){
+body::after{display:none}
+footer.penuh.lirik .info{text-align:center}
+}
