@@ -1,0 +1,29 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sinkron lirik Laguku</title>
+<style>body{font-family:system-ui,sans-serif;background:#121212;color:#fff;margin:0 auto;padding:16px;max-width:520px}select,textarea,audio,button{width:100%;box-sizing:border-box;margin:6px 0;font:inherit;border-radius:10px}textarea{height:190px}button{padding:14px;border:0;background:#333;color:#fff}#tandai{background:#ff5c7a;color:#121212;font-weight:700;padding:26px}#baris{font-size:1.2rem;min-height:3em;text-align:center}</style></head><body>
+<h2>Sinkron lirik</h2>
+<select id="lagu" aria-label="Pilih lagu"></select>
+<audio id="audio" controls></audio>
+<textarea id="teks" aria-label="Lirik" placeholder="Lirik, satu baris per kalimat"></textarea>
+<p>Putar lagu, lalu ketuk <b>Tandai</b> tepat saat baris di bawah ini mulai dinyanyikan.</p>
+<div id="baris"></div>
+<button id="tandai">Tandai</button><button id="batal">Batalkan 1 baris</button><button id="salin">Salin hasil</button>
+<script>
+const $=i=>document.getElementById(i); let daftar=[], waktu=[];
+const baris=()=>$('teks').value.split('\n').map(x=>x.replace(/^\[[\d:.]+\]\s*/,'').trim()).filter(Boolean);
+const cap=t=>{const c=Math.round(t*100),p=n=>String(n).padStart(2,'0');return `[${p(c/6000|0)}:${p((c/100|0)%60)}.${p(c%100)}]`};
+const tampil=()=>{const b=baris();$('baris').textContent=b[waktu.length]?`${waktu.length+1}/${b.length}: ${b[waktu.length]}`:b.length?'Selesai, ketuk Salin hasil':''};
+async function pilih(){
+  const u=daftar[$('lagu').value].url; $('audio').src=u; waktu=[]; $('teks').value='';
+  const r=await fetch('lirik/'+encodeURIComponent(u.split('/').pop().replace(/\.mp3$/i,''))+'.txt',{cache:'no-cache'}).catch(()=>null);
+  if(r&&r.ok)$('teks').value=await r.text(); tampil();
+}
+$('lagu').onchange=pilih; $('teks').oninput=()=>{waktu=[];tampil()};
+$('tandai').onclick=()=>{if(waktu.length<baris().length){waktu.push($('audio').currentTime);tampil()}};
+$('batal').onclick=()=>{const t=waktu.pop();if(t!==undefined)$('audio').currentTime=Math.max(0,t-3);tampil()};
+$('salin').onclick=async()=>{
+  const b=baris(); if(waktu.length<b.length)return alert('Baru '+waktu.length+' dari '+b.length+' baris.');
+  const hasil=b.map((x,i)=>cap(waktu[i])+' '+x).join('\n');
+  try{await navigator.clipboard.writeText(hasil);alert('Tersalin')}catch{$('teks').value=hasil}
+};
+fetch('bank.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{daftar=d;d.forEach((s,i)=>$('lagu').add(new Option(s.title+' - '+(s.artist||''),i)));const w=d.findIndex(s=>s.title==='WHUT');$('lagu').value=Math.max(0,w);pilih()});
+</script></body></html>
