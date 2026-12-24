@@ -6,6 +6,12 @@
     "cover": "sampul/d393f0bef9.jpg"
   },
   {
+    "url": "/Laguku-Musik/musik/Coldplay - A Sky Full of Stars.mp3",
+    "title": "A Sky Full of Stars",
+    "artist": "Coldplay",
+    "cover": "sampul/6b550ee5a2.jpg"
+  },
+  {
     "url": "musik/The 1975 - About You.mp3",
     "title": "About You",
     "artist": "The 1975",
@@ -94,6 +100,12 @@
     "url": "musik/H.E.R. - Best Part (Lyrics) Ft. Daniel Caesar.mp3",
     "artist": "H.E.R.",
     "cover": "sampul/012382ba43.jpg"
+  },
+  {
+    "url": "/Laguku-Musik/musik/Killing Me Inside - Biarlah.mp3",
+    "title": "Biarlah",
+    "artist": "Killing Me Inside",
+    "cover": "sampul/a29d9644be.jpg"
   },
   {
     "url": "musik/Billie Eilish - BIRDS OF A FEATHER.mp3",
@@ -282,6 +294,12 @@
     "cover": "sampul/ed68360060.jpg"
   },
   {
+    "url": "/Laguku-Musik/musik/Coldplay - Fix You.mp3",
+    "title": "Fix You",
+    "artist": "Coldplay",
+    "cover": "sampul/2a1d05e293.jpg"
+  },
+  {
     "url": "musik/Sal Priadi - Gala bunga matahari.mp3",
     "title": "Gala bunga matahari",
     "artist": "Sal Priadi",
@@ -354,10 +372,22 @@
     "cover": "sampul/019c99ea38.jpg"
   },
   {
+    "url": "/Laguku-Musik/musik/Arash Buana & Raissa Anggiani - if u could see me cryin' in my room.mp3",
+    "title": "if u could see me cryin' in my room",
+    "artist": "Arash Buana & Raissa Anggiani",
+    "cover": "sampul/e9801de68b.jpg"
+  },
+  {
     "url": "musik/Ifan Seventeen - Jangan Paksa Rindu (Beda).mp3",
     "title": "Jangan Paksa Rindu (Beda)",
     "artist": "Ifan Seventeen",
     "cover": "sampul/5ef6cc7554.jpg"
+  },
+  {
+    "url": "/Laguku-Musik/musik/Cigarettes After Sex - K..mp3",
+    "title": "K.",
+    "artist": "Cigarettes After Sex",
+    "cover": "sampul/ff47a4197b.jpg"
   },
   {
     "url": "musik/Bernadya - Kata Mereka Ini Berlebihan.mp3",
@@ -370,6 +400,11 @@
     "title": "Kau Masih Kekasihku",
     "artist": "Naff",
     "cover": "sampul/ed41ad8b23.jpg"
+  },
+  {
+    "url": "/Laguku-Musik/musik/Suara Kayu & Feby Putri - Kembali Pulang.mp3",
+    "title": "Kembali Pulang",
+    "artist": "Suara Kayu & Feby Putri"
   },
   {
     "url": "musik/Hindia - kids.mp3",
@@ -432,6 +467,12 @@
     "cover": "sampul/5e14a28932.jpg"
   },
   {
+    "url": "/Laguku-Musik/musik/Adele - Love in the Dark.mp3",
+    "title": "Love in the Dark",
+    "artist": "Adele",
+    "cover": "sampul/0f55932ace.jpg"
+  },
+  {
     "url": "musik/Ravyn Lenae - Love Me Not.mp3",
     "title": "Love Me Not",
     "artist": "Ravyn Lenae",
@@ -448,6 +489,12 @@
     "title": "Married With Children",
     "artist": "Oasis",
     "cover": "sampul/7bfdb953f7.jpg"
+  },
+  {
+    "url": "/Laguku-Musik/musik/SIENNA SPIRO - Material Lover.mp3",
+    "title": "Material Lover",
+    "artist": "SIENNA SPIRO",
+    "cover": "sampul/da70499d9d.jpg"
   },
   {
     "url": "musik/Hindia, Rara Sekar - Membasuh.mp3",
@@ -550,6 +597,12 @@
     "url": "musik/Kendis, Adis - ours to keep (Official Visualizer).mp3",
     "artist": "Kendis, Adis",
     "cover": "sampul/f29d41a3c3.jpg"
+  },
+  {
+    "url": "/Laguku-Musik/musik/Billie Eilish - party favor.mp3",
+    "title": "party favor",
+    "artist": "Billie Eilish",
+    "cover": "sampul/9ead7acecd.jpg"
   },
   {
     "url": "musik/Nosstress - Pegang Tanganku.mp3",
@@ -682,6 +735,12 @@
     "title": "Sofia",
     "artist": "Clairo",
     "cover": "sampul/260bb0460f.jpg"
+  },
+  {
+    "url": "/Laguku-Musik/musik/Vancouver Sleep Clinic - Someone to Stay.mp3",
+    "title": "Someone to Stay",
+    "artist": "Vancouver Sleep Clinic",
+    "cover": "sampul/fc1b62579b.jpg"
   },
   {
     "url": "musik/Keane - Somewhere Only We Know.mp3",
@@ -898,5 +957,11 @@
     "title": "Yellow",
     "artist": "Coldplay",
     "cover": "sampul/55d74f8b7c.jpg"
+  },
+  {
+    "url": "/Laguku-Musik/musik/SIENNA SPIRO - You Stole The Show.mp3",
+    "title": "You Stole The Show",
+    "artist": "SIENNA SPIRO",
+    "cover": "sampul/17e1bc3e4b.jpg"
   }
 ]
