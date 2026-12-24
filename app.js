@@ -503,16 +503,18 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 let lirikId=null, baris_=[], aktifIdx=-1, samakan=false, jeda=0, vLirik=null;
 const kunci=id=>'lirik:'+id, polos=t=>(t||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const berwaktu=v=>!!v&&/\[\d+:\d+/.test(v.t);
-async function ambilLirik(s){
-  const ada=baca(kunci(s.id)); if(ada?.manual||berwaktu(ada))return ada;
+async function ambilLirik(s,ke){
+  const ada=baca(kunci(s.id)), d=durasi[s.id]||(s.id===cur&&isFinite(audio.duration)?audio.duration:0);
+  // lirik lama yang dipilih tanpa melihat durasi dicari ulang sekali
+  if(ke===undefined&&(ada?.manual||berwaktu(ada)&&(ada.cocok||ada.geser||!d||!navigator.onLine)))return ada;
   // file lirik milik pemilik app: lirik/<nama file lagu>.txt
   if(s.isBank)try{
     const r=await fetch('lirik/'+encodeURIComponent(s.url.split('/').pop().replace(/\.mp3$/i,''))+'.txt',{cache:'no-cache'});
     const t=r.ok?(await r.text()).trim():'';
-    if(t){const v={t,geser:0}; tulis(kunci(s.id),v); return v}
+    if(t){const v={t,geser:0,cocok:1}; tulis(kunci(s.id),v); return v}
   }catch{}
   if(!s.artist)return ada;
-  const judul=s.title.replace(/\(.*?\)/g,'').trim(), artis=s.artist.split(/,|&| feat| ft\./i)[0].trim(), d=durasi[s.id];
+  const judul=s.title.replace(/\(.*?\)/g,'').trim(), artis=s.artist.split(/,|&| feat| ft\./i)[0].trim();
   const beda=x=>d?Math.abs(x.duration-d):0;
   const cari=async q=>{
     const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams(q),{signal:AbortSignal.timeout(10000)});
@@ -523,9 +525,10 @@ async function ambilLirik(s){
     let hasil=await cari({track_name:judul,artist_name:artis});
     if(!hasil.some(x=>x.syncedLyrics))hasil=hasil.concat(await cari({q:artis+' '+judul}));
     // yang berwaktu diutamakan, lalu durasi paling mirip dengan file
-    const x=hasil.filter(x=>x.syncedLyrics).sort((p,q)=>beda(p)-beda(q))[0]||hasil.find(x=>x.plainLyrics);
+    const versi=[...new Map(hasil.filter(x=>x.syncedLyrics).sort((p,q)=>beda(p)-beda(q)).map(x=>[x.syncedLyrics,x])).values()];
+    const x=versi[(ke||0)%versi.length]||hasil.find(x=>x.plainLyrics);
     if(!x)return ada;
-    const v={t:x.syncedLyrics||x.plainLyrics,geser:0}; tulis(kunci(s.id),v); return v;
+    const v={t:x.syncedLyrics||x.plainLyrics,geser:0,cocok:d?1:0}; if(ke!==undefined){v.manual=1;v.ke=ke} tulis(kunci(s.id),v); return v;
   }catch{return ada}
 }
 let mengambil=false;
@@ -566,6 +569,11 @@ async function tampilLirik(){
   }else baru(navigator.onLine?'Lirik tidak ditemukan.':'Lirik belum tersimpan.');
   const o=document.createElement('div');o.className='opsi';
   const geser=d=>{v.geser+=d;tulis(kunci(s.id),v);aktifIdx=-1;sorot()};
+  if(s.isBank&&s.artist)o.append(btn('Versi lain','Ganti versi lirik',async()=>{
+    const lama=baca(kunci(s.id)), baru=await ambilLirik(s,(lama?.ke||0)+1);
+    if(!baru||baru.t===lama?.t)return pesan('Tidak ada versi lirik lain');
+    tampilLirik();
+  }));
   if(baris_.length)o.append(btn('Lirik −0,5 dtk','Majukan lirik',()=>geser(-.5)),btn('+0,5 dtk','Mundurkan lirik',()=>geser(.5)),btn('Samakan','Samakan waktu lirik',e=>{
     samakan=true;p.classList.add('samakan');e.target.textContent='Ketuk baris yang terdengar';
   }));
@@ -717,7 +725,7 @@ if('serviceWorker' in navigator){
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.6';
+const VERSI='1.7';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
