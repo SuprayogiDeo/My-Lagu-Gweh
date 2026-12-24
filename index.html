@@ -170,6 +170,19 @@ html,body{overscroll-behavior-y:none}
 #panel:not(.polos) p{filter:blur(var(--buram,0px));transition:color .6s ease,opacity .6s ease,filter .6s ease,transform .9s cubic-bezier(.3,.7,.2,1)}
 #panel.gulir p,#panel.samakan p{filter:none}
 @media(prefers-reduced-motion:reduce){#panel:not(.polos) p{filter:none;transition:none}}
+footer.penuh{background:var(--c1,#333)}
+footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60,64,.2))}
+#latar{display:none}
+.penuh #latar{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lapis{position:absolute;inset:0;animation:muncul-latar 1.2s ease both}
+.lapis i{position:absolute;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;background:radial-gradient(closest-side,var(--w),transparent);animation:hanyut 26s ease-in-out infinite alternate}
+.lapis i:nth-child(1){left:10%;top:15%}
+.lapis i:nth-child(2){left:95%;top:45%;animation-duration:32s;animation-delay:-11s}
+.lapis i:nth-child(3){left:25%;top:90%;animation-duration:38s;animation-delay:-23s}
+.lapis::after{content:"";position:absolute;inset:0;background:linear-gradient(#0002,#0007)}
+@keyframes hanyut{to{transform:translate(14vmax,-9vmax) scale(1.18)}}
+@keyframes muncul-latar{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.lapis,.lapis i{animation:none}}
 </style>
 </head>
 <body>

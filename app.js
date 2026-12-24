@@ -138,15 +138,37 @@ function geserAntre(li,id){
   li.addEventListener('click',e=>{if(geser){geser=false;e.stopPropagation();e.preventDefault()}},true);
 }
 // warna latar pemutar diambil dari sampul
+// latar warna dari sampul (3 warna dominan, digelapkan supaya lirik putih terbaca)
+const WARNA_AWAL=['rgb(70,66,82)','rgb(48,52,70)','rgb(62,48,58)'];
+function palet(img){
+  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,32,32);
+  const d=x.getImageData(0,0,32,32).data, ember=new Map();
+  for(let i=0;i<d.length;i+=4){
+    const k=(d[i]>>5)+','+(d[i+1]>>5)+','+(d[i+2]>>5), e=ember.get(k)||[0,0,0,0];
+    e[0]+=d[i];e[1]+=d[i+1];e[2]+=d[i+2];e[3]++;ember.set(k,e);
+  }
+  const urut=[...ember.values()].map(e=>{const w=[e[0]/e[3],e[1]/e[3],e[2]/e[3]];return {w,n:e[3]*(1+(Math.max(...w)-Math.min(...w))/64)}}).sort((a,b)=>b.n-a.n);
+  const pilih=[];
+  for(const {w} of urut){if(pilih.every(p=>Math.hypot(p[0]-w[0],p[1]-w[1],p[2]-w[2])>60))pilih.push(w);if(pilih.length===3)break}
+  while(pilih.length<3)pilih.push(pilih[0].map(v=>v*(pilih.length===1?.7:1.25)));
+  return pilih.map(w=>{const terang=.299*w[0]+.587*w[1]+.114*w[2], k=Math.min(1,95/(terang||1));return `rgb(${w.map(v=>Math.round(Math.min(255,v*k)))})`});
+}
+function lukis(warna){
+  warna.forEach((w,i)=>document.documentElement.style.setProperty('--c'+(i+1),w));
+  const f=$('besar').closest('footer'); f.style.setProperty('--warna',warna[0]);
+  let l=$('latar'); if(!l){l=elemen('div');l.id='latar';l.setAttribute('aria-hidden','true');f.prepend(l)}
+  const kunci=warna.join(); if(l.lastChild?.dataset.w===kunci)return;
+  const baru=elemen('div','lapis'); baru.dataset.w=kunci; baru.style.background=warna[0];
+  warna.forEach(w=>{const b=elemen('i');b.style.setProperty('--w',w);baru.append(b)});
+  l.append(baru);
+  setTimeout(()=>{while(baru.parentNode&&baru.previousSibling)baru.previousSibling.remove()},1300);
+}
 function warnai(src){
-  const f=$('besar').closest('footer'); f.style.removeProperty('--warna'); if(!src)return;
+  if(!src)return lukis(WARNA_AWAL);
   const i=new Image();
-  i.onload=()=>{
-    if(allSongs().find(x=>x.id===cur)?.cover!==src)return;
-    const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(i,0,0,1,1);
-    const [r,g,b]=x.getImageData(0,0,1,1).data, k=Math.min(1,110/Math.max(r,g,b,1));
-    f.style.setProperty('--warna',`rgb(${r*k|0},${g*k|0},${b*k|0})`);
-  };
+  const berlaku=()=>allSongs().find(x=>x.id===cur)?.cover===src;
+  i.onload=()=>{if(berlaku())try{lukis(palet(i))}catch{lukis(WARNA_AWAL)}};
+  i.onerror=()=>{if(berlaku())lukis(WARNA_AWAL)};
   i.src=src;
 }
 function buka(v){
@@ -746,7 +768,7 @@ if('serviceWorker' in navigator){
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.8';
+const VERSI='1.9';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
