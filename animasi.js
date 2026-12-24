@@ -62,7 +62,7 @@ const bagianGeser=()=>pemutar.classList.contains('penuh')?[$('besar')]:[$('besar
 pemutar.addEventListener('pointerdown',e=>{
   barusanGeser=false;
   const penuh=pemutar.classList.contains('penuh');
-  g=cur!==null&&e.isPrimary&&!e.target.closest('button,input,#panel')&&(!penuh||e.target.closest('#besar,.info'))
+  g=cur!==null&&e.isPrimary&&!e.target.closest('button,input,#panel')&&(!penuh||e.target.closest('#besar,.info,#pegang'))
     ?{x:e.clientX,y:e.clientY,penuh,arah:'',jejak:[e]}:null;
 });
 pemutar.addEventListener('pointermove',e=>{
@@ -70,7 +70,7 @@ pemutar.addEventListener('pointermove',e=>{
   const dx=e.clientX-g.x, dy=e.clientY-g.y;
   if(!g.arah){
     if(Math.hypot(dx,dy)<8)return;
-    g.arah=Math.abs(dx)>Math.abs(dy)?'x':g.penuh&&dy>0?'y':'-';
+    g.arah=Math.abs(dx)>Math.abs(dy)?(e.target.id==='pegang'?'-':'x'):g.penuh&&dy>0?'y':'-';
     if(g.arah==='-')return;
     barusanGeser=true; pemutar.setPointerCapture(e.pointerId);
     if(g.arah==='y'){cancelAnimationFrame(raf);siapAdegan();g.p0=p}
@@ -106,6 +106,10 @@ function gantiGeser(dx,ganti){
     gerak(bagianGeser(),-s*jauh,0,{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'},[0,1]);
   };
 }
+
+// pegangan di atas antrean: ketuk juga menutup
+$('pegang').onclick=()=>{if(!barusanGeser)tutupPemutar()};
+$('pegang').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tutupPemutar()}};
 
 // ---- menu, antrean, buat playlist: tarik turun untuk menutup ----
 const lembar=$('menu');

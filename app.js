@@ -1,8 +1,9 @@
 const $=id=>document.getElementById(id), audio=new Audio();
-let db, songs=[], bankSongs=[], lists=[], view='beranda', queue=[], order=[], geserAktif=false, cur=null, shuffle=false, repeat=0, antre=[], jangkar=null, url;
+let db, songs=[], bankSongs=[], lists=[], view='beranda', queue=[], order=[], geserAktif=false, cur=null, shuffle=false, repeat=0, antre=[], jangkar=null, url, sumber=null;
 const baca=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const favorit=new Set(baca('favorit',[])), durasi=baca('durasi',{});
+let lanjut=baca('lanjut',true); // setelah antrean habis, terus putar lagu acak
 const jam=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const store=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
@@ -212,7 +213,9 @@ const riwayat=baca('riwayat',[]), hitung=baca('hitung',{});
 let terhitung=false;
 const elemen=(tag,kelas,teks)=>Object.assign(document.createElement(tag),{className:kelas||'',textContent:teks||''});
 const cariLagu=ids=>ids.map(i=>allSongs().find(s=>s.id===i)).filter(Boolean);
-function putar(ids,id){queue=[...ids];cur=id;susun();play(id)}
+// dari mana antrean berasal: id playlist, atau nama halaman/rak
+const tandaiSumber=nama=>sumber=nama??current()?.id??{favorit:'Favorit',offline:'Tersimpan offline',cari:'Pencarian'}[view]??'Semua lagu';
+function putar(ids,id,nama){queue=[...ids];cur=id;tandaiSumber(nama);susun();play(id)}
 function kolase(songs,foto){
   if(foto){const k=elemen('span','sampul'), i=new Image(); i.src=foto; i.alt=''; k.append(i); return k}
   const k=elemen('span','kolase');
@@ -225,7 +228,7 @@ function rak(nama,songs){
   const li=elemen('li','bagian'), g=elemen('div','geser');
   li.append(elemen('h2','',nama),g); li.dataset.k=songs.map(s=>s.id).join();
   for(const s of songs){
-    const b=btn('','Putar '+s.title,()=>putar(songs.map(x=>x.id),s.id),'kartu');
+    const b=btn('','Putar '+s.title,()=>putar(songs.map(x=>x.id),s.id,nama),'kartu');
     b.oncontextmenu=e=>{e.preventDefault();menu(s)};
     b.append(sampul(s),elemen('b','',s.title),elemen('small','',s.artist||'Lagu dari HP')); g.append(b);
   }
@@ -251,6 +254,7 @@ function pasang(ul,isi){
 function render(){
   const l=current(), daftar=view==='playlist', f=favorit.has(cur);
   if(cur!==lirikId)tampilLirik();
+  gambarAntre();
   $('suka').textContent=f?'♥':'♡'; $('suka').classList.toggle('on',f);
   $('judulTab').textContent=l?l.name:{beranda:'Beranda','':'Lagu',favorit:'Favorit',playlist:'Playlist',cari:'Cari',offline:'Tersimpan offline'}[view];
   $('cari').hidden=view!=='cari'; $('baru').hidden=$('hapusPl').hidden=$('ubahPl').hidden=$('tambahLagu').hidden=true; if($('versi'))$('versi').hidden=view!=='beranda';
@@ -273,7 +277,7 @@ function render(){
     const items=shown(); $('acakSemua').hidden=!items.length;
     isi=items.map(s=>{
       const info=[s.artist||'Lagu dari HP',durasi[s.id]?jam(durasi[s.id]):'',bisa(s)?'↓':''].filter(Boolean).join(' · ');
-      const li=baris(sampul(s),s.title,info,()=>{queue=shown().map(x=>x.id);cur=s.id;susun();play(s.id)});
+      const li=baris(sampul(s),s.title,info,()=>{queue=shown().map(x=>x.id);cur=s.id;tandaiSumber();susun();play(s.id)});
       li.dataset.k=s.id; if(s.id===cur)li.className='aktif';
       if(!navigator.onLine&&!bisa(s))li.classList.add('redup');
       li.append(btn('⋮','Menu '+s.title,()=>menu(s),'titik'));
@@ -345,11 +349,11 @@ let terakhirSimpan=0;
 function ingat(){
   if(cur===null)return;
   terakhirSimpan=Date.now();
-  tulis('terakhir',{id:cur,t:posisiUlang||audio.currentTime||0,queue,order,shuffle,repeat,antre,jangkar});
+  tulis('terakhir',{id:cur,t:posisiUlang||audio.currentTime||0,queue,order,shuffle,repeat,antre,jangkar,sumber});
 }
 function lanjutkan(){
   const x=baca('terakhir'), s=x&&allSongs().find(v=>v.id===x.id); if(!s)return;
-  ({queue,order,shuffle}=x); repeat=+x.repeat===1&&x.repeat!==true?1:x.repeat?2:0; antre=x.antre||[]; jangkar=x.jangkar??x.id; cur=x.id; posisiUlang=0;
+  ({queue,order,shuffle}=x); repeat=+x.repeat===1&&x.repeat!==true?1:x.repeat?2:0; antre=x.antre||[]; jangkar=x.jangkar??x.id; sumber=x.sumber??null; cur=x.id; posisiUlang=0;
   $('acak').classList.toggle('on',shuffle); labelUlang();
   muat(s); render();
 }
@@ -377,7 +381,7 @@ function step(d){
   lompat();
 }
 function toggle(){
-  if(cur===null){queue=shown().map(s=>s.id);susun();return play(order[0])}
+  if(cur===null){queue=shown().map(s=>s.id);tandaiSumber();susun();return play(order[0])}
   audio.paused?audio.play():audio.pause();
 }
 $('tambah').onclick=()=>$('file').click();
@@ -455,7 +459,7 @@ $('putarSemua').onclick=()=>{
 };
 $('acakSemua').onclick=()=>{
   queue=shown().filter(s=>navigator.onLine||bisa(s)).map(s=>s.id); if(!queue.length)return;
-  shuffle=true; $('acak').classList.add('on'); cur=null; susun(); play(order[0]);
+  shuffle=true; $('acak').classList.add('on'); cur=null; tandaiSumber(); susun(); play(order[0]);
 };
 $('cari').oninput=render;
 $('play').onclick=toggle; $('next').onclick=()=>step(1); $('prev').onclick=()=>step(-1);
@@ -472,12 +476,18 @@ audio.onplay=()=>$('play').textContent='⏸\uFE0E';
 audio.onpause=()=>$('play').textContent='▶\uFE0E';
 audio.onended=()=>{
   if(repeat===2)return audio.play();
-  // antrean habis: lanjut ke lagu lain di koleksi, seperti putar otomatis
+  // antrean habis: dengan ∞ Lanjut, teruskan dengan lagu acak dari koleksi
   if(!repeat&&!antre.length&&order.indexOf(jangkar)>=order.length-1){
-    const lain=allSongs().filter(s=>!order.includes(s.id)&&(navigator.onLine||bisa(s))).map(s=>s.id);
-    if(!lain.length)return;
-    if(shuffle)kocok(lain);
-    order.push(...lain); queue.push(...lain);
+    if(!lanjut)return;
+    const ada=allSongs().filter(s=>navigator.onLine||bisa(s)).map(s=>s.id);
+    const lain=ada.filter(i=>!order.includes(i));
+    if(lain.length){kocok(lain);order.push(...lain);queue.push(...lain)}
+    else{ // semua koleksi sudah lewat: kocok ulang untuk putaran baru
+      const baru=kocok(ada.filter(i=>i!==jangkar));
+      if(!baru.length)return;
+      order=[jangkar,...baru]; queue=[...order];
+    }
+    sumber='Lagu acak dari koleksi';
   }
   step(1);
 };
@@ -497,12 +507,13 @@ pemutar.onclick=e=>{
 };
 $('tutup').onclick=e=>{e.stopPropagation();tutupPemutar()};
 // ---- tombol kembali: tutup menu > pemutar > halaman, baru keluar ----
-const lapisan=()=>(view==='beranda'?0:current()||view==='offline'?2:1)+pemutar.classList.contains('penuh')+$('menu').open;
+const lapisan=()=>(view==='beranda'?0:current()||view==='offline'?2:1)+pemutar.classList.contains('penuh')+(pemutar.classList.contains('penuh')&&pemutar.classList.contains('antrean'))+$('menu').open;
 addEventListener('click',()=>setTimeout(()=>{
   for(let n=history.state?.n||0;n<lapisan()+1;)history.pushState({n:++n},'');
 }));
 addEventListener('popstate',e=>{
   if($('menu').open)$('menu').close();
+  else if(pemutar.classList.contains('penuh')&&pemutar.classList.contains('antrean'))pemutar.classList.remove('antrean');
   else if(pemutar.classList.contains('penuh'))tutupPemutar();
   else if(view!=='beranda')buka(current()||view==='offline'?'playlist':'beranda');
   else if(e.state?.n)history.go(-e.state.n);
@@ -657,7 +668,7 @@ for(const t of ['emptied','loadedmetadata','play','seeked'])audio.addEventListen
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)segarkan()});
 // saat lirik digulir dengan jari, jangan ditarik balik selama 3 detik
 for(const t of ['touchmove','wheel'])$('panel').addEventListener(t,()=>{jeda=Date.now()+3000;aktifIdx=-1;$('panel').classList.add('gulir')},{passive:true});
-$('tbLirik').onclick=()=>{pemutar.classList.toggle('lirik');tampilLirik();$(pemutar.classList.contains('lirik')?'panel':'besar').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'})};
+$('tbLirik').onclick=()=>{pemutar.classList.remove('antrean');pemutar.classList.toggle('lirik');tampilLirik();$(pemutar.classList.contains('lirik')?'panel':'besar').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'})};
 // ---- nama dan foto playlist ----
 function kecilkan(f){
   if(f.type==='image/gif'&&f.size<2e6)return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
@@ -682,38 +693,69 @@ $('ubahPl').onclick=()=>{
   m.className='';m.showModal();nama.blur();
 };
 // ---- antrean: geser ≡ untuk urutkan, geser baris ke kiri untuk hapus ----
-function lihatAntre(){
-  const m=$('menu'), judul=t=>{const h=document.createElement('h3');h.textContent=t;m.append(h)};
-  const posisi=m.open?m.scrollTop:0;
-  m.replaceChildren(btn('Tutup','Tutup',()=>m.close()));
-  const bagian=(nama,ids,simpan)=>{
-    judul(nama); const kotak=document.createElement('div'); m.append(kotak);
-    const selesai=()=>{simpan([...kotak.children].map(e=>e.lagu));ingat();lihatAntre()};
-    for(const id of ids){
-      const s=allSongs().find(x=>x.id===id); if(!s)continue;
-      const r=document.createElement('div'), n=document.createElement('span'), pegang=document.createElement('i');
-      r.className='antre'; r.lagu=id; n.textContent=s.title; pegang.textContent='≡'; r.append(n,pegang); kotak.append(r);
-      pegang.onpointerdown=e=>{e.stopPropagation();pegang.setPointerCapture(e.pointerId)};
-      pegang.onpointermove=e=>{
-        if(!pegang.hasPointerCapture(e.pointerId))return;
-        const lain=[...kotak.children].find(x=>{const k=x.getBoundingClientRect();return x!==r&&e.clientY>k.top&&e.clientY<k.bottom});
-        if(lain){const turun=r.compareDocumentPosition(lain)&4;turun?lain.after(r):lain.before(r);pegang.setPointerCapture(e.pointerId)}
-      };
-      pegang.onpointerup=selesai;
-      let x0=null;
-      r.onpointerdown=e=>x0=e.clientX;
-      r.onpointermove=e=>{if(x0!==null)r.style.left=Math.min(0,e.clientX-x0)+'px'};
-      r.onpointerup=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;r.style.left='';if(d<-80){r.remove();selesai()}};
-      r.onpointercancel=()=>{x0=null;r.style.left=''};
-    }
+let menyeret=false, tandaAntre='';
+function barisAntre(s,kotak,simpan){
+  const r=elemen('div','antre'), t=elemen('div','teks'), pegang=elemen('i','','≡');
+  t.append(elemen('b','',s.title),elemen('small','',s.artist||'Lagu dari HP'));
+  r.lagu=s.id; r.append(sampul(s),t,pegang); kotak.append(r);
+  const selesai=()=>{simpan([...kotak.children].map(e=>e.lagu));ingat();tandaAntre='';gambarAntre()};
+  pegang.onpointerdown=e=>{
+    if(menyeret)return;
+    e.stopPropagation(); e.preventDefault(); menyeret=true; r.classList.add('diseret');
+    const awal=jangkar, daftar=$('daftarAntre');
+    const gerak=ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      const b=daftar.getBoundingClientRect();
+      if(ev.clientY<b.top+40)daftar.scrollTop-=12; else if(ev.clientY>b.bottom-60)daftar.scrollTop+=12;
+      const lain=[...kotak.children].find(x=>{const k=x.getBoundingClientRect();return x!==r&&ev.clientY>k.top&&ev.clientY<k.bottom});
+      if(lain)r.compareDocumentPosition(lain)&4?lain.after(r):lain.before(r);
+    };
+    const lepas=ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      removeEventListener('pointermove',gerak); removeEventListener('pointerup',lepas); removeEventListener('pointercancel',lepas);
+      menyeret=false; r.classList.remove('diseret');
+      // lagu sudah berganti di tengah seretan: urutan lama tidak dipakai
+      if(jangkar===awal)selesai(); else{tandaAntre='';gambarAntre()}
+    };
+    addEventListener('pointermove',gerak); addEventListener('pointerup',lepas); addEventListener('pointercancel',lepas);
   };
-  const i=order.indexOf(jangkar);
-  if(antre.length)bagian('Antrean Anda',antre,ids=>antre=ids);
-  bagian('Selanjutnya',order.slice(i+1),ids=>order.splice(i+1,order.length,...ids));
-  if(!m.open)m.className='';m.showModal();
-  m.scrollTop=posisi;
+  let x0=null,y0;
+  r.onpointerdown=e=>{x0=e.clientX;y0=e.clientY};
+  r.onpointermove=e=>{if(x0===null)return;const dx=e.clientX-x0;r.style.left=-dx>Math.abs(e.clientY-y0)?dx+'px':''};
+  r.onpointerup=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;r.style.left='';if(dx<-80&&-dx>Math.abs(e.clientY-y0)){r.remove();selesai()}};
+  r.onpointercancel=()=>{x0=null;r.style.left=''};
 }
-$('tbAntre').onclick=lihatAntre;
+function gambarAntre(){
+  if(!pemutar.classList.contains('antrean')||menyeret)return;
+  $('kAcak').classList.toggle('on',shuffle);
+  $('kUlang').classList.toggle('on',repeat>0); $('kUlang').classList.toggle('satu',repeat===2); $('kUlang').setAttribute('aria-label',['Ulang','Ulang semua','Ulang 1'][repeat]);
+  $('kLanjut').classList.toggle('on',lanjut);
+  for(const [id,on] of [['kAcak',shuffle],['kUlang',repeat>0],['kLanjut',lanjut]])$(id).setAttribute('aria-pressed',on);
+  const nama=typeof sumber==='number'?lists.find(l=>l.id===sumber)?.name:sumber;
+  $('sumberAntre').textContent=!nama?'':nama.startsWith('Lagu acak')?nama:'Dari '+nama;
+  const i=order.indexOf(jangkar), sisa=cariLagu(order.slice(i+1)), milik=cariLagu(antre);
+  const tanda=JSON.stringify([milik,sisa].map(a=>a.map(s=>s.id)).concat(lanjut,repeat));
+  if(tanda===tandaAntre)return; tandaAntre=tanda;
+  const d=$('daftarAntre'), posisi=d.scrollTop;
+  d.replaceChildren();
+  const bagian=(judul,isi,simpan)=>{
+    if(judul)d.append(elemen('h3','',judul));
+    const kotak=elemen('div'); d.append(kotak);
+    for(const s of isi)barisAntre(s,kotak,simpan);
+  };
+  if(milik.length)bagian('Antrean Anda',milik,ids=>antre=ids);
+  if(sisa.length)bagian(milik.length?'Selanjutnya':'',sisa,ids=>order.splice(i+1,order.length,...ids));
+  else if(!milik.length)d.append(elemen('p','',repeat?'Lagu diulang.':lanjut?'Setelah ini, lagu acak dari koleksi diputar.':'Antrean habis setelah lagu ini.'));
+  d.scrollTop=posisi;
+}
+$('tbAntre').onclick=()=>{
+  const buka=pemutar.classList.toggle('antrean');
+  if(buka){pemutar.classList.remove('lirik');tampilLirik();pemutar.scrollTop=0;tandaAntre='';gambarAntre();$('daftarAntre').scrollTop=0}
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$(buka?'antrean':'besar').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:250,easing:'ease-out'});
+};
+$('kAcak').onclick=()=>{$('acak').click();ingat();gambarAntre()};
+$('kUlang').onclick=()=>{$('ulang').click();gambarAntre()};
+$('kLanjut').onclick=()=>{tulis('lanjut',lanjut=!lanjut);gambarAntre()};
 start().catch(()=>$('lagu').textContent='Penyimpanan browser tidak bisa dibuka. Jangan pakai mode samaran.');
 
 // ---- cuplikan 20 detik saat memilih lagu untuk playlist ----

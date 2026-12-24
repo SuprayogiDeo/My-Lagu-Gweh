@@ -85,3 +85,56 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(170px 
 body::after{display:none}
 footer.penuh.lirik .info{text-align:center}
 }
+
+/* ---- antrean di pemutar penuh ---- */
+#pegang,#antrean{display:none}
+#bawah{display:contents}
+.penuh.antrean #antrean{display:flex;flex-direction:column;flex:1;min-height:0}
+.penuh.antrean #acak,.penuh.antrean #ulang{display:none}
+.penuh.antrean .kontrol{justify-content:center;gap:56px}
+.penuh.antrean .alat #tbAntre{background:#ffffff2e;border-radius:10px}
+.kapsul{display:flex;gap:12px}
+.kapsul button{flex:1;min-width:0;height:44px;padding:0 6px;border-radius:99px;background:#ffffff24;color:#fff;font-weight:600;font-size:.95rem;white-space:nowrap}
+.kapsul button.on{background:#ffffffe6;color:#1a1a1a}
+#antrean h2{margin:18px 0 0;font-size:1.15rem}
+#sumberAntre{display:block;min-height:1.2em;color:#ffffffa6;font-size:.85rem}
+#daftarAntre{flex:1;min-height:120px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin-top:8px;padding-bottom:40px;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+#daftarAntre::-webkit-scrollbar{display:none}
+#daftarAntre h3{margin:10px 0 2px;font-size:.8rem;color:#ffffffa6}
+#daftarAntre p{color:#ffffffa6;font-size:.9rem}
+.antre{display:flex;align-items:center;gap:12px;padding:6px 0;position:relative;touch-action:pan-y}
+.antre .teks{flex:1;min-width:0}
+.antre b,.antre small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.antre b{font-weight:600}
+.antre small{color:#ffffffa6;font-size:.8rem}
+.antre i{font-style:normal;font-size:1.3rem;color:#ffffffa6;padding:12px 4px 12px 14px;touch-action:none;cursor:grab}
+.antre.diseret{background:#ffffff1f;border-radius:8px}
+@media(max-width:899px){
+.penuh #bawah{display:flex;flex-direction:column;gap:12px;flex:none}
+footer.penuh.antrean{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+.penuh.antrean #pegang{display:block;flex:none;height:24px;margin-bottom:-4px;touch-action:none;cursor:grab}
+#pegang::before{content:"";display:block;width:40px;height:5px;margin:4px auto 0;border-radius:3px;background:#ffffff80}
+footer.penuh.antrean #tutup,footer.penuh.antrean #besar,footer.penuh.antrean .info,footer.penuh.antrean #suka{display:none}
+/* lirik: kontrol memudar, lirik melebar */
+footer.penuh.lirik #bawah{max-height:var(--tb,400px);overflow:hidden;transition:max-height .25s ease,margin-top .25s ease,opacity .25s ease,transform .25s ease,visibility .25s}
+footer.penuh.lirik.sembunyi #bawah{max-height:0;margin-top:-12px;opacity:0;transform:translateY(16px);visibility:hidden;pointer-events:none}
+}
+/* PC: antrean di kolom kanan, sama seperti lirik */
+@media(min-width:900px){
+footer.penuh.antrean{display:grid;grid-template-columns:380px minmax(0,560px);grid-auto-rows:max-content;justify-content:center;align-content:center;column-gap:80px;padding:40px}
+footer.penuh.antrean>*{grid-column:1;min-width:0}
+footer.penuh.antrean #antrean{grid-column:2;grid-row:1/span 8;height:84vh}
+footer.penuh.antrean #besar{width:300px;height:300px;justify-self:center}
+footer.penuh.antrean .info{text-align:center;padding:0}
+footer.penuh.antrean #suka{display:none}
+footer.penuh.antrean #tutup{position:fixed;left:20px;top:20px}
+}
+@media(prefers-reduced-motion:reduce){footer.penuh.lirik #bawah{transition:none}}
+
+/* kapsul antrean: ikon saja */
+#kAcak::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207h3l9%2010h5m-3-3%203%203-3%203M3%2017h3l3-3m4-4%202-3h5m-3-3%203%203-3%203%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%207h3l9%2010h5m-3-3%203%203-3%203M3%2017h3l3-3m4-4%202-3h5m-3-3%203%203-3%203%27/%3E%3C/svg%3E")}
+#kUlang::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2011V9a3%203%200%20013-3h12m-3-3%203%203-3%203M20%2013v2a3%203%200%2001-3%203H5m3%203-3-3%203-3%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2011V9a3%203%200%20013-3h12m-3-3%203%203-3%203M20%2013v2a3%203%200%2001-3%203H5m3%203-3-3%203-3%27/%3E%3C/svg%3E")}
+#kLanjut::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2012c-2-2.7-3.5-4-5.5-4a4%204%200%20000%208c2%200%203.5-1.300%205.5-4zm0%200c2%202.700%203.500%204%205.500%204a4%204%200%20000-8c-2%200-3.500%201.300-5.500%204z%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2012c-2-2.7-3.5-4-5.5-4a4%204%200%20000%208c2%200%203.5-1.300%205.5-4zm0%200c2%202.700%203.500%204%205.500%204a4%204%200%20000-8c-2%200-3.500%201.300-5.500%204z%27/%3E%3C/svg%3E")}
+.kapsul button{display:flex;align-items:center;justify-content:center;position:relative}
+.kapsul button::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:contain;mask-size:contain}
+#kUlang.satu::after{content:"1";position:absolute;left:calc(50% + 14px);top:8px;font:700 12px system-ui}
