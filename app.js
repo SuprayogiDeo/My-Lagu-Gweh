@@ -591,16 +591,28 @@ async function tampilLirik(){
 function sorot(){
   if(!baris_.length)return;
   const g=vLirik?.geser||0;
-  let i=-1; while(i+1<baris_.length&&baris_[i+1].w+g<=audio.currentTime+.25)i++;
+  let i=-1; while(i+1<baris_.length&&baris_[i+1].w+g<=audio.currentTime+.4)i++;
   if(i===aktifIdx||Date.now()<jeda)return; aktifIdx=i;
   baris_.forEach((b,n)=>b.el.classList.toggle('kini',n===i));
+  $('panel').classList.remove('gulir');
   const e=baris_[Math.max(i,0)].el, p=$('panel'); luncur(p,e.offsetTop-p.clientHeight*.4+e.clientHeight/2);
 }
 // lirik ala Apple Music: baris bergerak menyusul satu per satu
+const PEGAS=CSS.supports('animation-timing-function','linear(0,1)')
+  ?'linear('+Array.from({length:41},(_,i)=>i===40?1:+(1-(1+9*i/40)*Math.exp(-9*i/40)).toFixed(4)).join(',')+')'
+  :'cubic-bezier(.4,0,.2,1)';
+    function tepi(p){
+  const t=p.clientHeight;
+  for(const e of p.querySelectorAll(':scope>p')){
+    const tengah=e.offsetTop-p.scrollTop+e.offsetHeight/2, jarak=Math.min(tengah,t-tengah);
+    e.style.setProperty('--buram',e.classList.contains('kini')?'0px':jarak<t*.1?'2.4px':jarak<t*.2?'1.2px':'0px');
+  }
+}
 function luncur(p,tujuan){
   const awal=p.scrollTop;
   p.scrollTop=tujuan;
   const d=p.scrollTop-awal;
+  tepi(p);
   if(!d||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   let k=0;
   for(const e of p.children){
@@ -608,7 +620,7 @@ function luncur(p,tujuan){
     if(atas+e.offsetHeight<-Math.abs(d)||atas>p.clientHeight+Math.abs(d))continue;
     const sisa=parseFloat(getComputedStyle(e).translate.split(' ')[1])||0;
     e.getAnimations().forEach(a=>a.id==='luncur'&&a.cancel());
-    e.animate([{translate:`0 ${d+sisa}px`},{translate:'0 0'}],{id:'luncur',duration:650,delay:Math.min(k++,8)*35,easing:'cubic-bezier(.25,.9,.3,1)',fill:'backwards'});
+    e.animate([{translate:`0 ${d+sisa}px`},{translate:'0 0'}],{id:'luncur',duration:1000,delay:Math.min(k++,8)*45,easing:PEGAS,fill:'backwards'});
   }
 }
 setInterval(()=>{if(!audio.paused&&!document.hidden&&pemutar.classList.contains('lirik'))sorot()},100);
@@ -622,7 +634,7 @@ const segarkan=()=>{aktifIdx=-1;jeda=0;sorot()};
 for(const t of ['emptied','loadedmetadata','play','seeked'])audio.addEventListener(t,segarkan);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)segarkan()});
 // saat lirik digulir dengan jari, jangan ditarik balik selama 3 detik
-for(const t of ['touchmove','wheel'])$('panel').addEventListener(t,()=>{jeda=Date.now()+3000;aktifIdx=-1},{passive:true});
+for(const t of ['touchmove','wheel'])$('panel').addEventListener(t,()=>{jeda=Date.now()+3000;aktifIdx=-1;$('panel').classList.add('gulir')},{passive:true});
 $('tbLirik').onclick=()=>{pemutar.classList.toggle('lirik');tampilLirik();$(pemutar.classList.contains('lirik')?'panel':'besar').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'})};
 // ---- nama dan foto playlist ----
 function kecilkan(f){

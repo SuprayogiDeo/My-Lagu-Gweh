@@ -167,6 +167,9 @@ html,body{overscroll-behavior-y:none}
 #geser::-moz-range-progress{height:var(--tebal);border-radius:99px;background:#fff}
 #geser::-moz-range-thumb{width:2px;height:2px;opacity:0;border:0}
 .pil2{display:block;margin:8px auto;border-radius:30px;padding:10px 22px}
+#panel:not(.polos) p{filter:blur(var(--buram,0px));transition:color .6s ease,opacity .6s ease,filter .6s ease,transform .9s cubic-bezier(.3,.7,.2,1)}
+#panel.gulir p,#panel.samakan p{filter:none}
+@media(prefers-reduced-motion:reduce){#panel:not(.polos) p{filter:none;transition:none}}
 </style>
 </head>
 <body>
