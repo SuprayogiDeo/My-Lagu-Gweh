@@ -500,11 +500,20 @@ if('mediaSession' in navigator){
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // ---- lirik ----
-let lirikId=null, baris_=[], aktifIdx=-1, samakan=false, jeda=0, vLirik=null;
+let geserAuto, lirikId=null, baris_=[], aktifIdx=-1, samakan=false, jeda=0, vLirik=null;
 const kunci=id=>'lirik:'+id, polos=t=>(t||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const berwaktu=v=>!!v&&/\[\d+:\d+/.test(v.t);
 async function ambilLirik(s,ke){
   const ada=baca(kunci(s.id)), d=durasi[s.id]||(s.id===cur&&isFinite(audio.duration)?audio.duration:0);
+  // hasil geser otomatis (geser.json) dari komputer pemilik app
+  if(ke===undefined&&s.isBank&&!ada?.manual&&!(ada?.geser&&!ada.lr))try{
+    geserAuto??=fetch('geser.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{});
+    const g=(await geserAuto)[s.url.split('/').pop().replace(/\.mp3$/i,'')], lr=g&&g.id+':'+g.geser;
+    if(g&&ada?.lr!==lr){
+      const x=await (await fetch('https://lrclib.net/api/get/'+g.id,{signal:AbortSignal.timeout(10000)})).json();
+      if(x.syncedLyrics){const v={t:x.syncedLyrics,geser:g.geser,cocok:1,lr}; tulis(kunci(s.id),v); return v}
+    }else if(g)return ada;
+  }catch{geserAuto=null}
   // lirik lama yang dipilih tanpa melihat durasi dicari ulang sekali
   if(ke===undefined&&(ada?.manual||berwaktu(ada)&&(ada.cocok||ada.geser||!d||!navigator.onLine)))return ada;
   // file lirik milik pemilik app: lirik/<nama file lagu>.txt
@@ -725,7 +734,7 @@ if('serviceWorker' in navigator){
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----
-const VERSI='1.7';
+const VERSI='1.8';
 function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
