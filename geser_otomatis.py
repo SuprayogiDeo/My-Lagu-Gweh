@@ -49,7 +49,7 @@ def main():
             dengar = [(k, w.start) for g in seg for w in g.words for k in kata(w.word)]
             nilai, x = max(((cocokkan(v["syncedLyrics"], dengar), v) for v in versi[:8]), key=lambda p: (p[0][1], p[0][2]))
             geser, n, rasio = nilai
-            if n >= 5 and rasio >= 0.5 and abs(geser) < 0.7:
+            if "--semua" in mau and n >= 5 and rasio >= 0.5 and abs(geser) < 0.7:
                 print("  SUDAH PAS, tidak diubah")
             elif n >= 5 and rasio >= 0.5:
                 hasil[nama] = {"id": x["id"], "geser": geser}
