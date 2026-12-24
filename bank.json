@@ -248,7 +248,8 @@
   {
     "url": "/Laguku-Musik/musik/SIENNA SPIRO - Creep (Apple Music Sessions).mp3",
     "title": "Creep (Apple Music Sessions)",
-    "artist": "SIENNA SPIRO"
+    "artist": "SIENNA SPIRO",
+    "cover": "sampul/b15e9d0a92.jpg"
   },
   {
     "title": "Cry",
@@ -277,7 +278,8 @@
   {
     "url": "/Laguku-Musik/musik/Neck Deep - December.mp3",
     "title": "December",
-    "artist": "Neck Deep"
+    "artist": "Neck Deep",
+    "cover": "sampul/1232f406fc.jpg"
   },
   {
     "title": "Deja Vu",
@@ -420,7 +422,8 @@
   {
     "url": "/Laguku-Musik/musik/Underground - Fantasize.mp3",
     "title": "Fantasize",
-    "artist": "Underground"
+    "artist": "Underground",
+    "cover": "sampul/6659c641f3.jpg"
   },
   {
     "url": "/Laguku-Musik/musik/Coldplay - Fix You.mp3",
