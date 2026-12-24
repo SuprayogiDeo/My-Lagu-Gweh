@@ -56,6 +56,10 @@ katalog_map = {item["url"]: item for item in data_lama}
 
 daftar_judul = [b.strip() for b in open(FILE_INPUT, encoding="utf-8") if b.strip()] if os.path.exists(FILE_INPUT) else []
 
+# tanpa folder gudang, lagu baru tidak punya tempat: berhenti sebelum mengunduh
+if not any(os.path.isdir(os.path.join("_gudang", r)) for r in GUDANG):
+    raise SystemExit("Folder _gudang belum ada. Jalankan lewat tambah_lagu.bat versi baru.")
+
 for query in daftar_judul:
     nama_aman = bersihkan_nama(query)
     rel_mp3 = f"{FOLDER_MUSIK}/{nama_aman}.mp3"
