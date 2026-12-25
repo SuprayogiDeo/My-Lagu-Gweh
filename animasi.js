@@ -26,7 +26,7 @@ function tarik(geser){
   const l=lembarTurun;
   l.dy=Math.max(0,Math.min(l.tinggi,l.awal+geser));
   pemutar.style.transform=`translateY(${l.dy}px)`;
-  pemutar.classList.toggle('naik',l.dy<30); // masih menutupi area poni?
+  pemutar.classList.toggle('naik',!l.sudah||l.dy<30); // masih menutupi area poni?
 }
 function jalankan(buka,v){
   const l=lembarTurun, ke=buka?0:l.tinggi;
@@ -55,14 +55,36 @@ function lepasTarik(v,batal){
   const buka=batal?l.sudah:Math.abs(v)>400?v<0:l.dy<l.tinggi*(l.sudah?.5:.7);
   jalankan(buka,v);
 }
+// ketuk: pemutar mini melebar jadi layar penuh (dan sebaliknya); warnanya sudah sampai atas sejak awal
+function morf(buka){
+  const l=lembarTurun, b=$('besar');
+  pemutar.style.transform=pemutar.style.borderRadius='';
+  const rm=l.bayang.getBoundingClientRect(), cm=l.bayang.querySelector('#besar').getBoundingClientRect(), r=pemutar.getBoundingClientRect(), cb=b.getBoundingClientRect();
+  const anim=[], beres=()=>{
+    if(!buka)pemutar.classList.remove('penuh');
+    pemutar.classList.remove('gerak','naik'); pemutar.style.willChange='';
+    anim.forEach(a=>a.cancel()); l.bayang.remove(); lembarTurun=null;
+  };
+  l.beres=beres;
+  if(hemat())return beres();
+  pemutar.classList.add('naik');
+  const opsi={duration:420,easing:'cubic-bezier(.32,.72,0,1)',fill:'both',direction:buka?'normal':'reverse'};
+  // 'reverse' juga membalik kurva; saat menutup dipakai urutan bingkai terbalik
+  const gerak=(el,f,o={})=>anim.push(el.animate(buka?f:[...f].reverse(),{...opsi,...o,direction:'normal'}));
+  gerak(pemutar,[{clipPath:`inset(${rm.top-r.top}px ${r.right-rm.right}px ${r.bottom-rm.bottom}px ${rm.left-r.left}px round 30px)`},{clipPath:'inset(0px 0px 0px 0px round 0px)'}]);
+  gerak(b,[{transformOrigin:'0 0',transform:`translate(${cm.left-cb.left}px,${cm.top-cb.top}px) scale(${cm.width/cb.width})`},{transformOrigin:'0 0',transform:'none'}]);
+  for(const n of pemutar.children)if(n!==b&&n.id!=='latar')gerak(n,[{opacity:0},{opacity:1}],buka?{duration:260,delay:120}:{duration:160});
+  if(!buka)l.waktu=setTimeout(()=>pemutar.classList.remove('naik'),120);
+  anim[0].onfinish=beres;
+}
 function bukaPemutar(){
   if(lembarTurun||pemutar.classList.contains('penuh'))return;
-  mulaiTarik(); jalankan(true);
+  mulaiTarik(); morf(true);
 }
 function tutupPemutar(){
   lembarTurun?.beres?.();
   if(!pemutar.classList.contains('penuh'))return;
-  mulaiTarik(); jalankan(false);
+  mulaiTarik(); morf(false);
 }
 
 // ---- geser: samping ganti lagu, bawah tutup ----
