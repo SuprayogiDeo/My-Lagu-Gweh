@@ -68,3 +68,26 @@ pemutar.addEventListener('click',e=>{
   if(!tersembunyi())return void setTimeout(jadwalSembunyi);
   e.stopPropagation(); e.preventDefault(); tampilkan();
 },true);
+
+// ---- perpindahan halus: tampilan lama memudar ke yang baru (View Transitions) ----
+// browser lama (mis. iOS di bawah 18) tetap memakai animasi sebelumnya
+function halus(jenis,ubah){
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return ubah();
+  const akar=document.documentElement;
+  akar.classList.remove('vt-tab','vt-pemutar'); akar.classList.add(jenis);
+  const t=document.startViewTransition(()=>{
+    ubah();
+    // animasi lama dibatalkan supaya tidak dobel dengan transisi
+    for(const el of [$('lagu'),$('panel'),$('besar'),$('antrean'),pemutar.querySelector('.info')])el.getAnimations().forEach(a=>a.cancel());
+  });
+  // tampilan baru berubah sesudah klik selesai, jadi riwayat tombol "kembali" dicatat di sini
+  t.updateCallbackDone.then(()=>{for(let n=history.state?.n||0;n<lapisan()+1;)history.pushState({n:++n},'')},()=>{});
+  t.ready.catch(()=>{});
+  t.finished.finally(()=>akar.classList.remove(jenis));
+}
+const bukaTanpaTransisi=buka;
+buka=v=>v===view?bukaTanpaTransisi(v):halus('vt-tab',()=>bukaTanpaTransisi(v));
+for(const id of ['tbLirik','tbAntre']){
+  const lama=$(id).onclick;
+  $(id).onclick=e=>halus('vt-pemutar',()=>lama.call($(id),e));
+}
