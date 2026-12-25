@@ -6,7 +6,11 @@ function siapAdegan(){
   const buka=pemutar.classList.contains('penuh');
   pemutar.classList.remove('penuh');
   const kecil=$('besar').getBoundingClientRect(), tinggi=pemutar.getBoundingClientRect().top;
+  // isi panel (ratusan baris) dilepas sebentar: menyalinnya yang bikin tersendat
+  const berat=$('panel'), isiBerat=document.createDocumentFragment();
+  if(berat)isiBerat.append(...berat.childNodes);
   const mini=pemutar.cloneNode(true);
+  berat?.append(isiBerat);
   mini.style.cssText='pointer-events:none;z-index:5;opacity:0';
   mini.querySelector('#besar').style.visibility='hidden';
   pemutar.classList.add('penuh');

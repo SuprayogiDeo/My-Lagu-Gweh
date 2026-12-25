@@ -71,7 +71,7 @@ function hias(){
   if(d&&d.textContent!==(l.ket||''))d.textContent=l.ket||'';
   if(k.querySelector('.plAksi'))return;
   const aksi=elemen('div','plAksi');
-  aksi.append(tombol(svg('M3 7h3l12 10h3M3 17h3L18 7h3'),'Acak',()=>$('putarSemua').click(),'bulat'),
+  aksi.append(tombol(svg('M3 6.500h2.500c6 0 7 11 13 11H20M3 17.500h2.500c6 0 7-11 13-11H20M17.500 3.500l3 3-3 3M17.500 14.500l3 3-3 3'),'Acak',()=>$('putarSemua').click(),'bulat'),
     tombol(svg('M8 5l11 7-11 7z')+'Putar','Putar',()=>{const x=isiLagu();if(!x.length)return;queue=x.map(s=>s.id);cur=queue[0];tandaiSumber();susun();play(cur)},'putar'),
     tombol(svg('M12 4v15M6 13l6 6 6-6'),'Unduh',()=>unduhDaftar(isiLagu()),'bulat'));
   k.querySelector('small').before(elemen('h2','',l.name)); k.append(aksi);
