@@ -31,14 +31,20 @@ function jalankan(buka,v){
   const l=lembarTurun, ke=buka?0:l.tinggi;
   l.beres=()=>{
     if(!buka)pemutar.classList.remove('penuh');
-    pemutar.classList.remove('gerak');
+    clearTimeout(l.waktu); pemutar.classList.remove('gerak','naik');
     pemutar.style.transform=pemutar.style.borderRadius=pemutar.style.willChange='';
-    l.bayang.remove(); l.animasi?.cancel(); lembarTurun=null;
+    l.bayang.remove(); l.animasi?.cancel(); l.sudut?.cancel(); lembarTurun=null;
   };
   if(hemat())return l.beres();
-  // kurva ini berangkat 4x kecepatan rata-rata: durasinya disamakan dengan sentakan jari
-  const durasi=v?Math.max(240,Math.min(420,4000*Math.abs(ke-l.dy)/Math.abs(v))):380;
-  l.animasi=pemutar.animate([{transform:`translateY(${l.dy}px)`},{transform:`translateY(${ke}px)`}],{duration:durasi,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+  // melambatnya landai supaya tidak seperti berhenti di dekat poni;
+  // kurva berangkat 2x kecepatan rata-rata, durasinya disamakan dengan sentakan jari
+  const durasi=v?Math.max(220,Math.min(340,2000*Math.abs(ke-l.dy)/Math.abs(v))):320;
+  l.animasi=pemutar.animate([{transform:`translateY(${l.dy}px)`},{transform:`translateY(${ke}px)`}],{duration:durasi,easing:'cubic-bezier(.33,.66,.5,1)',fill:'forwards'});
+  if(buka){
+    // sudut melurus dan warna status bar berganti sambil naik, bukan sesudah sampai
+    l.sudut=pemutar.animate([{borderRadius:'28px 28px 0 0'},{borderRadius:'0px'}],{duration:durasi*.4,delay:durasi*.6,fill:'forwards'});
+    l.waktu=setTimeout(()=>pemutar.classList.add('naik'),durasi*.5);
+  }
   l.animasi.onfinish=l.beres;
 }
 // v = kecepatan jari saat dilepas (px per detik, positif ke bawah)

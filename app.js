@@ -878,8 +878,10 @@ function warnaBar(){
   const c=getComputedStyle(document.documentElement).getPropertyValue('--c1').match(/\d+/g);
   // sedikit digelapkan, sama seperti lapisan gelap di latar pemutar
   const w=penuh&&c?'#'+c.slice(0,3).map(v=>Math.round(v*.87).toString(16).padStart(2,'0')).join(''):'#121212';
-  document.querySelector('meta[name="theme-color"]').content=w;
   document.body.style.backgroundColor=w;
+  // status bar sudah boleh berganti warna menjelang lembar sampai di atas
+  const atas=f.classList.contains('penuh')&&f.classList.contains('naik')&&c;
+  document.querySelector('meta[name="theme-color"]').content=atas?'#'+c.slice(0,3).map(v=>Math.round(v*.87).toString(16).padStart(2,'0')).join(''):w;
 }
 const pantau=new MutationObserver(warnaBar);
 pantau.observe($('besar').closest('footer'),{attributes:true,attributeFilter:['class']});
