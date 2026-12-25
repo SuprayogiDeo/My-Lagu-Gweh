@@ -874,7 +874,9 @@ document.addEventListener('visibilitychange',()=>cekLaguBaru().catch(()=>{}));
 
 // warna status bar mengikuti halaman yang terbuka
 function warnaBar(){
-  const penuh=$('besar').closest('footer').classList.contains('penuh');
+  const f=$('besar').closest('footer');
+  // selagi ditarik atau beranimasi, halaman di belakang sudah gelap lagi (tidak loncat warna)
+  const penuh=f.classList.contains('penuh')&&!f.classList.contains('gerak');
   const c=getComputedStyle(document.documentElement).getPropertyValue('--c1').match(/\d+/g);
   // sedikit digelapkan, sama seperti lapisan gelap di latar pemutar
   const w=penuh&&c?'#'+c.slice(0,3).map(v=>Math.round(v*.87).toString(16).padStart(2,'0')).join(''):'#121212';
