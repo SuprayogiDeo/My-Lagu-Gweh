@@ -103,7 +103,6 @@ let hash=location.hash.startsWith('#pl=')?location.hash:'';
 function susunDaftar(){
   if(hash&&bankSongs.length&&db){const h=hash;hash='';history.replaceState(null,'',location.pathname);impor(h)}
   if(view!=='playlist')return;
-  if(!lagu.querySelector('.plTempel')){const li=elemen('li','plTempel');li.append(btn('Tempel link playlist','Tempel link playlist',()=>{const t=prompt('Tempel link playlist');if(t)impor(t)},'pil2'));lagu.append(li)}
   // sematan paling atas, lalu favorit
   const nilai=p=>(p.pin?2:0)+(p.fav?1:0), urut=[...lists].sort((a,b)=>nilai(b)-nilai(a));
   const li=urut.map(p=>[...lagu.children].find(x=>x.dataset.k==String(p.id))).filter(Boolean);

@@ -182,8 +182,6 @@ html{min-height:calc(100% + env(safe-area-inset-top,0px))}
 
 /* ---- perpindahan halus ---- */
 /* nama hanya dipasang selama transisi, supaya efek kaca tidak terganggu */
-.vt-tab nav{view-transition-name:menu-bawah}
-.vt-tab footer:not(.penuh){view-transition-name:pemutar-mini}
 .vt-pemutar footer.penuh #besar{view-transition-name:sampul-putar}
 .vt-pemutar footer.penuh .info{view-transition-name:judul-putar}
 .vt-pemutar footer.penuh #bawah{view-transition-name:kontrol-putar}
@@ -191,11 +189,8 @@ html{min-height:calc(100% + env(safe-area-inset-top,0px))}
 .vt-pemutar footer.penuh #antrean{view-transition-name:isi-antrean}
 .vt-pemutar footer *{transition:none!important}
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
-.vt-tab::view-transition-old(root){animation:vt-keluar .12s ease-out both}
-.vt-tab::view-transition-new(root){animation:vt-masuk .3s cubic-bezier(.32,.72,0,1) .06s both}
 ::view-transition-old(isi-lirik),::view-transition-old(isi-antrean){animation:vt-keluar .14s ease-out both}
 ::view-transition-new(isi-lirik),::view-transition-new(isi-antrean){animation:vt-naik .34s cubic-bezier(.32,.72,0,1) both}
 ::view-transition-old(judul-putar),::view-transition-new(judul-putar){width:auto;height:100%;object-fit:none;object-position:left top}
 @keyframes vt-keluar{to{opacity:0}}
-@keyframes vt-masuk{from{opacity:0;translate:0 10px}}
 @keyframes vt-naik{from{opacity:0;translate:0 28px}}

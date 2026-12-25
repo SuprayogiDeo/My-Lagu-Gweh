@@ -173,9 +173,7 @@ function warnai(src){
   i.src=src;
 }
 function buka(v){
-  const urut=['beranda','','favorit','playlist','cari'], n=x=>{const i=urut.indexOf(x);return i<0?3.5:i}, arah=Math.sign(n(v)-n(view));
   view=v;render();scrollTo(0,0);
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('lagu').animate([{opacity:0,transform:`translate(${arah*24}px,${arah?0:8}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 function menu(s){
   const m=$('menu'), l=current(), judul=document.createElement('b');

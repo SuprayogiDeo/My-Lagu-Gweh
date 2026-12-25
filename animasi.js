@@ -1,94 +1,61 @@
-// Animasi pemutar: satu nilai p (0 = mini, 1 = penuh) untuk buka, tarik, dan tutup
+// Animasi pemutar: seluruh pemutar penuh naik dan turun sebagai satu lembar
 const hemat=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let p=0, raf=0, adegan=null;
-function siapAdegan(){
-  if(adegan)return;
-  pemutar.classList.add('gerak'); // efek berat dimatikan selama bergerak
-  const buka=pemutar.classList.contains('penuh');
-  pemutar.classList.remove('penuh');
-  const kecil=$('besar').getBoundingClientRect(), tinggi=pemutar.getBoundingClientRect().top;
-  // isi panel (ratusan baris) dilepas sebentar: menyalinnya yang bikin tersendat
-  const mini=pemutar.cloneNode(false);
-  for(const n of pemutar.children)mini.append(n.cloneNode(!['panel','antrean','latar'].includes(n.id)));
-  mini.style.cssText='pointer-events:none;z-index:5;opacity:0';
-  mini.querySelector('#besar').style.visibility='hidden';
-  pemutar.classList.add('penuh');
-  document.body.append(mini);
-  pemutar.style.borderRadius='28px 28px 0 0';
-  const c=$('besar'); c.style.transition='none'; pemutar.scrollTop=0;
-  const r=c.getBoundingClientRect();
-  let bayang=null;
-  if(r.width){ // mode lirik tidak menampilkan sampul
-    bayang=c.cloneNode(true); bayang.removeAttribute('id');
-    bayang.style.cssText+=`;position:fixed;margin:0;z-index:6;pointer-events:none;transform-origin:0 0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:12px;font-size:4rem;will-change:transform`;
-    document.body.append(bayang); c.style.visibility='hidden';
-  }
-  pemutar.style.willChange='transform,opacity';
-  adegan={kecil,r,tinggi,bayang,mini};
-  p=buka?1:0;
-}
-function gambar(x){
-  p=x;
-  const {kecil:k,r,tinggi,bayang,mini}=adegan;
-  mini.style.opacity=Math.max(0,Math.min(1,1-x*4));
-  pemutar.style.transform=`translateY(${(1-x)*tinggi}px)`;
-  pemutar.style.opacity=Math.max(0,Math.min(1,x*3));
-  if(bayang){const s=k.width/r.width;bayang.style.transform=`translate(${(k.left-r.left)*(1-x)}px,${(k.top-r.top)*(1-x)}px) scale(${s+(1-s)*x})`}
-}
-function selesai(tujuan){
-  adegan.bayang?.remove(); adegan.mini.remove();
-  pemutar.classList.remove('gerak');
-  pemutar.style.borderRadius='';
-  pemutar.style.transform=pemutar.style.opacity=pemutar.style.willChange='';
-  if(!tujuan)pemutar.classList.remove('penuh');
-  const c=$('besar'); c.style.visibility=''; c.offsetWidth; c.style.transition='';
-  adegan=null; p=tujuan;
-}
-// pegas: v = kecepatan awal (satuan p per detik)
-function pegas(tujuan,v=0){
-  cancelAnimationFrame(raf);
-  if(hemat())return selesai(tujuan);
-  let t0=performance.now();
-  const maju=t=>{
-    let dt=Math.max(0,Math.min(.032,(t-t0)/1000)); t0=t;
-    for(let i=0;i<4;i++){v+=(220*(tujuan-p)-30*v)*dt/4;p=Math.max(0,p+v*dt/4)}
-    if(Math.abs(tujuan-p)<.002&&Math.abs(v)<.05)return selesai(tujuan);
-    gambar(p); raf=requestAnimationFrame(maju);
-  };
-  raf=requestAnimationFrame(maju);
-}
-function bukaPemutar(){siapAdegan();gambar(p);pegas(1)}
-function tutupPemutar(){if(!pemutar.classList.contains('penuh'))return;siapAdegan();gambar(p);pegas(0)}
-
-// ---- tarik turun: seluruh pemutar mengikuti jari sebagai satu lembar ----
-// tanpa salinan atau pengukuran ulang; lepasannya dijalankan browser (WAAPI), bukan rAF
+// selama lembar bergerak: {tinggi, dy (jarak dari atas), bayang (pemutar mini di belakangnya)}
 let lembarTurun=null;
+// salinan pemutar mini supaya tempatnya tidak kosong; daftar panjang tidak ikut disalin
+function salinMini(){
+  const m=pemutar.cloneNode(false); m.className=pemutar.classList.contains('main')?'main':'';
+  m.removeAttribute('style'); m.style.pointerEvents='none';
+  for(const n of pemutar.children)if(!['panel','antrean','latar','bawah'].includes(n.id))m.append(n.cloneNode(true));
+  const k=pemutar.querySelector('.kontrol'); if(k)m.append(k.cloneNode(true));
+  m.setAttribute('aria-hidden','true'); m.inert=true;
+  document.body.append(m); return m;
+}
 function mulaiTarik(){
-  cancelAnimationFrame(raf); if(adegan)selesai(1);
-  pemutar.classList.add('gerak');
+  const sudah=pemutar.classList.contains('penuh');
+  // dari mini: lembar berangkat dari posisi pemutar mini, mengikuti jari
+  const awal=sudah?0:pemutar.getBoundingClientRect().top;
+  const bayang=salinMini();
+  pemutar.classList.add('penuh','gerak'); pemutar.scrollTop=0;
   pemutar.style.borderRadius='28px 28px 0 0'; pemutar.style.willChange='transform';
-  lembarTurun={tinggi:pemutar.offsetHeight,dy:0};
+  lembarTurun={tinggi:pemutar.offsetHeight,awal,dy:awal,sudah,bayang};
+  tarik(0);
 }
-function tarik(dy){
-  lembarTurun.dy=Math.max(0,dy);
-  pemutar.style.transform=`translateY(${lembarTurun.dy}px)`;
+// geser = perpindahan jari sejak mulai (positif ke bawah)
+function tarik(geser){
+  const l=lembarTurun;
+  l.dy=Math.max(0,Math.min(l.tinggi,l.awal+geser));
+  pemutar.style.transform=`translateY(${l.dy}px)`;
 }
-// v = kecepatan jari saat dilepas (px per detik)
-function lepasTarik(v,batal){
-  const {tinggi,dy}=lembarTurun;
-  const tutup=!batal&&(Math.abs(v)>400?v>0:dy>tinggi*.5), ke=tutup?tinggi:0;
-  const beres=()=>{
-    if(tutup)pemutar.classList.remove('penuh');
+function jalankan(buka,v){
+  const l=lembarTurun, ke=buka?0:l.tinggi;
+  l.beres=()=>{
+    if(!buka)pemutar.classList.remove('penuh');
     pemutar.classList.remove('gerak');
     pemutar.style.transform=pemutar.style.borderRadius=pemutar.style.willChange='';
-    lembarTurun=null; p=tutup?0:1;
-    if(tutup&&!hemat())pemutar.animate([{opacity:0,translate:'0 24px'},{opacity:1,translate:'0 0'}],{duration:220,easing:'ease-out'});
+    l.bayang.remove(); l.animasi?.cancel(); lembarTurun=null;
   };
-  if(hemat())return beres();
+  if(hemat())return l.beres();
   // kurva ini berangkat 4x kecepatan rata-rata: durasinya disamakan dengan sentakan jari
-  const durasi=Math.max(220,Math.min(420,4000*Math.abs(ke-dy)/(Math.abs(v)||1)));
-  const a=pemutar.animate([{transform:`translateY(${dy}px)`},{transform:`translateY(${ke}px)`}],{duration:durasi,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-  a.onfinish=()=>{beres();a.cancel()};
+  const durasi=v?Math.max(240,Math.min(420,4000*Math.abs(ke-l.dy)/Math.abs(v))):380;
+  l.animasi=pemutar.animate([{transform:`translateY(${l.dy}px)`},{transform:`translateY(${ke}px)`}],{duration:durasi,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+  l.animasi.onfinish=l.beres;
+}
+// v = kecepatan jari saat dilepas (px per detik, positif ke bawah)
+function lepasTarik(v,batal){
+  const l=lembarTurun;
+  // sentakan mengikuti arahnya; dilepas pelan mengikuti jarak
+  const buka=batal?l.sudah:Math.abs(v)>400?v<0:l.dy<l.tinggi*(l.sudah?.5:.7);
+  jalankan(buka,v);
+}
+function bukaPemutar(){
+  if(lembarTurun||pemutar.classList.contains('penuh'))return;
+  mulaiTarik(); jalankan(true);
+}
+function tutupPemutar(){
+  lembarTurun?.beres?.();
+  if(!pemutar.classList.contains('penuh'))return;
+  mulaiTarik(); jalankan(false);
 }
 
 // ---- geser: samping ganti lagu, bawah tutup ----
@@ -107,10 +74,11 @@ pemutar.addEventListener('pointermove',e=>{
   const dx=e.clientX-g.x, dy=e.clientY-g.y;
   if(!g.arah){
     if(Math.hypot(dx,dy)<8)return;
-    g.arah=Math.abs(dx)>Math.abs(dy)?(e.target.id==='pegang'?'-':'x'):g.penuh&&dy>0?'y':'-';
+    // penuh: tarik ke bawah menutup; mini: geser ke atas membuka
+    g.arah=Math.abs(dx)>Math.abs(dy)?(e.target.id==='pegang'?'-':'x'):(g.penuh?dy>0:dy<0)?'y':'-';
     if(g.arah==='-')return;
     barusanGeser=true; pemutar.setPointerCapture(e.pointerId);
-    if(g.arah==='y'){mulaiTarik();g.y0=e.clientY}
+    if(g.arah==='y'){mulaiTarik();g.y0=g.penuh?e.clientY:g.y}
   }
   g.jejak.push(e); if(g.jejak.length>4)g.jejak.shift();
   if(g.arah==='x')for(const el of bagianGeser())el.style.translate=dx+'px';
