@@ -694,6 +694,17 @@ $('ubahPl').onclick=()=>{
 };
 // ---- antrean: geser ≡ untuk urutkan, geser baris ke kiri untuk hapus ----
 let menyeret=false, tandaAntre='';
+// bunyi "tik" pendek dan pelan saat menyeret antrean
+let ac, tidur;
+function tik(){
+  const A=window.AudioContext||window.webkitAudioContext; if(!A)return;
+  ac??=new A(); ac.resume(); clearTimeout(tidur);
+  const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+  o.frequency.value=1800;
+  g.gain.setValueAtTime(.04,t); g.gain.exponentialRampToValueAtTime(.001,t+.03);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.035);
+  tidur=setTimeout(()=>ac.suspend(),1500);
+}
 function barisAntre(s,kotak,simpan){
   const r=elemen('div','antre'), t=elemen('div','teks'), pegang=elemen('i','','≡');
   t.append(elemen('b','',s.title),elemen('small','',s.artist||'Lagu dari HP'));
@@ -703,7 +714,7 @@ function barisAntre(s,kotak,simpan){
     if(menyeret)return;
     e.stopPropagation(); e.preventDefault(); menyeret=true; r.classList.add('diseret');
     const awal=jangkar, daftar=$('daftarAntre'), pegangY=e.clientY-r.getBoundingClientRect().top;
-    navigator.vibrate?.(12);
+    navigator.vibrate?.(12); tik(); pemutar.classList.add('tarik');
     const gerak=ev=>{
       if(ev.pointerId!==e.pointerId)return;
       const b=daftar.getBoundingClientRect();
@@ -713,7 +724,7 @@ function barisAntre(s,kotak,simpan){
         const lama=lain.getBoundingClientRect().top;
         r.compareDocumentPosition(lain)&4?lain.after(r):lain.before(r);
         lain.animate([{translate:'0 '+(lama-lain.getBoundingClientRect().top)+'px'},{translate:'0 0'}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1.2)'});
-        navigator.vibrate?.(6);
+        navigator.vibrate?.(6); tik();
       }
       // baris yang dipegang menempel di jari
       r.style.translate='';
@@ -723,6 +734,7 @@ function barisAntre(s,kotak,simpan){
       if(ev.pointerId!==e.pointerId)return;
       removeEventListener('pointermove',gerak); removeEventListener('pointerup',lepas); removeEventListener('pointercancel',lepas);
       const dari=r.style.translate||'0 0'; r.style.translate='';
+      pemutar.classList.remove('tarik'); tik();
       r.animate([{translate:dari},{translate:'0 0'}],{duration:180,easing:'ease-out'}).onfinish=()=>{
         menyeret=false; r.classList.remove('diseret');
         // lagu sudah berganti di tengah seretan: urutan lama tidak dipakai

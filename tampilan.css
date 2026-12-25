@@ -143,3 +143,10 @@ footer.penuh.antrean #tutup{position:fixed;left:20px;top:20px}
 /* ruang agar baris terangkat tidak terpotong */
 #daftarAntre{margin-inline:-8px}
 .antre{padding-inline:8px}
+
+/* antrean ditahan: tombol di bawah hilang, daftar memanjang */
+@media(max-width:899px){
+footer.penuh.antrean.tarik #bawah{max-height:0;margin-top:-12px;opacity:0;transform:translateY(16px);visibility:hidden;pointer-events:none;overflow:hidden}
+}
+@media(max-width:899px){footer.penuh.antrean #bawah{max-height:400px;overflow:hidden;transition:max-height .25s ease,margin-top .25s ease,opacity .2s ease,transform .25s ease,visibility .25s}}
+@media(prefers-reduced-motion:reduce){footer.penuh.antrean #bawah{transition:none}}
