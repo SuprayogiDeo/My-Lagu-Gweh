@@ -1,0 +1,30 @@
+.plAtas,.plCari,.plPop,.plTirai,.plSisi,.plEd{display:none}
+body.halpl>header,body.halpl #putarSemua,body.halpl .kepala>small,body.halpl .kepala>.pil,body.halpl .kepala>.pil2,body.halpl .kepala>.titik,body.halpl .kepala>.unggah{display:none}
+body.halpl{padding-top:calc(env(safe-area-inset-top,0px) + 68px + 54px*var(--c,0));overscroll-behavior-y:contain}
+.halpl .plAtas{display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;right:0;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 10px}
+.plAtas b{opacity:0;transition:opacity .25s}.plAtas.berjudul{background:linear-gradient(#121212 75%,#12121200)}.plAtas.berjudul b{opacity:1}
+.bulat{width:48px;height:48px;border-radius:24px;border:1px solid #ffffff22;background:#ffffff1f;color:#fff;display:grid;place-items:center;padding:0;font-size:20px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.halpl .plCari{display:block;position:fixed;z-index:2;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 64px);height:46px;border-radius:23px;opacity:var(--c,0);scale:calc(.9 + .1*var(--c,0));visibility:hidden}
+.halpl .plCari:focus,.halpl .plCari{visibility:visible}
+.plAksi{display:flex;justify-content:center;gap:20px;margin:12px 0}.plAksi .bulat{width:54px;height:54px;border-radius:27px}
+.plAksi .putar{flex:1;max-width:200px;border:0;border-radius:27px;background:#fff;color:#111;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center}
+.plPop{display:block;position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:260px;padding:8px;border-radius:30px;background:#44464ae0;border:1px solid #ffffff2e;box-shadow:0 20px 50px #0008;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);transform-origin:top right;scale:.3;opacity:0;visibility:hidden;transition:scale .4s cubic-bezier(.32,1.3,.5,1),opacity .2s,visibility .4s}
+.plMenu .plPop{scale:1;opacity:1;visibility:visible}.plMenu .plTirai{display:block;position:fixed;inset:0;z-index:5;background:#0005}
+.plPop button{display:flex;gap:14px;align-items:center;width:100%;height:46px;padding:0 14px;border:0;background:none;color:#fff}.plPop .merah{color:#ff6b6b}
+.plEd{display:flex;flex-direction:column;position:fixed;z-index:6;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 12px);max-width:480px;margin:auto;border-radius:34px 34px 0 0;background:#1c1c1e;translate:0 105%;visibility:hidden;transition:translate .55s cubic-bezier(.32,.72,0,1),visibility .55s}
+.plEdit .plEd{translate:0 0;visibility:visible}
+.plKpl{display:flex;justify-content:space-between;padding:14px}.plKpl .ok{background:#0a84ff}
+.plIsi{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 30px);text-align:center}
+.plFoto{background:none;border:0;color:#aaa}.plFoto>:first-child{display:block;width:200px;height:200px;margin:0 auto 8px;border-radius:12px;overflow:hidden}
+.plIsi>input:not([type=file]){display:block;width:100%;margin:10px 0;text-align:center;font-size:20px;font-weight:700}
+.er{display:flex;align-items:center;gap:12px;height:64px;text-align:left}.er>div{flex:1;min-width:0;white-space:nowrap;overflow:hidden}.er small{display:block;color:#999}
+.er .buang{width:26px;height:26px;border-radius:13px;border:0;background:#ff453a;color:#fff;padding:0;flex:none}.er .pg{font-size:24px;padding:10px;color:#888;touch-action:none}
+.er.angkat{position:relative;z-index:2;scale:1.03;background:#3a3a3e;border-radius:12px;box-shadow:0 10px 24px #000a}
+@media(max-width:899px){
+.halpl footer:not(.penuh){margin-inline:calc(66px*var(--k,0));translate:0 calc(70px*var(--k,0))}
+.halpl nav{opacity:calc(1 - var(--k,0));scale:calc(1 - .3*var(--k,0));visibility:visible}
+.halpl .plSisi{display:grid;place-items:center;position:fixed;z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:58px;height:58px;border-radius:29px;border:1px solid #ffffff26;background:#333c;color:#fff;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);opacity:var(--k,0);scale:var(--k,0)}
+.plSisi.ki{left:12px}.plSisi.ka{right:12px}
+}
+@media(prefers-reduced-motion:reduce){.plPop,.plEd{transition:none}}
+body.halpl #putarSemua{display:none!important}
