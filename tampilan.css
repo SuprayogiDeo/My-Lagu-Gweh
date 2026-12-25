@@ -194,3 +194,8 @@ html{min-height:calc(100% + env(safe-area-inset-top,0px))}
 ::view-transition-old(judul-putar),::view-transition-new(judul-putar){width:auto;height:100%;object-fit:none;object-position:left top}
 @keyframes vt-keluar{to{opacity:0}}
 @keyframes vt-naik{from{opacity:0;translate:0 28px}}
+
+/* latar warna sudah tampil sejak lembar naik, tidak memudar belakangan */
+.lapis{animation:none}
+.lapis.pudar{animation:muncul-latar 1.2s ease both}
+@media(prefers-reduced-motion:reduce){.lapis.pudar{animation:none}}
