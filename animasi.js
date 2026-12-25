@@ -43,7 +43,7 @@ function jalankan(buka,v){
   if(buka){
     // sudut melurus dan warna status bar berganti sambil naik, bukan sesudah sampai
     l.sudut=pemutar.animate([{borderRadius:'28px 28px 0 0'},{borderRadius:'0px'}],{duration:durasi*.4,delay:durasi*.6,fill:'forwards'});
-    l.waktu=setTimeout(()=>pemutar.classList.add('naik'),durasi*.5);
+    l.waktu=setTimeout(()=>pemutar.classList.add('naik'),durasi*.8);
   }
   l.animasi.onfinish=l.beres;
 }

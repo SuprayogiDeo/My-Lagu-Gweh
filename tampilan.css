@@ -199,3 +199,9 @@ html{min-height:calc(100% + env(safe-area-inset-top,0px))}
 .lapis{animation:none}
 .lapis.pudar{animation:muncul-latar 1.2s ease both}
 @media(prefers-reduced-motion:reduce){.lapis.pudar{animation:none}}
+
+/* HP: bagian paling atas satu warna dengan status bar/poni, baru melebur ke gradasi */
+@media(max-width:899px){
+footer.penuh{background:color-mix(in srgb,var(--c1,#333) 87%,#000)}
+.lapis::after{background:linear-gradient(#0002,#0007),linear-gradient(var(--dasar) env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 170px))}
+}

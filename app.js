@@ -161,7 +161,7 @@ function lukis(warna){
   const kunci=warna.join(); if(l.lastChild?.dataset.w===kunci)return;
   // memudar hanya saat ganti lagu di pemutar yang sedang terbuka; saat dibuka, latar sudah jadi
   const pudar=l.lastChild&&f.classList.contains('penuh')&&!f.classList.contains('gerak');
-  const baru=elemen('div',pudar?'lapis pudar':'lapis'); baru.dataset.w=kunci; baru.style.background=warna[0];
+  const baru=elemen('div',pudar?'lapis pudar':'lapis'); baru.dataset.w=kunci; baru.style.background=warna[0]; baru.style.setProperty('--dasar',warna[0]);
   warna.forEach(w=>{const b=elemen('i');b.style.setProperty('--w',w);baru.append(b)});
   l.append(baru);
   setTimeout(()=>{baru.classList.remove('pudar');while(baru.parentNode&&baru.previousSibling)baru.previousSibling.remove()},1300);
