@@ -108,7 +108,8 @@ footer.penuh.lirik .info{text-align:center}
 .antre b{font-weight:600}
 .antre small{color:#ffffffa6;font-size:.8rem}
 .antre i{font-style:normal;font-size:1.3rem;color:#ffffffa6;padding:12px 4px 12px 14px;touch-action:none;cursor:grab}
-.antre.diseret{background:#ffffff1f;border-radius:8px}
+.antre.diseret{z-index:2;border-radius:10px;scale:1.03;background:linear-gradient(#ffffff24,#ffffff24),var(--c1,#333);box-shadow:0 10px 24px #0009}
+#daftarAntre:has(.diseret){-webkit-mask-image:none;mask-image:none}
 @media(max-width:899px){
 .penuh #bawah{display:flex;flex-direction:column;gap:12px;flex:none}
 footer.penuh.antrean{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
@@ -138,3 +139,7 @@ footer.penuh.antrean #tutup{position:fixed;left:20px;top:20px}
 .kapsul button{display:flex;align-items:center;justify-content:center;position:relative}
 .kapsul button::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:contain;mask-size:contain}
 #kUlang.satu::after{content:"1";position:absolute;left:calc(50% + 14px);top:8px;font:700 12px system-ui}
+
+/* ruang agar baris terangkat tidak terpotong */
+#daftarAntre{margin-inline:-8px}
+.antre{padding-inline:8px}

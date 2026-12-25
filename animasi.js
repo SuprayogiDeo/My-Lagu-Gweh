@@ -84,7 +84,8 @@ function lepas(e){
   const {arah,x,jejak}=g, a=jejak[0], dt=Math.max(16,e.timeStamp-a.timeStamp), batal=e.type==='pointercancel';
   g=null;
   if(arah==='y'){
-    const v=batal?0:(e.clientY-a.clientY)/dt*1000, tutup=!batal&&(1-p)*adegan.tinggi+v*.2>adegan.tinggi*.3;
+    // sentakan mengikuti arahnya; dilepas pelan mengikuti separuh layar
+    const v=batal?0:(e.clientY-a.clientY)/dt*1000, tutup=!batal&&(Math.abs(v)>400?v>0:(1-p)>.5);
     pegas(tutup?0:1,-v/adegan.tinggi);
   }
   if(arah==='x'){
@@ -106,6 +107,33 @@ function gantiGeser(dx,ganti){
     gerak(bagianGeser(),-s*jauh,0,{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'},[0,1]);
   };
 }
+
+// daftar antrean sudah paling atas: tarik turun menutup pemutar
+let t=null;
+const daftarA=$('daftarAntre');
+daftarA.addEventListener('touchstart',e=>{
+  const s=e.touches[0];
+  t=daftarA.scrollTop<=0&&e.touches.length===1&&!e.target.closest('i')&&pemutar.classList.contains('penuh')?{x:s.clientX,y:s.clientY,aktif:false,jejak:[]}:null;
+},{passive:true});
+daftarA.addEventListener('touchmove',e=>{
+  if(!t)return;
+  const s=e.touches[0], dy=s.clientY-t.y;
+  if(!t.aktif){
+    if(dy<=0||Math.abs(s.clientX-t.x)>dy){t=null;return}
+    e.preventDefault();
+    if(dy<8)return;
+    t.aktif=true; cancelAnimationFrame(raf); siapAdegan(); t.p0=p;
+  }else e.preventDefault();
+  t.jejak.push([s.clientY,e.timeStamp]); if(t.jejak.length>4)t.jejak.shift();
+  gambar(Math.min(1,t.p0-dy/adegan.tinggi));
+},{passive:false});
+function usai(){
+  if(!t?.aktif){t=null;return}
+  const a=t.jejak[0], z=t.jejak.at(-1), v=(z[0]-a[0])/Math.max(16,z[1]-a[1])*1000;
+  t=null; pegas((Math.abs(v)>400?v>0:(1-p)>.5)?0:1,-v/adegan.tinggi);
+}
+daftarA.addEventListener('touchend',usai);
+daftarA.addEventListener('touchcancel',usai);
 
 // pegangan di atas antrean: ketuk juga menutup
 $('pegang').onclick=()=>{if(!barusanGeser)tutupPemutar()};

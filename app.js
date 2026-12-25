@@ -702,20 +702,32 @@ function barisAntre(s,kotak,simpan){
   pegang.onpointerdown=e=>{
     if(menyeret)return;
     e.stopPropagation(); e.preventDefault(); menyeret=true; r.classList.add('diseret');
-    const awal=jangkar, daftar=$('daftarAntre');
+    const awal=jangkar, daftar=$('daftarAntre'), pegangY=e.clientY-r.getBoundingClientRect().top;
+    navigator.vibrate?.(12);
     const gerak=ev=>{
       if(ev.pointerId!==e.pointerId)return;
       const b=daftar.getBoundingClientRect();
       if(ev.clientY<b.top+40)daftar.scrollTop-=12; else if(ev.clientY>b.bottom-60)daftar.scrollTop+=12;
-      const lain=[...kotak.children].find(x=>{const k=x.getBoundingClientRect();return x!==r&&ev.clientY>k.top&&ev.clientY<k.bottom});
-      if(lain)r.compareDocumentPosition(lain)&4?lain.after(r):lain.before(r);
+      const lain=[...kotak.children].find(x=>{const k=x.getBoundingClientRect();return x!==r&&!x.getAnimations().length&&ev.clientY>k.top&&ev.clientY<k.bottom});
+      if(lain){
+        const lama=lain.getBoundingClientRect().top;
+        r.compareDocumentPosition(lain)&4?lain.after(r):lain.before(r);
+        lain.animate([{translate:'0 '+(lama-lain.getBoundingClientRect().top)+'px'},{translate:'0 0'}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1.2)'});
+        navigator.vibrate?.(6);
+      }
+      // baris yang dipegang menempel di jari
+      r.style.translate='';
+      r.style.translate='0 '+(ev.clientY-pegangY-r.getBoundingClientRect().top)+'px';
     };
     const lepas=ev=>{
       if(ev.pointerId!==e.pointerId)return;
       removeEventListener('pointermove',gerak); removeEventListener('pointerup',lepas); removeEventListener('pointercancel',lepas);
-      menyeret=false; r.classList.remove('diseret');
-      // lagu sudah berganti di tengah seretan: urutan lama tidak dipakai
-      if(jangkar===awal)selesai(); else{tandaAntre='';gambarAntre()}
+      const dari=r.style.translate||'0 0'; r.style.translate='';
+      r.animate([{translate:dari},{translate:'0 0'}],{duration:180,easing:'ease-out'}).onfinish=()=>{
+        menyeret=false; r.classList.remove('diseret');
+        // lagu sudah berganti di tengah seretan: urutan lama tidak dipakai
+        if(jangkar===awal)selesai(); else{tandaAntre='';gambarAntre()}
+      };
     };
     addEventListener('pointermove',gerak); addEventListener('pointerup',lepas); addEventListener('pointercancel',lepas);
   };
