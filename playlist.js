@@ -52,6 +52,11 @@ function edit(){
     daftar.append(r);
   }
   const kepala=elemen('div','plKpl'), isi=elemen('div','plIsi');
+  // tarik bagian atas ke bawah untuk menutup
+  let y0=null,y=0,v=0,t0=0;
+  kepala.onpointerdown=e=>{if(e.target.closest('button'))return;y0=e.clientY;y=v=0;t0=e.timeStamp;kepala.setPointerCapture(e.pointerId);ed.style.transition='none'};
+  kepala.onpointermove=e=>{if(y0===null)return;const d=Math.max(0,e.clientY-y0);v=(d-y)/Math.max(1,e.timeStamp-t0);y=d;t0=e.timeStamp;ed.style.translate='0 '+d+'px'};
+  kepala.onpointerup=kepala.onpointercancel=()=>{if(y0===null)return;y0=null;ed.style.transition=ed.style.translate='';if(v>.4||(v>-.4&&y>ed.offsetHeight/2))tutup()};
   kepala.append(tombol('✕','Batal',tutup,'bulat'),tombol('✓','Simpan',async()=>{
     // lagu yang tidak tampil (belum termuat) tetap dipertahankan
     const tampil=new Set(cariLagu(l.ids).map(s=>String(s.id))), baru=[...daftar.children].map(r=>ids.find(i=>String(i)===r.dataset.id));

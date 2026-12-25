@@ -3,6 +3,7 @@ const hemat=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let p=0, raf=0, adegan=null;
 function siapAdegan(){
   if(adegan)return;
+  pemutar.classList.add('gerak'); // efek berat dimatikan selama bergerak
   const buka=pemutar.classList.contains('penuh');
   pemutar.classList.remove('penuh');
   const kecil=$('besar').getBoundingClientRect(), tinggi=pemutar.getBoundingClientRect().top;
@@ -38,6 +39,7 @@ function gambar(x){
 }
 function selesai(tujuan){
   adegan.bayang?.remove(); adegan.mini.remove();
+  pemutar.classList.remove('gerak');
   pemutar.style.borderRadius='';
   pemutar.style.transform=pemutar.style.opacity=pemutar.style.willChange='';
   if(!tujuan)pemutar.classList.remove('penuh');
@@ -66,7 +68,9 @@ const bagianGeser=()=>pemutar.classList.contains('penuh')?[$('besar')]:[$('besar
 pemutar.addEventListener('pointerdown',e=>{
   barusanGeser=false;
   const penuh=pemutar.classList.contains('penuh');
-  g=cur!==null&&e.isPrimary&&!e.target.closest('button,input,#panel')&&(!penuh||e.target.closest('#besar,.info,#pegang'))
+  // pemutar penuh bisa ditarik dari mana saja, kecuali kontrol dan daftar yang bisa digulir
+  const dikecualikan=!penuh?'button,input,#panel':'button:not(#tutup),input,#daftarAntre'+(pemutar.classList.contains('lirik')?',#panel':'');
+  g=cur!==null&&e.isPrimary&&!e.target.closest(dikecualikan)
     ?{x:e.clientX,y:e.clientY,penuh,arah:'',jejak:[e]}:null;
 });
 pemutar.addEventListener('pointermove',e=>{

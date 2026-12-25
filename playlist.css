@@ -32,3 +32,4 @@ body.halpl #putarSemua{display:none!important}
 .plKet{color:#aaa;margin:4px 0}.plIsi textarea{width:100%;background:none;border:0;border-bottom:1px solid #ffffff22;color:#fff;font:inherit;resize:none;margin-bottom:8px}
 .er .pilih{width:26px;height:26px;border-radius:13px;border:2px solid #666;background:none;padding:0;flex:none}.er.dipilih .pilih{background:#0a84ff;border-color:#0a84ff}
 .plHapus{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:56px;height:56px;border-radius:28px;border:1px solid #ffffff26;background:#333d;color:#ff6b6b;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s}.plHapus.siap{opacity:1;pointer-events:auto}
+.plKpl{touch-action:none;cursor:grab}

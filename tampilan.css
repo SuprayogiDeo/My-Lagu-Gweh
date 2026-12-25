@@ -166,3 +166,13 @@ footer.penuh.antrean #tutup{display:none}
 
 /* teks yang digulir memudar di bawah jam, tanpa bar warna terpisah */
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:linear-gradient(#121212 40%,#12121200);z-index:1;pointer-events:none}
+
+/* geser tutup yang mulus */
+@media(max-width:899px){
+footer.penuh{touch-action:none}
+footer.penuh #daftarAntre,footer.penuh #panel{touch-action:pan-y}
+}
+.antre{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.antre.diseret{content-visibility:visible}
+footer.gerak *,footer.gerak *::before,footer.gerak *::after{transition:none!important;animation-play-state:paused!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+footer.gerak #daftarAntre,footer.gerak #panel{-webkit-mask-image:none;mask-image:none}
