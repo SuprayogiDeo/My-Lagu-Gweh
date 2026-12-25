@@ -26,6 +26,7 @@ function tarik(geser){
   const l=lembarTurun;
   l.dy=Math.max(0,Math.min(l.tinggi,l.awal+geser));
   pemutar.style.transform=`translateY(${l.dy}px)`;
+  pemutar.classList.toggle('naik',l.dy<30); // masih menutupi area poni?
 }
 function jalankan(buka,v){
   const l=lembarTurun, ke=buka?0:l.tinggi;
@@ -43,8 +44,8 @@ function jalankan(buka,v){
   if(buka){
     // sudut melurus dan warna status bar berganti sambil naik, bukan sesudah sampai
     l.sudut=pemutar.animate([{borderRadius:'28px 28px 0 0'},{borderRadius:'0px'}],{duration:durasi*.4,delay:durasi*.6,fill:'forwards'});
-    l.waktu=setTimeout(()=>pemutar.classList.add('naik'),durasi*.8);
-  }
+    l.waktu=setTimeout(()=>pemutar.classList.add('naik'),durasi*.65);
+  }else l.waktu=setTimeout(()=>pemutar.classList.remove('naik'),durasi*.1);
   l.animasi.onfinish=l.beres;
 }
 // v = kecepatan jari saat dilepas (px per detik, positif ke bawah)

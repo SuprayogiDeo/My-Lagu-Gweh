@@ -205,3 +205,7 @@ html{min-height:calc(100% + env(safe-area-inset-top,0px))}
 footer.penuh{background:color-mix(in srgb,var(--c1,#333) 87%,#000)}
 .lapis::after{background:linear-gradient(#0002 40%,#0007),linear-gradient(var(--dasar) 40%,transparent 75%)}
 }
+
+/* halaman di belakang tetap gelap walau warna area poni sudah mengikuti pemutar */
+html::before{content:"";position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);background:#121212;z-index:-1}
+body.atas::before{display:none}

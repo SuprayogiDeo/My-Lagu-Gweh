@@ -874,16 +874,14 @@ document.addEventListener('visibilitychange',()=>cekLaguBaru().catch(()=>{}));
 
 // warna status bar mengikuti halaman yang terbuka
 function warnaBar(){
-  const f=$('besar').closest('footer');
-  // selagi ditarik atau beranimasi, halaman di belakang sudah gelap lagi (tidak loncat warna)
-  const penuh=f.classList.contains('penuh')&&!f.classList.contains('gerak');
-  const c=getComputedStyle(document.documentElement).getPropertyValue('--c1').match(/\d+/g);
+  const f=$('besar').closest('footer'), c=getComputedStyle(document.documentElement).getPropertyValue('--c1').match(/\d+/g);
+  // area poni ikut warna pemutar selama lembar menutupinya, juga saat bergerak
+  const atas=!!c&&f.classList.contains('penuh')&&(!f.classList.contains('gerak')||f.classList.contains('naik'));
   // sedikit digelapkan, sama seperti lapisan gelap di latar pemutar
-  const w=penuh&&c?'#'+c.slice(0,3).map(v=>Math.round(v*.87).toString(16).padStart(2,'0')).join(''):'#121212';
+  const w=atas?'#'+c.slice(0,3).map(v=>Math.round(v*.87).toString(16).padStart(2,'0')).join(''):'#121212';
+  document.body.classList.toggle('atas',atas);
   document.body.style.backgroundColor=w;
-  // status bar sudah boleh berganti warna menjelang lembar sampai di atas
-  const atas=f.classList.contains('penuh')&&f.classList.contains('naik')&&c;
-  document.querySelector('meta[name="theme-color"]').content=atas?'#'+c.slice(0,3).map(v=>Math.round(v*.87).toString(16).padStart(2,'0')).join(''):w;
+  document.querySelector('meta[name="theme-color"]').content=w;
 }
 const pantau=new MutationObserver(warnaBar);
 pantau.observe($('besar').closest('footer'),{attributes:true,attributeFilter:['class']});
