@@ -129,7 +129,7 @@ def ruang_kosong(remote):
         data = json.loads(proses.stdout)
         # rclone menghilangkan field 'free' bila backend menyatakan kuota tidak terbatas.
         if "free" not in data:
-            return math.inf
+            return None
         return int(data["free"])
     except (json.JSONDecodeError, TypeError, ValueError):
         print(f"  - {remote}: keluaran rclone about bukan JSON kuota yang valid.")
@@ -160,7 +160,7 @@ def pilih_remote(ukuran_file):
 
 
 def ambil_file_id(remote, path_remote):
-    proses = jalankan_rclone(["lsjson", path_remote], wajib=True)
+    proses = jalankan_rclone(["lsjson", f"{remote}:{path_remote}"], wajib=True)
     try:
         data = json.loads(proses.stdout)
     except json.JSONDecodeError as e:
@@ -210,6 +210,7 @@ def unggah_video(file_video, info, lagu, daftar):
     file_id = ambil_file_id(remote, path_remote)
 
     lagu["gdrive_id"] = file_id
+    lagu["video_duration"] = info.get("duration")
     simpan_bank(daftar)
 
     # Hapus hanya sesudah upload, pembuatan tautan, pembacaan ID, dan penyimpanan bank.json berhasil.
