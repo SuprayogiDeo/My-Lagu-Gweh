@@ -49,8 +49,12 @@ function jalankan(buka,v=0){
     if(!buka)pemutar.classList.remove('penuh');
     pemutar.classList.remove('gerak'); pemutar.style.clipPath='';
     for(const n of [l.b,...l.isi])n.style.translate=n.style.scale=n.style.opacity='';
-    l.bayang.remove(); lembarTurun=null;
+    l.bayang.remove(); lembarTurun=null; clearTimeout(l.jaga);
+    // Safari kadang tidak menggambar ulang kaca buram mini player: paksa sekali
+    if(!buka){pemutar.style.webkitBackdropFilter=pemutar.style.backdropFilter='none';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>pemutar.style.webkitBackdropFilter=pemutar.style.backdropFilter=''))}
   };
+  l.jaga=setTimeout(()=>lembarTurun===l&&l.beres(),1200); // kalau animasi macet, tetap diselesaikan
   if(hemat())return l.beres();
   l.v=v; let lalu=performance.now();
   const detak=w=>{

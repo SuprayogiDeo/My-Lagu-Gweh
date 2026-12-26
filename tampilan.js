@@ -69,21 +69,37 @@ pemutar.addEventListener('click',e=>{
   e.stopPropagation(); e.preventDefault(); tampilkan();
 },true);
 
-// ---- perpindahan halus: tampilan lama memudar ke yang baru (View Transitions) ----
-// browser lama (mis. iOS di bawah 18) tetap memakai animasi sebelumnya
+// ---- perpindahan halus: sampul, judul, dan tombol meluncur dari posisi lama ke posisi baru ----
+const LENTUR=CSS.supports('animation-timing-function','linear(0, 1)')
+  ?'linear(0,.03 2%,.17 7%,.45 14%,.69 22%,.85 31%,.94 42%,.98 55%,1)':'cubic-bezier(.32,.72,0,1)';
+let sedangPindah=false;
 function halus(jenis,ubah){
-  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return ubah();
-  const akar=document.documentElement;
-  akar.classList.add(jenis);
-  const t=document.startViewTransition(()=>{
-    ubah();
-    // animasi lama dibatalkan supaya tidak dobel dengan transisi
-    for(const el of [$('panel'),$('besar'),$('antrean'),pemutar.querySelector('.info')])el.getAnimations().forEach(a=>a.cancel());
-  });
-  // tampilan baru berubah sesudah klik selesai, jadi riwayat tombol "kembali" dicatat di sini
-  t.updateCallbackDone.then(()=>{for(let n=history.state?.n||0;n<lapisan()+1;)history.pushState({n:++n},'')},()=>{});
-  t.ready.catch(()=>{});
-  t.finished.finally(()=>akar.classList.remove(jenis));
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return ubah();
+  if(sedangPindah)return;
+  const akar=document.documentElement, panelBesar=[$('panel'),$('antrean')];
+  const bagian=()=>[$('besar'),pemutar.querySelector('.info'),$('bawah')];
+  const ganti=()=>{
+    const awal=bagian().map(e=>e.getBoundingClientRect());
+    akar.classList.add(jenis); ubah();
+    for(const e of [...panelBesar,$('besar'),pemutar.querySelector('.info')])e.getAnimations().forEach(a=>a.cancel());
+    bagian().forEach((e,i)=>{
+      const a=awal[i], b=e.getBoundingClientRect(), opsi={duration:520,easing:LENTUR};
+      if(!b.width||!b.height)return;
+      if(!a.width||!a.height)return void e.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+      // sampul ikut membesar/mengecil; teks dan tombol hanya digeser supaya tidak gepeng
+      if(!i)e.animate([{translate:`${a.x+a.width/2-b.x-b.width/2}px ${a.y+a.height/2-b.y-b.height/2}px`,scale:a.width/b.width},{translate:'0 0',scale:1}],opsi);
+      else e.animate([{translate:`${a.x-b.x}px ${a.y-b.y}px`,opacity:i===1?0:1},{translate:'0 0',opacity:1}],opsi);
+    });
+    for(const e of panelBesar)if(e.offsetHeight)e.animate([{opacity:0,translate:'0 36px'},{opacity:1,translate:'0 0'}],{duration:520,easing:LENTUR});
+    // riwayat tombol "kembali" dicatat setelah tampilan baru terpasang
+    for(let n=history.state?.n||0;n<lapisan()+1;)history.pushState({n:++n},'');
+    setTimeout(()=>{akar.classList.remove(jenis);sedangPindah=false},540);
+  };
+  sedangPindah=true;
+  // isi lama (lirik/antrean) memudar singkat dulu, tidak hilang mendadak
+  const lama=panelBesar.filter(e=>e.offsetHeight).map(e=>e.animate([{opacity:1},{opacity:0}],{duration:110,fill:'forwards'}));
+  if(!lama.length)return ganti();
+  setTimeout(()=>{lama.forEach(a=>a.cancel());ganti()},110);
 }
 for(const id of ['tbLirik','tbAntre']){
   const lama=$(id).onclick;
