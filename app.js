@@ -176,12 +176,10 @@ function warnai(src){
 }
 // Transisi masuk halaman: konten bergerak ringan, pemutar tetap stabil.
 function animasiMasukHalaman(halaman){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||halaman==='cutube')return;
   requestAnimationFrame(()=>{
     if(halaman!==view)return;
-    const target=halaman==='cutube'
-      ? [...document.querySelectorAll('#cutubeRoot .cu-page')]
-      : [$('judulTab'),...$('lagu').children];
+    const target=[$('judulTab'),...$('lagu').children];
     target.filter(e=>e&&e.getClientRects().length).forEach((e,i)=>{
       e.getAnimations().forEach(a=>a.cancel());
       e.animate(
