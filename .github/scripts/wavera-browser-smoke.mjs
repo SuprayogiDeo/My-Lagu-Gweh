@@ -25,17 +25,44 @@ try {
       if (response.url().includes('/wavera.css')) themeCssStatus = response.status();
     });
 
-    const response = await page.goto(site + '?browser-smoke=1', {
-      waitUntil: 'domcontentloaded',
-      timeout: 60000
-    });
-    assert(response && response.ok(), `Site returned HTTP ${response?.status()}`);
-
-    await page.waitForFunction(() => document.title === 'WAVERA', { timeout: 30000 });
-    await page.locator('link[href*="wavera.css"]').waitFor({ state: 'attached' });
+    let response = null;
+    let published = false;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      try {
+        response = await page.goto(site + '?browser-smoke=' + Date.now(), {
+          waitUntil: 'domcontentloaded',
+          timeout: 60000
+        });
+        if (response && response.ok()) {
+          const title = await page.title();
+          const themeLink = await page.locator('link[href*="wavera.css"]').count();
+          const themeStatus = await page.evaluate(async () => {
+            const link = document.querySelector('link[href*="wavera.css"]');
+            if (!link) return false;
+            try {
+              const res = await fetch(link.href, { cache: 'no-store' });
+              return res.ok && (await res.text()).includes('--wv-bg:#080B16');
+            } catch { return false; }
+          });
+          if (title === 'WAVERA' && themeLink > 0 && themeStatus) {
+            published = true;
+            break;
+          }
+        }
+      } catch (error) {
+        console.log('Waiting for the deployed WAVERA site:', error.message);
+      }
+      await page.waitForTimeout(10000);
+    }
+    assert(published, 'The published WAVERA theme did not become available within 5 minutes');
     await page.waitForFunction(
       () => getComputedStyle(document.body).backgroundColor === 'rgb(8, 11, 22)',
+      null,
       { timeout: 20000 }
+    );
+    assert.equal(
+      await page.locator('meta[name="theme-color"]').getAttribute('content'),
+      '#080B16'
     );
     await page.waitForFunction(() => document.querySelectorAll('nav button').length === 6);
 
