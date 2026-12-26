@@ -17,6 +17,18 @@ try {
       reducedMotion: 'no-preference'
     });
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      window.__waveraMotionCalls = [];
+      const nativeAnimate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) {
+        window.__waveraMotionCalls.push({
+          id: this.id || '',
+          tag: this.tagName,
+          className: typeof this.className === 'string' ? this.className : ''
+        });
+        return nativeAnimate.apply(this, args);
+      };
+    });
     const pageErrors = [];
     let themeCssStatus = null;
 
@@ -76,21 +88,21 @@ try {
     await page.locator('nav button[data-tab="favorit"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
     await page.waitForFunction(
-      () => document.querySelector('#judulTab')?.getAnimations().length > 0,
+      () => window.__waveraMotionCalls?.some(call => call.id === 'judulTab'),
       null,
       { timeout: 5000 }
     );
-    const entranceMotion = await page.locator('#judulTab').evaluate(el => el.getAnimations().length);
-    assert(entranceMotion > 0, 'Page entrance motion did not start after navigation');
+    const motionCallsBeforeReduced = await page.evaluate(() => window.__waveraMotionCalls.length);
+    assert(motionCallsBeforeReduced > 0, 'Page entrance motion did not invoke the Web Animations API');
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Playlist');
     await page.waitForTimeout(100);
     assert.equal(
-      await page.locator('#judulTab').evaluate(el => el.getAnimations().length),
-      0,
-      'Page entrance motion should respect reduced-motion preference'
+      await page.evaluate(() => window.__waveraMotionCalls.length),
+      motionCallsBeforeReduced,
+      'Page entrance motion should not invoke animations when reduced motion is enabled'
     );
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
