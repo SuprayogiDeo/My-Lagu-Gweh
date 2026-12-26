@@ -871,18 +871,3 @@ async function cekLaguBaru(){
   await unduhSemua(); await hitungDurasi(); semuaLirik();
 }
 document.addEventListener('visibilitychange',()=>cekLaguBaru().catch(()=>{}));
-
-// warna status bar mengikuti halaman yang terbuka
-function warnaBar(){
-  const f=$('besar').closest('footer'), c=getComputedStyle(document.documentElement).getPropertyValue('--c1').match(/\d+/g);
-  // area poni ikut warna pemutar selama lembar menutupinya, juga saat bergerak
-  const atas=!!c&&f.classList.contains('penuh')&&(!f.classList.contains('gerak')||f.classList.contains('naik'));
-  // sedikit digelapkan, sama seperti lapisan gelap di latar pemutar
-  const w=atas?'#'+c.slice(0,3).map(v=>Math.round(v*.87).toString(16).padStart(2,'0')).join(''):'#121212';
-  document.body.classList.toggle('atas',atas);
-  document.body.style.backgroundColor=w;
-  document.querySelector('meta[name="theme-color"]').content=w;
-}
-const pantau=new MutationObserver(warnaBar);
-pantau.observe($('besar').closest('footer'),{attributes:true,attributeFilter:['class']});
-pantau.observe(document.documentElement,{attributes:true,attributeFilter:['style']});

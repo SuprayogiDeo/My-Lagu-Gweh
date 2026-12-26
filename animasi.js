@@ -11,80 +11,70 @@ function salinMini(){
   m.setAttribute('aria-hidden','true'); m.inert=true;
   document.body.append(m); return m;
 }
+// Satu badan dari pemutar mini sampai layar penuh. Semua ditentukan satu angka p (0 = mini, 1 = penuh),
+// jadi buka, tutup, dan geser memakai gerakan yang sama.
+const antara=(a,b,t)=>a+(b-a)*t, batas=x=>Math.max(0,Math.min(1,x));
 function mulaiTarik(){
-  const sudah=pemutar.classList.contains('penuh');
-  // dari mini: lembar berangkat dari posisi pemutar mini, mengikuti jari
-  const awal=sudah?0:pemutar.getBoundingClientRect().top;
-  const bayang=salinMini();
+  const sudah=pemutar.classList.contains('penuh'), bayang=salinMini(), diMini=bayang.getBoundingClientRect();
+  const sm=bayang.querySelector('#besar'), cm=sm.getBoundingClientRect();
   pemutar.classList.add('penuh','gerak'); pemutar.scrollTop=0;
-  pemutar.style.borderRadius='28px 28px 0 0'; pemutar.style.willChange='transform';
-  lembarTurun={tinggi:pemutar.offsetHeight,awal,dy:awal,sudah,bayang};
-  tarik(0);
+  const r=pemutar.getBoundingClientRect(), b=$('besar'), cb=b.getBoundingClientRect();
+  sm.style.visibility='hidden';
+  Object.assign(bayang.style,{zIndex:3,background:'none',border:'0',boxShadow:'none',backdropFilter:'none',webkitBackdropFilter:'none'});
+  const isi=[...pemutar.children].filter(n=>n!==b&&n.id!=='latar');
+  lembarTurun={sudah,bayang,b,isi,rm:diMini,cm,cb,r,jarak:Math.max(1,diMini.top-r.top),p:sudah?1:0,p0:sudah?1:0,v:0,raf:0};
+  gambar();
+}
+function gambar(){
+  const l=lembarTurun, {rm,cm,cb,r}=l, p=batas(l.p), atas=(1-p)*l.jarak;
+  // lengkung mengecil pelan menuju puncak, tidak melurus mendadak
+  const bulat=antara(30,36,p)*batas((1-p)/.25);
+  pemutar.style.clipPath=`inset(${atas}px ${(1-p)*(r.right-rm.right)}px ${(1-p)*(r.bottom-rm.bottom)}px ${(1-p)*(rm.left-r.left)}px round ${bulat}px)`;
+  const x=antara(cm.left+cm.width/2,cb.left+cb.width/2,p), y=r.top+atas+antara(cm.top+cm.height/2-rm.top,cb.top+cb.height/2-r.top,p);
+  l.b.style.translate=`${x-(cb.left+cb.width/2)}px ${y-(cb.top+cb.height/2)}px`;
+  l.b.style.scale=antara(cm.width/cb.width,1,p);
+  for(const n of l.isi){n.style.translate=`0 ${atas}px`;n.style.opacity=batas((p-.35)/.55)}
+  l.bayang.style.translate=`0 ${atas-l.jarak}px`; l.bayang.style.opacity=1-batas(p*4);
 }
 // geser = perpindahan jari sejak mulai (positif ke bawah)
 function tarik(geser){
   const l=lembarTurun;
-  l.dy=Math.max(0,Math.min(l.tinggi,l.awal+geser));
-  pemutar.style.transform=`translateY(${l.dy}px)`;
-  pemutar.classList.toggle('naik',!l.sudah||l.dy<30); // masih menutupi area poni?
+  l.p=batas(l.p0-geser/l.jarak); gambar();
 }
-function jalankan(buka,v){
-  const l=lembarTurun, ke=buka?0:l.tinggi;
+// pegas; v = kecepatan awal dalam p per detik
+function jalankan(buka,v=0){
+  const l=lembarTurun, tuju=buka?1:0;
   l.beres=()=>{
+    cancelAnimationFrame(l.raf);
     if(!buka)pemutar.classList.remove('penuh');
-    clearTimeout(l.waktu); pemutar.classList.remove('gerak','naik');
-    pemutar.style.transform=pemutar.style.borderRadius=pemutar.style.willChange='';
-    l.bayang.remove(); l.animasi?.cancel(); l.sudut?.cancel(); lembarTurun=null;
+    pemutar.classList.remove('gerak'); pemutar.style.clipPath='';
+    for(const n of [l.b,...l.isi])n.style.translate=n.style.scale=n.style.opacity='';
+    l.bayang.remove(); lembarTurun=null;
   };
   if(hemat())return l.beres();
-  // melambatnya landai supaya tidak seperti berhenti di dekat poni;
-  // kurva berangkat 2x kecepatan rata-rata, durasinya disamakan dengan sentakan jari
-  const durasi=v?Math.max(220,Math.min(340,2000*Math.abs(ke-l.dy)/Math.abs(v))):320;
-  l.animasi=pemutar.animate([{transform:`translateY(${l.dy}px)`},{transform:`translateY(${ke}px)`}],{duration:durasi,easing:'cubic-bezier(.33,.66,.5,1)',fill:'forwards'});
-  if(buka){
-    // sudut melurus dan warna status bar berganti sambil naik, bukan sesudah sampai
-    l.sudut=pemutar.animate([{borderRadius:'28px 28px 0 0'},{borderRadius:'0px'}],{duration:durasi*.4,delay:durasi*.6,fill:'forwards'});
-    l.waktu=setTimeout(()=>pemutar.classList.add('naik'),durasi*.65);
-  }else l.waktu=setTimeout(()=>pemutar.classList.remove('naik'),durasi*.1);
-  l.animasi.onfinish=l.beres;
+  l.v=v; let lalu=performance.now();
+  const detak=w=>{
+    const dt=Math.max(0,Math.min(.032,(w-lalu)/1000)); lalu=w;
+    for(let i=0;i<4;i++){l.v+=(260*(tuju-l.p)-32*l.v)*dt/4;l.p+=l.v*dt/4}
+    if(Math.abs(tuju-l.p)<.002&&Math.abs(l.v)<.02)return l.beres();
+    gambar(); l.raf=requestAnimationFrame(detak);
+  };
+  l.raf=requestAnimationFrame(detak);
 }
 // v = kecepatan jari saat dilepas (px per detik, positif ke bawah)
 function lepasTarik(v,batal){
   const l=lembarTurun;
-  // sentakan mengikuti arahnya; dilepas pelan mengikuti jarak
-  const buka=batal?l.sudah:Math.abs(v)>400?v<0:l.dy<l.tinggi*(l.sudah?.5:.7);
-  jalankan(buka,v);
-}
-// ketuk: pemutar mini melebar jadi layar penuh (dan sebaliknya); warnanya sudah sampai atas sejak awal
-function morf(buka){
-  const l=lembarTurun, b=$('besar');
-  pemutar.style.transform=pemutar.style.borderRadius='';
-  const rm=l.bayang.getBoundingClientRect(), cm=l.bayang.querySelector('#besar').getBoundingClientRect(), r=pemutar.getBoundingClientRect(), cb=b.getBoundingClientRect();
-  const anim=[], beres=()=>{
-    if(!buka)pemutar.classList.remove('penuh');
-    pemutar.classList.remove('gerak','naik'); pemutar.style.willChange='';
-    anim.forEach(a=>a.cancel()); l.bayang.remove(); lembarTurun=null;
-  };
-  l.beres=beres;
-  if(hemat())return beres();
-  pemutar.classList.add('naik');
-  const opsi={duration:420,easing:'cubic-bezier(.32,.72,0,1)',fill:'both',direction:buka?'normal':'reverse'};
-  // 'reverse' juga membalik kurva; saat menutup dipakai urutan bingkai terbalik
-  const gerak=(el,f,o={})=>anim.push(el.animate(buka?f:[...f].reverse(),{...opsi,...o,direction:'normal'}));
-  gerak(pemutar,[{clipPath:`inset(${rm.top-r.top}px ${r.right-rm.right}px ${r.bottom-rm.bottom}px ${rm.left-r.left}px round 30px)`},{clipPath:'inset(0px 0px 0px 0px round 0px)'}]);
-  gerak(b,[{transformOrigin:'0 0',transform:`translate(${cm.left-cb.left}px,${cm.top-cb.top}px) scale(${cm.width/cb.width})`},{transformOrigin:'0 0',transform:'none'}]);
-  for(const n of pemutar.children)if(n!==b&&n.id!=='latar')gerak(n,[{opacity:0},{opacity:1}],buka?{duration:260,delay:120}:{duration:160});
-  if(!buka)l.waktu=setTimeout(()=>pemutar.classList.remove('naik'),120);
-  anim[0].onfinish=beres;
+  // sentakan mengikuti arahnya; dilepas pelan memilih posisi terdekat
+  jalankan(batal?l.sudah:Math.abs(v)>400?v<0:l.p>.5,batal?0:-v/l.jarak);
 }
 function bukaPemutar(){
   if(lembarTurun||pemutar.classList.contains('penuh'))return;
-  mulaiTarik(); morf(true);
+  mulaiTarik(); jalankan(true);
 }
 function tutupPemutar(){
   lembarTurun?.beres?.();
   if(!pemutar.classList.contains('penuh'))return;
-  mulaiTarik(); morf(false);
+  mulaiTarik(); jalankan(false);
 }
 
 // ---- geser: samping ganti lagu, bawah tutup ----

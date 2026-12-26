@@ -164,8 +164,6 @@ footer.penuh.lirik #besar{top:calc(env(safe-area-inset-top,0px) + 32px)}
 footer.penuh.antrean #tutup{display:none}
 }
 
-/* teks yang digulir memudar di bawah jam, tanpa bar warna terpisah */
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:linear-gradient(#121212 40%,#12121200);z-index:1;pointer-events:none}
 
 /* geser tutup yang mulus */
 @media(max-width:899px){
@@ -206,6 +204,3 @@ footer.penuh{background:color-mix(in srgb,var(--c1,#333) 87%,#000)}
 .lapis::after{background:linear-gradient(#0002 40%,#0007),linear-gradient(var(--dasar) 40%,transparent 75%)}
 }
 
-/* halaman di belakang tetap gelap walau warna area poni sudah mengikuti pemutar */
-html::before{content:"";position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);background:#121212;z-index:-1}
-body.atas::before,body:has(footer.penuh)::before{display:none}
