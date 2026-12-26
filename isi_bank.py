@@ -355,15 +355,14 @@ def main():
                     continue
 
                 lagu = pastikan_entri_lagu(info, daftar)
-                if not lagu:
-                    print(
-                        f"Melewati video '{info.get('title', video_id)}': "
-                        "tidak ada satu entri bank.json yang cocok secara unik."
-                    )
-                    continue
-                if lagu.get("gdrive_id"):
+                if lagu and lagu.get("gdrive_id"):
                     print(f"Melewati {lagu.get('title')}: sudah memiliki gdrive_id.")
                     continue
+                if not lagu:
+                    print(
+                        f"Video '{info.get('title', video_id)}' tetap diunduh. "
+                        "Pemetaan ke bank.json akan dicoba lagi sebelum upload."
+                    )
 
                 info_video[video_id] = info
                 if cari_video_sementara(video_id):
@@ -407,7 +406,9 @@ def main():
                     )
                     continue
                 if lagu.get("gdrive_id"):
-                    print(f"Melewati {file_video.name}: entri sudah memiliki gdrive_id.")
+                    # Entri sudah menunjuk video Drive yang berhasil direkam; buang sisa lokalnya.
+                    file_video.unlink(missing_ok=True)
+                    print(f"Menghapus {file_video.name}: lagu sudah memiliki gdrive_id.")
                     continue
 
                 try:
