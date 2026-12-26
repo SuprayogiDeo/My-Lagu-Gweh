@@ -74,6 +74,8 @@ body.jcari #lagu,body.jcari .aksi{display:none}
 .jaksi{display:flex;justify-content:center;align-items:center;gap:16px;margin:12px 0 10px}
 .jaksi button{width:52px;height:52px;padding:0;border-radius:26px;background:#ffffff24;font-size:1.25rem}
 .jaksi .jputar{width:auto;flex:1;max-width:200px;background:#fff;font-weight:700;font-size:1.05rem}
+.jjudul .jikon{width:40px;height:40px;padding:8px;display:grid;place-items:center}
+.jaksi button svg{display:block;margin:auto}
 .jnomor{flex:none;width:28px;text-align:center;color:#a7a7a7}
 .jdaftar li{border-bottom:1px solid #ffffff14}
 .jrak{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}

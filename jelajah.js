@@ -13,6 +13,12 @@ function daftarArtis(songsnya=allSongs()){
   return [...m.values()].sort((a,b)=>a.nama.localeCompare(b.nama));
 }
 const gambar=(src,kelas)=>{const e=elemen('span','sampul'+(kelas?' '+kelas:''),src?'':'♪');if(src){const i=new Image();i.src=src;i.alt='';i.loading='lazy';e.append(i)}return e};
+// tombol acak berupa ikon, sama seperti di pemutar
+const tombolAcak=(label,fn,kelas)=>{
+  const b=btn('',label,fn,kelas);
+  b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3l9 10h5m-3-3 3 3-3 3M3 17h3l3-3m4-4 2-3h5m-3-3 3 3-3 3"/></svg>';
+  return b;
+};
 const coverDari=l=>l.find(s=>s.cover)?.cover;
 
 // ---- album: dari nama album di bank.json; kalau belum ada, lagu dengan gambar sampul yang persis sama ----
@@ -27,15 +33,17 @@ function sidikGambar(u){
   return sidik.get(u);
 }
 async function albumDari(a){
-  const m=new Map();
-  for(const s of lagunya(a)){
-    if(!s.album&&!s.cover)continue;
-    const k=s.album?'n:'+norm(s.album):'g:'+await sidikGambar(s.cover);
+  const m=new Map(), sampulnya=new Map(), lagu=lagunya(a);
+  // yang punya nama album didahulukan, supaya yang belum punya nama bisa ikut ke sana
+  for(const s of [...lagu.filter(s=>s.album),...lagu.filter(s=>!s.album&&s.cover)]){
+    const sidikNya=s.cover?await sidikGambar(s.cover):'';
+    const k=s.album?'n:'+norm(s.album):sampulnya.get(sidikNya)||'g:'+sidikNya;
+    if(s.album&&sidikNya)sampulnya.set(sidikNya,k);
     if(!m.has(k))m.set(k,{nama:s.album||'',artis:a,lagu:[]});
     m.get(k).lagu.push(s);
   }
   return [...m.values()].filter(x=>x.nama||x.lagu.length>1)
-    .map(x=>({...x,cover:coverDari(x.lagu),nama:x.nama||x.lagu[0].title+' +'+(x.lagu.length-1)}));
+    .map(x=>({...x,cover:coverDari(x.lagu),nama:x.nama||'Tanpa nama album'}));
 }
 
 function barisLagu(s,ids,sumbernya,depan){
@@ -133,14 +141,9 @@ function bukaArtis(a){
   if(cover){const i=new Image();i.src=cover;i.alt='';hero.append(i)}
   hero.append(elemen('h1','',a),btn('▶','Putar '+a,()=>putar(ids,ids[0],a),'jputar'));
   const ul=elemen('ul','jdaftar'), judulLagu=elemen('div','jjudul');
-  judulLagu.append(elemen('h2','','Lagu'),btn('Acak','Acak lagu '+a,()=>acakPutar(lagu,a)));
-  const sedikit=5;
-  ul.append(...lagu.slice(0,sedikit).map(s=>barisLagu(s,ids,a)));
+  judulLagu.append(elemen('h2','','Lagu'),tombolAcak('Acak lagu '+a,()=>acakPutar(lagu,a),'jikon'));
+  ul.append(...lagu.map(s=>barisLagu(s,ids,a)));
   p.isi.append(hero,judulLagu,ul);
-  if(lagu.length>sedikit){
-    const semua=btn('Lihat semua '+lagu.length+' lagu','Lihat semua',()=>{ul.append(...lagu.slice(sedikit).map(s=>barisLagu(s,ids,a)));semua.remove()},'jlink');
-    p.isi.append(semua);
-  }
   const bagAlbum=elemen('div');p.isi.append(bagAlbum);
   albumDari(a).then(al=>{
     const pendek=x=>/ - (single|ep)$/i.test(x.nama);
@@ -168,7 +171,7 @@ function bukaAlbum(al,asal){
   const besar=elemen('div','jsampul');
   if(al.cover){const i=new Image();i.src=al.cover;i.alt='';besar.append(i)}
   const aksi=elemen('div','jaksi');
-  aksi.append(btn('⇄','Acak',()=>acakPutar(al.lagu,al.nama)),btn('▶ Putar','Putar',()=>putar(ids,ids[0],al.nama),'jputar'),
+  aksi.append(tombolAcak('Acak',()=>acakPutar(al.lagu,al.nama)),btn('▶ Putar','Putar',()=>putar(ids,ids[0],al.nama),'jputar'),
     btn('＋','Simpan sebagai playlist',()=>buatPlaylist([...ids])));
   const ul=elemen('ul','jdaftar');
   ul.append(...al.lagu.map((s,i)=>barisLagu(s,ids,al.nama,elemen('span','jnomor',String(i+1)))));
