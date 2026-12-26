@@ -273,14 +273,21 @@
       toast('Fullscreen tidak didukung browser ini. Coba buka CuTube dari PWA atau browser yang mendukung fullscreen.');
       return;
     }
-    let fullscreenPromise;
-    try{fullscreenPromise=frame.requestFullscreen()}
-    catch{toast('Browser menolak permintaan fullscreen.');return}
-    let orientationPromise=null;
-    try{if(screen.orientation?.lock)orientationPromise=screen.orientation.lock('landscape')}catch{}
-    const results=await Promise.allSettled([fullscreenPromise,orientationPromise||Promise.resolve()]);
-    if(results[0].status==='rejected')toast('Fullscreen gagal. Browser atau mode PWA ini mungkin tidak mendukungnya.');
-    else if(results[1].status==='rejected'||!screen.orientation?.lock)toast('Fullscreen aktif, tetapi penguncian landscape tidak didukung browser ini.');
+    try{
+      await frame.requestFullscreen();
+    }catch{
+      toast('Browser menolak permintaan fullscreen. Coba browser atau mode PWA yang mendukung fullscreen.');
+      return;
+    }
+    if(screen.orientation?.lock){
+      try{
+        await screen.orientation.lock('landscape');
+      }catch{
+        toast('Fullscreen aktif, tetapi browser menolak penguncian landscape.');
+      }
+    }else{
+      toast('Fullscreen aktif. Penguncian landscape tidak tersedia pada browser ini.');
+    }
   }
 
   document.addEventListener('fullscreenchange',()=>{
