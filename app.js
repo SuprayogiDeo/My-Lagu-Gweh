@@ -256,6 +256,7 @@ function render(){
   if(view==='cutube'){
     document.body.classList.add('cu-active');
     const root=$('cutubeRoot'); if(root)root.hidden=false;
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='cutube'));
     if(window.renderCuTube)window.renderCuTube();
     return;
   }
