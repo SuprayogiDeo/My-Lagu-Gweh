@@ -876,7 +876,14 @@ async function cekLaguBaru(){
   const res=await fetch('bank.json',{cache:'no-cache'}); if(!res.ok)return;
   const data=await res.json(), lama=new Set(bankSongs.map(s=>s.url));
   const baru=data.filter(x=>!lama.has(x.url)).length;
-  if(!baru&&data.length===lama.size)return;
+  const lamaPerUrl=new Map(bankSongs.map(s=>[s.url,s]));
+  const metadataVideoBerubah=data.some(x=>{
+    const lamaSong=lamaPerUrl.get(x.url);
+    return !lamaSong
+      ||(lamaSong.gdrive_id||null)!==(x.gdrive_id||null)
+      ||Number(lamaSong.video_duration||0)!==Number(x.video_duration||0);
+  });
+  if(!baru&&!metadataVideoBerubah&&data.length===lama.size)return;
   bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,album:x.album,pop:x.pop,cover:x.cover,gdrive_id:x.gdrive_id||null,video_duration:Number(x.video_duration)||0,isBank:true}));
   await load(); render();
   if(baru)pesan(baru+' lagu baru');
