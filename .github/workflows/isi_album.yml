@@ -1,4 +1,4 @@
-name: Isi Nama Album
+name: Isi Album dan Popularitas
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Isi nama album
+      - name: Isi nama album dan popularitas
         run: python -u isi_album.py
 
       - name: Simpan dan tayangkan ulang
@@ -35,7 +35,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bank.json
           git diff --cached --quiet && exit 0
-          git commit -m "Isi nama album"
+          git commit -m "Isi nama album dan popularitas"
           git pull --rebase
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds"

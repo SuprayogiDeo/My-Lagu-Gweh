@@ -53,6 +53,8 @@ function jalankan(buka,v=0){
     pemutar.classList.remove('gerak'); pemutar.style.clipPath='';
     for(const n of [l.b,...l.isi])n.style.translate=n.style.scale=n.style.opacity='';
     l.bayang.remove(); lembarTurun=null; clearTimeout(l.jaga);
+    // warna penuh memudar ke kaca, tidak berganti mendadak
+    if(!buka&&!hemat())pemutar.animate([{backgroundColor:getComputedStyle(pemutar).getPropertyValue('--c1')||'#333',offset:0}],{duration:360,easing:'ease-out'});
     // Safari kadang tidak menggambar ulang kaca buram mini player: paksa sekali
     if(!buka){pemutar.style.webkitBackdropFilter=pemutar.style.backdropFilter='none';
       requestAnimationFrame(()=>requestAnimationFrame(()=>pemutar.style.webkitBackdropFilter=pemutar.style.backdropFilter=''))}

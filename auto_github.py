@@ -138,5 +138,6 @@ print(f"Selesai! Total {len(hasil_akhir)} lagu di {FILE_KATALOG}.")
 try:
     import isi_album
     isi_album.isi(FILE_KATALOG, batas=20)
+    isi_album.isi_populer(FILE_KATALOG, batas=20)
 except Exception as e:
     print("Gagal isi album:", e)

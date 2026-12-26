@@ -46,14 +46,6 @@ async function albumDari(a){
     .map(x=>({...x,cover:coverDari(x.lagu),nama:x.nama||'Tanpa nama album'}));
 }
 
-// ---- hitungan putar di perangkat ini: dihitung sekali setelah 30 detik didengar ----
-const putaran=baca('putaran',{});let terhitung=null;
-audio.addEventListener('timeupdate',()=>{
-  if(audio.currentTime<1){terhitung=null;return}
-  if(cur===null||terhitung===cur||audio.currentTime<30)return;
-  terhitung=cur;putaran[cur]=(putaran[cur]||0)+1;tulis('putaran',putaran);
-});
-
 function barisLagu(s,ids,sumbernya,depan){
   const li=baris(depan||sampul(s),s.title,[nama(s)||'Lagu dari HP',durasi[s.id]?jam(durasi[s.id]):'',bisa(s)?'↓':''].filter(Boolean).join(' · '),()=>{catatCari();putar(ids,s.id,sumbernya)});
   li.dataset.lagu=s.id;if(s.id===cur)li.className='aktif';
@@ -89,10 +81,10 @@ function ciutkan(ya){
   waktuGerak=setTimeout(()=>document.body.classList.remove('jgerak'),520);
   document.body.classList.toggle('jciut',ya);
 }
-function pantau(ambil){
+function pantau(ambil,maks){
   let dulu=0,jarak=0;
   return()=>{
-    const y=ambil(), d=y-dulu;dulu=y;
+    const y=Math.max(0,Math.min(ambil(),maks())), d=y-dulu;dulu=y;
     if(document.body.classList.contains('halpl')&&!tumpuk.length)return ciutkan(false); // halaman playlist punya sendiri
     if(y<12){jarak=0;return ciutkan(false)}
     jarak=Math.sign(d)===Math.sign(jarak)?jarak+d:d;
@@ -119,7 +111,7 @@ function halaman(judul,cover,kelas){
   tirai.onclick=tutupPop;
   atas.append(btn('‹','Kembali',()=>kembali()),elemen('b','',judul),btn('⋯','Menu',()=>{pop.classList.add('buka');tirai.hidden=false}));
   isi.append(atas);hal.append(isi,tirai,pop);
-  const ciut=pantau(()=>hal.scrollTop);
+  const ciut=pantau(()=>hal.scrollTop,()=>hal.scrollHeight-hal.clientHeight);
   hal.onscroll=()=>{atas.classList.toggle('padat',hal.scrollTop>(kelas==='jalbum'?260:240));tutupPop();ciut()};
   warnaDari(cover,hal);
   return {hal,isi,pop,tutupPop};
@@ -143,8 +135,8 @@ function pasangHalaman(p){
   document.activeElement?.blur();
 }
 function bukaArtis(a){
-  // yang paling sering diputar di atas; kalau sama, urut judul
-  const lagu=lagunya(a).sort((x,y)=>(putaran[y.id]||0)-(putaran[x.id]||0));if(!lagu.length)return;
+  // yang paling populer di dunia (peringkat Deezer, diisi isi_album.py) di atas; kalau sama, urut judul
+  const lagu=lagunya(a).sort((x,y)=>(y.pop||0)-(x.pop||0));if(!lagu.length)return;
   const cover=coverDari(lagu), p=halaman(a,cover,'jartis'), ids=lagu.map(s=>s.id);p.artis=a;
   const hero=elemen('div','jhero');
   if(cover){const i=new Image();i.src=cover;i.alt='';hero.append(i)}
@@ -159,7 +151,7 @@ function bukaArtis(a){
     if(!al.length)bagian('Lagu',lagu,true); // tanpa album: semua lagu langsung tampil
     else{
       const atas=lagu.slice(0,5);
-      bagian(atas.some(s=>putaran[s.id])?'Sering diputar':'Lagu',atas,true);
+      bagian(atas.some(s=>s.pop)?'Populer':'Lagu',atas,true);
       const pendek=x=>/ - (single|ep)$/i.test(x.nama);
       for(const [judul,isi] of [['Album',al.filter(x=>!pendek(x))],['Single & EP',al.filter(pendek)]]){
         if(!isi.length)continue;
@@ -203,11 +195,12 @@ function bukaAlbum(al,asal){
     for(const e of [...p.isi.children].filter(e=>e!==besar))e.animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],ms(480));
   }else p.hal.animate([{translate:'0 8%',opacity:0},{translate:'0 0',opacity:1}],{duration:ms(380),easing:HALUS});
 }
-function tutupAtas(){
+function tutupAtas(langsung){
   const p=tumpuk.pop();if(!p)return;
   p.hal.style.pointerEvents='none';p.tutupPop();ciutkan(false);
   const bawah=tumpuk.at(-1);
   if(!bawah)document.body.classList.remove('jbuka');
+  if(langsung)return p.hal.remove();
   let a;
   const r=p.asal?.isConnected&&p.asal.getBoundingClientRect();
   if(r&&r.width&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth){
@@ -222,6 +215,7 @@ function tutupAtas(){
 }
 // tombol ‹ memakai riwayat browser, sama seperti tombol kembali Android
 let menunggu=false;
+window.geserIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function kembali(){
   if(history.state?.n){menunggu=true;history.back()}else tutupAtas();
 }
@@ -230,7 +224,7 @@ window.jelajahKembali=e=>{
   const dariTombol=menunggu;menunggu=false;
   if(!tumpuk.length||$('menu').open||(!dariTombol&&pemutar.classList.contains('penuh')))return false;
   const t=tumpuk.at(-1);
-  if(t.pop.classList.contains('buka')){t.tutupPop();history.pushState({n:(e.state?.n||0)+1},'')}else tutupAtas();
+  if(t.pop.classList.contains('buka')){t.tutupPop();history.pushState({n:(e.state?.n||0)+1},'')}else tutupAtas(!dariTombol&&geserIOS);
   return true;
 };
 addEventListener('click',()=>setTimeout(()=>{
@@ -336,6 +330,6 @@ menu=function(s){
   if(tumpuk.at(-1)?.artis!==a)tambah('☺ Lihat artis',()=>bukaArtis(a));
   albumDari(a).then(al=>{const x=al.find(y=>y.lagu.some(z=>z.id===s.id));if(x&&m.open&&m.firstElementChild?.textContent===s.title)tambah('◉ Lihat album',()=>bukaAlbum(x))});
 };
-addEventListener('scroll',pantau(()=>scrollY),{passive:true});
+addEventListener('scroll',pantau(()=>scrollY,()=>document.documentElement.scrollHeight-innerHeight),{passive:true});
 gambarCari();
 })();
