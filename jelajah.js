@@ -151,7 +151,7 @@ function bukaArtis(a){
     if(!al.length)bagian('Lagu',lagu,true); // tanpa album: semua lagu langsung tampil
     else{
       const atas=lagu.slice(0,5);
-      bagian(atas.some(s=>s.pop)?'Populer':'Lagu',atas,true);
+      bagian('Lagu',atas,true); // urutannya sudah dari yang terpopuler
       const pendek=x=>/ - (single|ep)$/i.test(x.nama);
       for(const [judul,isi] of [['Album',al.filter(x=>!pendek(x))],['Single & EP',al.filter(pendek)]]){
         if(!isi.length)continue;
