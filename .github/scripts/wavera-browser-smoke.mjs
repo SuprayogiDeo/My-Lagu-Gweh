@@ -56,7 +56,13 @@ try {
               return res.ok && (await res.text()).includes('--wv-bg:#080B16');
             } catch { return false; }
           });
-          if (title === 'WAVERA' && themeLink > 0 && themeStatus) {
+          const appMotionReady = await page.evaluate(async () => {
+            try {
+              const res = await fetch('app.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
+              return res.ok && (await res.text()).includes('function animasiMasukHalaman');
+            } catch { return false; }
+          });
+          if (title === 'WAVERA' && themeLink > 0 && themeStatus && appMotionReady) {
             published = true;
             break;
           }
