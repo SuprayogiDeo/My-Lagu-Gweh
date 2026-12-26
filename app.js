@@ -175,6 +175,7 @@ function warnai(src){
   i.src=src;
 }
 function buka(v){
+  if(v==='cutube'&&view!=='cutube')window.cuTubePreviousView=view;
   view=v;render();scrollTo(0,0);
 }
 function menu(s){
@@ -258,6 +259,7 @@ function render(){
     if(window.renderCuTube)window.renderCuTube();
     return;
   }
+  if(window.closeCuTube)window.closeCuTube();
   document.body.classList.remove('cu-active');
   const cutubeRoot=$('cutubeRoot'); if(cutubeRoot)cutubeRoot.hidden=true;
   const l=current(), daftar=view==='playlist', f=favorit.has(cur);
