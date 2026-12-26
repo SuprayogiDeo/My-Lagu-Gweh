@@ -128,8 +128,9 @@ def ruang_kosong(remote):
     try:
         data = json.loads(proses.stdout)
         # rclone menghilangkan field 'free' bila backend menyatakan kuota tidak terbatas.
+        # Menurut format rclone --json, field free yang dihilangkan berarti kuota tidak terbatas.
         if "free" not in data:
-            return None
+            return math.inf
         return int(data["free"])
     except (json.JSONDecodeError, TypeError, ValueError):
         print(f"  - {remote}: keluaran rclone about bukan JSON kuota yang valid.")
@@ -143,7 +144,7 @@ def pilih_remote(ukuran_file):
         if bebas is None:
             continue
 
-        label = "tidak terbatas/tidak dilaporkan" if math.isinf(bebas) else f"{bebas / (1024 ** 3):.2f} GiB"
+        label = "tidak terbatas" if math.isinf(bebas) else f"{bebas / (1024 ** 3):.2f} GiB"
         print(f"  - {remote}: sisa {label}")
 
         if bebas < BATAS_MINIMUM_BEBAS:
@@ -237,6 +238,52 @@ def cari_video_sementara(video_id):
     return None
 
 
+def pastikan_entri_lagu(info, daftar):
+    """Temukan lagu bank atau daftarkan MP3 yang baru saja diunduh."""
+    lagu = cari_lagu_yang_cocok(info, daftar)
+    if lagu:
+        return lagu
+
+    judul_video = str(info.get("track") or info.get("title") or info.get("fulltitle") or "").strip()
+    artis_video = str(
+        info.get("artist") or info.get("creator") or info.get("uploader") or info.get("channel") or ""
+    ).strip()
+    kunci = {
+        normalisasi(info.get("title")),
+        normalisasi(info.get("fulltitle")),
+        normalisasi(info.get("track")),
+    }
+    kunci.discard("")
+
+    kandidat = []
+    for mp3 in FOLDER_MUSIK.glob("*.mp3"):
+        stem = normalisasi(mp3.stem)
+        if not stem:
+            continue
+        skor = max((100 if stem == x else 75 if x in stem or stem in x else 0) for x in kunci)
+        if skor:
+            kandidat.append((skor, mp3))
+
+    if not kandidat:
+        return None
+
+    kandidat.sort(key=lambda x: x[0], reverse=True)
+    if len(kandidat) > 1 and kandidat[0][0] == kandidat[1][0]:
+        return None
+
+    file_mp3 = kandidat[0][1]
+    lagu = {
+        "title": judul_video or file_mp3.stem,
+        "url": f"musik/{file_mp3.name}",
+    }
+    if artis_video:
+        lagu["artist"] = artis_video
+
+    daftar.append(lagu)
+    print(f"Menambahkan entri baru ke bank.json: {lagu['title']}")
+    return lagu
+
+
 def tambah_mp3_lokal(daftar):
     """Pertahankan semua entri lama; tambahkan MP3 lokal yang belum tercatat."""
     url_ada = {str(x.get("url", "")).replace("\\", "/") for x in daftar}
@@ -303,7 +350,7 @@ def main():
                     print(f"Melewati {link}: ID video tidak tersedia.")
                     continue
 
-                lagu = cari_lagu_yang_cocok(info, daftar)
+                lagu = pastikan_entri_lagu(info, daftar)
                 if not lagu:
                     print(
                         f"Melewati video '{info.get('title', video_id)}': "
@@ -348,7 +395,7 @@ def main():
                     print(f"Video sementara dipertahankan; metadata gagal dibaca: {file_video.name}")
                     continue
 
-                lagu = cari_lagu_yang_cocok(info, daftar)
+                lagu = pastikan_entri_lagu(info, daftar)
                 if not lagu:
                     print(
                         f"Video sementara dipertahankan; lagu yang cocok tidak ditemukan: "
