@@ -83,8 +83,16 @@ try {
     const entranceMotion = await page.locator('#judulTab').evaluate(el => el.getAnimations().length);
     assert(entranceMotion > 0, 'Page entrance motion did not start after navigation');
 
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Playlist');
+    await page.waitForTimeout(100);
+    assert.equal(
+      await page.locator('#judulTab').evaluate(el => el.getAnimations().length),
+      0,
+      'Page entrance motion should respect reduced-motion preference'
+    );
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     await page.locator('nav button[data-tab="cari"]').click();
     const search = page.locator('#cari');
