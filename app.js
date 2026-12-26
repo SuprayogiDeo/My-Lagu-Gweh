@@ -175,23 +175,25 @@ function warnai(src){
   i.src=src;
 }
 // Transisi masuk halaman: konten bergerak ringan, pemutar tetap stabil.
-function animasiMasukHalaman(){
+function animasiMasukHalaman(halaman){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   requestAnimationFrame(()=>{
-    const target=view==='cutube'
+    if(halaman!==view)return;
+    const target=halaman==='cutube'
       ? [...document.querySelectorAll('#cutubeRoot .cu-page')]
       : [$('judulTab'),...$('lagu').children];
     target.filter(e=>e&&e.getClientRects().length).forEach((e,i)=>{
+      e.getAnimations().forEach(a=>a.cancel());
       e.animate(
         [{opacity:0,transform:'translate3d(0,9px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-        {duration:360,delay:Math.min(i*22,154),easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'}
+        {duration:360,delay:Math.min(i*22,154),easing:'cubic-bezier(.22,.75,.25,1)'}
       );
     });
   });
 }
 function buka(v){
   if(v==='cutube'&&view!=='cutube')window.cuTubePreviousView=view;
-  view=v;render();scrollTo(0,0);animasiMasukHalaman();
+  view=v;render();scrollTo(0,0);animasiMasukHalaman(v);
 }
 function menu(s){
   const m=$('menu'), l=current(), judul=document.createElement('b');
