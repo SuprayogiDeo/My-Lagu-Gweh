@@ -1,0 +1,41 @@
+name: Isi Nama Album
+
+on:
+  push:
+    paths:
+      - 'isi_album.py'
+      - '.github/workflows/isi_album.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: update-lagu
+
+jobs:
+  album:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Isi nama album
+        run: python -u isi_album.py
+
+      - name: Simpan dan tayangkan ulang
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bank.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Isi nama album"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

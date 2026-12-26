@@ -16,7 +16,7 @@ async function start(){
     const res=await fetch('bank.json');
     if(res.ok){
       const data=await res.json();
-      bankSongs=data.map((item,idx)=>({id:'bank:'+item.url,title:item.title,url:item.url,artist:item.artist,cover:item.cover,isBank:true}));
+      bankSongs=data.map((item,idx)=>({id:'bank:'+item.url,title:item.title,url:item.url,artist:item.artist,album:item.album,cover:item.cover,isBank:true}));
     }
   }catch{}
   await cekCache().catch(()=>{});
@@ -511,6 +511,7 @@ addEventListener('click',()=>setTimeout(()=>{
   for(let n=history.state?.n||0;n<lapisan()+1;)history.pushState({n:++n},'');
 }));
 addEventListener('popstate',e=>{
+  if(window.jelajahKembali?.(e))return;
   if($('menu').open)$('menu').close();
   else if(pemutar.classList.contains('penuh')&&pemutar.classList.contains('antrean'))pemutar.classList.remove('antrean');
   else if(pemutar.classList.contains('penuh'))tutupPemutar();
@@ -865,7 +866,7 @@ async function cekLaguBaru(){
   const data=await res.json(), lama=new Set(bankSongs.map(s=>s.url));
   const baru=data.filter(x=>!lama.has(x.url)).length;
   if(!baru&&data.length===lama.size)return;
-  bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,cover:x.cover,isBank:true}));
+  bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,album:x.album,cover:x.cover,isBank:true}));
   await load(); render();
   if(baru)pesan(baru+' lagu baru');
   await unduhSemua(); await hitungDurasi(); semuaLirik();

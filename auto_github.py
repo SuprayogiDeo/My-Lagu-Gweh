@@ -133,3 +133,10 @@ for nama_file in sorted(os.listdir(FOLDER_MUSIK)):
 hasil_akhir = sorted(katalog_map.values(), key=lambda x: x.get("title", "").lower())
 json.dump(hasil_akhir, open(FILE_KATALOG, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(f"Selesai! Total {len(hasil_akhir)} lagu di {FILE_KATALOG}.")
+
+# nama album untuk halaman album di aplikasi (paling banyak 20 lagu per jalan)
+try:
+    import isi_album
+    isi_album.isi(FILE_KATALOG, batas=20)
+except Exception as e:
+    print("Gagal isi album:", e)
