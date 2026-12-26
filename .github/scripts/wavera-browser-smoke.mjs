@@ -75,7 +75,7 @@ try {
     // Exercise the existing navigation and search flow without changing user data.
     await page.locator('nav button[data-tab="favorit"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
-    const entranceMotion = await page.locator('#lagu > li').first().evaluate(el => el.getAnimations().length);
+    const entranceMotion = await page.locator('#judulTab').evaluate(el => el.getAnimations().length);
     assert(entranceMotion > 0, 'Page entrance motion did not start after navigation');
 
     await page.locator('nav button[data-tab="playlist"]').click();
