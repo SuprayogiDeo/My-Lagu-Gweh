@@ -10,7 +10,7 @@
     .sort((a,b)=>(Number(b.pop)||0)-(Number(a.pop)||0));
   let selected=null, search='', lyricRows=[], lyricIndex=-1;
   let clock=0, clockRunning=false, clockStartedAt=0, clockTick=null;
-  let lyricData=null, rendering=false;
+  let lyricData=null;
 
   const text=(tag,cls,value)=>{
     const e=document.createElement(tag);
@@ -43,6 +43,7 @@
   }
   function resetClock(value=0){
     clock=Number.isFinite(value)?Math.max(0,value):0;
+    if(clockRunning)clockStartedAt=Date.now();
     updateLyricHighlight();updateClockUI();
   }
   function currentClock(){return clockRunning?clock+(Date.now()-clockStartedAt)/1000:clock}
@@ -64,14 +65,12 @@
   }
 
   function renderCuTube(){
-    if(rendering)return;
-    rendering=true;
     const host=root();
-    if(!host){rendering=false;return}
+    if(!host)return;
     host.hidden=false;host.replaceChildren();
     const videos=allVideos();
-    if(selected){renderWatch(host,videos).finally(()=>{rendering=false})}
-    else{renderCatalog(host,videos);rendering=false}
+    if(selected)renderWatch(host,videos);
+    else renderCatalog(host,videos);
   }
 
   function renderCatalog(host,videos){
@@ -84,7 +83,6 @@
     searchBox.append(text('span','','⌕'));
     const input=text('input');input.type='search';input.placeholder='Cari judul lagu atau artis…';
     input.value=search;input.setAttribute('aria-label','Cari video CuTube');
-    input.addEventListener('input',()=>{search=input.value;renderCatalog(host,allVideos())});
     searchBox.append(input);heading.append(labels,searchBox);page.append(heading);
 
     if(!navigator.onLine){
@@ -96,18 +94,26 @@
 
     const normalized=search.trim().toLocaleLowerCase('id');
     const filtered=videos.filter(s=>(String(s.title||'')+' '+String(s.artist||'')+' '+String(s.album||'')).toLocaleLowerCase('id').includes(normalized));
-    page.append(text('div','cu-section-title',normalized?filtered.length+' hasil pencarian':'Video musik · '+filtered.length));
+    const sectionTitle=text('div','cu-section-title',normalized?filtered.length+' hasil pencarian':'Video musik · '+filtered.length);
     const grid=text('div','cu-grid');
-    if(!filtered.length){
-      const empty=text('div','cu-empty');
-      empty.append(text('span','cu-empty-icon','▣'),
-        text('strong','',videos.length?'Tidak ada video yang cocok':'Belum ada video di katalog'),
-        text('p','',videos.length?'Coba kata kunci lain.':'Tambahkan video ke bank.json melalui proses unduhan dan unggah Python.'));
-      grid.append(empty);
-    }else{
-      for(const song of filtered)grid.append(videoCard(song));
-    }
-    page.append(grid);host.append(page);
+    const drawGrid=()=>{
+      const q=search.trim().toLocaleLowerCase('id');
+      const found=videos.filter(s=>(String(s.title||'')+' '+String(s.artist||'')+' '+String(s.album||'')).toLocaleLowerCase('id').includes(q));
+      sectionTitle.textContent=q?found.length+' hasil pencarian':'Video musik · '+found.length;
+      grid.replaceChildren();
+      if(!found.length){
+        const empty=text('div','cu-empty');
+        empty.append(text('span','cu-empty-icon','▣'),
+          text('strong','',videos.length?'Tidak ada video yang cocok':'Belum ada video di katalog'),
+          text('p','',videos.length?'Coba kata kunci lain.':'Tambahkan video ke bank.json melalui proses unduhan dan unggah Python.'));
+        grid.append(empty);
+      }else{
+        for(const song of found)grid.append(videoCard(song));
+      }
+    };
+    input.addEventListener('input',()=>{search=input.value;drawGrid()});
+    page.append(sectionTitle,grid);
+    drawGrid();host.append(page);
   }
 
   function videoCard(song){
@@ -180,9 +186,11 @@
     const sync=text('div','cu-sync-box');
     sync.append(text('div','cu-sync-heading','Sinkronisasi lirik manual · timer tidak membaca waktu iframe Google Drive'));
     const controls=text('div','cu-sync-controls');
-    controls.append(button('Mulai sinkronisasi','cu-clock-toggle',()=>{
+    const clockToggle=button('Mulai sinkronisasi','cu-clock-toggle',()=>{
       if(clockRunning)pauseClock();else startClock();
-    }));
+    });
+    clockToggle.id='cuClockToggle';
+    controls.append(clockToggle);
     const clockText=text('span','cu-clock','0:00');clockText.id='cuClock';
     controls.append(clockText,button('Atur 0:00','cu-reset',()=>{pauseClock();resetClock(0)}));
     sync.append(controls);
@@ -297,4 +305,10 @@
   });
   window.renderCuTube=renderCuTube;
   window.openCuTubeVideo=openVideo;
+  window.closeCuTube=()=>{
+    stopClock();
+    selected=null;lyricRows=[];lyricIndex=-1;lyricData=null;
+    const host=root();if(host)host.replaceChildren();
+  };
+  window.stopCuTubeClock=stopClock;
 })();
