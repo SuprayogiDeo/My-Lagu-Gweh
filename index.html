@@ -184,6 +184,7 @@ footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60
 <link rel="stylesheet" href="tampilan.css">
 <link rel="stylesheet" href="playlist.css">
 <link rel="stylesheet" href="jelajah.css">
+<link rel="stylesheet" href="cutube.css">
 </head>
 <body>
 <header><h1 id="judulTab">Lagu</h1><button id="tambah" aria-label="Tambah lagu dari HP">+</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
@@ -223,7 +224,9 @@ footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60
   <button data-tab="favorit"><span>♥&#xFE0E;</span>Favorit</button>
   <button data-tab="playlist"><span>☰</span>Playlist</button>
   <button data-tab="cari"><span>⌕</span>Cari</button>
+  <button data-tab="cutube"><span class="ikon-cutube">▶</span>CuTube</button>
 </nav>
+<main id="cutubeRoot" hidden></main>
 <div id="pesan" role="status" hidden></div>
 <dialog id="menu"></dialog>
 <script src="app.js"></script>
@@ -231,5 +234,6 @@ footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60
 <script src="tampilan.js"></script>
 <script src="playlist.js"></script>
 <script src="jelajah.js"></script>
+<script src="cutube.js"></script>
 </body>
 </html>
