@@ -312,6 +312,7 @@
   });
   window.renderCuTube=renderCuTube;
   window.openCuTubeVideo=openVideo;
+  window.cuTubeVideoActive=()=>!!selected;
   window.closeCuTube=()=>{
     stopClock();
     selected=null;lyricRows=[];lyricIndex=-1;lyricData=null;
