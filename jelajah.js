@@ -46,6 +46,14 @@ async function albumDari(a){
     .map(x=>({...x,cover:coverDari(x.lagu),nama:x.nama||'Tanpa nama album'}));
 }
 
+// ---- hitungan putar di perangkat ini: dihitung sekali setelah 30 detik didengar ----
+const putaran=baca('putaran',{});let terhitung=null;
+audio.addEventListener('timeupdate',()=>{
+  if(audio.currentTime<1){terhitung=null;return}
+  if(cur===null||terhitung===cur||audio.currentTime<30)return;
+  terhitung=cur;putaran[cur]=(putaran[cur]||0)+1;tulis('putaran',putaran);
+});
+
 function barisLagu(s,ids,sumbernya,depan){
   const li=baris(depan||sampul(s),s.title,[nama(s)||'Lagu dari HP',durasi[s.id]?jam(durasi[s.id]):'',bisa(s)?'↓':''].filter(Boolean).join(' · '),()=>{catatCari();putar(ids,s.id,sumbernya)});
   li.dataset.lagu=s.id;if(s.id===cur)li.className='aktif';
@@ -135,24 +143,33 @@ function pasangHalaman(p){
   document.activeElement?.blur();
 }
 function bukaArtis(a){
-  const lagu=lagunya(a);if(!lagu.length)return;
+  // yang paling sering diputar di atas; kalau sama, urut judul
+  const lagu=lagunya(a).sort((x,y)=>(putaran[y.id]||0)-(putaran[x.id]||0));if(!lagu.length)return;
   const cover=coverDari(lagu), p=halaman(a,cover,'jartis'), ids=lagu.map(s=>s.id);p.artis=a;
   const hero=elemen('div','jhero');
   if(cover){const i=new Image();i.src=cover;i.alt='';hero.append(i)}
   hero.append(elemen('h1','',a),btn('▶','Putar '+a,()=>putar(ids,ids[0],a),'jputar'));
-  const ul=elemen('ul','jdaftar'), judulLagu=elemen('div','jjudul');
-  judulLagu.append(elemen('h2','','Lagu'),tombolAcak('Acak lagu '+a,()=>acakPutar(lagu,a),'jikon'));
-  ul.append(...lagu.map(s=>barisLagu(s,ids,a)));
-  p.isi.append(hero,judulLagu,ul);
-  const bagAlbum=elemen('div');p.isi.append(bagAlbum);
+  const badan=elemen('div');p.isi.append(hero,badan);
+  const bagian=(judul,songsnya,aksi)=>{
+    const j=elemen('div','jjudul'), ul=elemen('ul','jdaftar');j.append(elemen('h2','',judul));
+    if(aksi)j.append(tombolAcak('Acak lagu '+a,()=>acakPutar(lagu,a),'jikon'));
+    ul.append(...songsnya.map(s=>barisLagu(s,ids,a)));badan.append(j,ul);
+  };
   albumDari(a).then(al=>{
-    const pendek=x=>/ - (single|ep)$/i.test(x.nama);
-    for(const [judul,isi] of [['Album',al.filter(x=>!pendek(x))],['Single & EP',al.filter(pendek)]]){
-      if(!isi.length)continue;
-      const j=elemen('div','jjudul'), rak=elemen('div','jrak');j.append(elemen('h2','',judul));
-      rak.append(...isi.map(kartuAlbum));bagAlbum.append(j,rak);
+    if(!al.length)bagian('Lagu',lagu,true); // tanpa album: semua lagu langsung tampil
+    else{
+      const atas=lagu.slice(0,5);
+      bagian(atas.some(s=>putaran[s.id])?'Sering diputar':'Lagu',atas,true);
+      const pendek=x=>/ - (single|ep)$/i.test(x.nama);
+      for(const [judul,isi] of [['Album',al.filter(x=>!pendek(x))],['Single & EP',al.filter(pendek)]]){
+        if(!isi.length)continue;
+        const j=elemen('div','jjudul'), rak=elemen('div','jrak');j.append(elemen('h2','',judul));
+        rak.append(...isi.map(kartuAlbum));badan.append(j,rak);
+      }
+      const diAlbum=new Set(al.flatMap(x=>x.lagu.map(s=>s.id))), sisa=lagu.slice(5).filter(s=>!diAlbum.has(s.id));
+      if(sisa.length)bagian('Lagu lainnya',sisa);
     }
-    bagAlbum.animate([{opacity:0},{opacity:1}],ms(300));
+    badan.animate([{opacity:0},{opacity:1}],ms(250));
   });
   isiPop(p,lagu,a);pasangHalaman(p);
   p.hal.animate([{translate:'100% 0'},{translate:'0 0'}],{duration:ms(420),easing:HALUS});
