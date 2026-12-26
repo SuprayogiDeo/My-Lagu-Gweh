@@ -20,7 +20,8 @@ function mulaiTarik(){
   pemutar.classList.add('penuh','gerak'); pemutar.scrollTop=0;
   const r=pemutar.getBoundingClientRect(), b=$('besar'), cb=b.getBoundingClientRect();
   sm.style.visibility='hidden';
-  Object.assign(bayang.style,{zIndex:3,background:'none',border:'0',boxShadow:'none',backdropFilter:'none',webkitBackdropFilter:'none'});
+  // salinan mini harus di atas lembar (z-index footer 5), kalau tidak judul dan tombolnya tertutup
+  Object.assign(bayang.style,{zIndex:6,background:'none',border:'0',boxShadow:'none',backdropFilter:'none',webkitBackdropFilter:'none'});
   const isi=[...pemutar.children].filter(n=>n!==b&&n.id!=='latar');
   lembarTurun={sudah,bayang,b,isi,rm:diMini,cm,cb,r,jarak:Math.max(1,diMini.top-r.top),p:sudah?1:0,p0:sudah?1:0,v:0,raf:0};
   gambar();
@@ -34,7 +35,7 @@ function gambar(){
   l.b.style.translate=`${x-(cb.left+cb.width/2)}px ${y-(cb.top+cb.height/2)}px`;
   l.b.style.scale=antara(cm.width/cb.width,1,p);
   for(const n of l.isi){n.style.translate=`0 ${atas}px`;n.style.opacity=batas((p-.35)/.55)}
-  l.bayang.style.translate=`0 ${atas-l.jarak}px`; l.bayang.style.opacity=1-batas(p*4);
+  l.bayang.style.translate=`0 ${atas-l.jarak}px`; l.bayang.style.opacity=1-batas(p*6);
 }
 // geser = perpindahan jari sejak mulai (positif ke bawah)
 function tarik(geser){
