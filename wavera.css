@@ -315,3 +315,10 @@ body.cu-active .cu-page{color:var(--wv-text)}
   }
   button:active{transform:none!important}
 }
+
+/* Page entrance motion — short, subtle, and isolated from the persistent player. */
+#judulTab{will-change:opacity,transform}
+#lagu>li{will-change:opacity,transform}
+@media(prefers-reduced-motion:reduce){
+  #judulTab,#lagu>li{will-change:auto}
+}

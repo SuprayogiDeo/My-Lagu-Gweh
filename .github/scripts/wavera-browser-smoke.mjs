@@ -14,7 +14,7 @@ try {
   for (const viewport of viewports) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
-      reducedMotion: 'reduce'
+      reducedMotion: 'no-preference'
     });
     const page = await context.newPage();
     const pageErrors = [];
@@ -75,9 +75,24 @@ try {
     // Exercise the existing navigation and search flow without changing user data.
     await page.locator('nav button[data-tab="favorit"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
+    await page.waitForFunction(
+      () => document.querySelector('#judulTab')?.getAnimations().length > 0,
+      null,
+      { timeout: 5000 }
+    );
+    const entranceMotion = await page.locator('#judulTab').evaluate(el => el.getAnimations().length);
+    assert(entranceMotion > 0, 'Page entrance motion did not start after navigation');
 
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Playlist');
+    await page.waitForTimeout(100);
+    assert.equal(
+      await page.locator('#judulTab').evaluate(el => el.getAnimations().length),
+      0,
+      'Page entrance motion should respect reduced-motion preference'
+    );
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     await page.locator('nav button[data-tab="cari"]').click();
     const search = page.locator('#cari');
