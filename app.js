@@ -16,7 +16,7 @@ async function start(){
     const res=await fetch('bank.json');
     if(res.ok){
       const data=await res.json();
-      bankSongs=data.map((item,idx)=>({id:'bank:'+item.url,title:item.title,url:item.url,artist:item.artist,album:item.album,pop:item.pop,cover:item.cover,isBank:true}));
+      bankSongs=data.map((item,idx)=>({id:'bank:'+item.url,title:item.title,url:item.url,artist:item.artist,album:item.album,pop:item.pop,cover:item.cover,gdrive_id:item.gdrive_id||null,video_duration:Number(item.video_duration)||0,isBank:true}));
     }
   }catch{}
   await cekCache().catch(()=>{});
@@ -252,6 +252,14 @@ function pasang(ul,isi){
   while(ul.children.length>isi.length)ul.lastChild.remove();
 }
 function render(){
+  if(view==='cutube'){
+    document.body.classList.add('cu-active');
+    const root=$('cutubeRoot'); if(root)root.hidden=false;
+    if(window.renderCuTube)window.renderCuTube();
+    return;
+  }
+  document.body.classList.remove('cu-active');
+  const cutubeRoot=$('cutubeRoot'); if(cutubeRoot)cutubeRoot.hidden=true;
   const l=current(), daftar=view==='playlist', f=favorit.has(cur);
   if(cur!==lirikId)tampilLirik();
   gambarAntre();
@@ -866,7 +874,7 @@ async function cekLaguBaru(){
   const data=await res.json(), lama=new Set(bankSongs.map(s=>s.url));
   const baru=data.filter(x=>!lama.has(x.url)).length;
   if(!baru&&data.length===lama.size)return;
-  bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,album:x.album,pop:x.pop,cover:x.cover,isBank:true}));
+  bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,album:x.album,pop:x.pop,cover:x.cover,gdrive_id:x.gdrive_id||null,video_duration:Number(x.video_duration)||0,isBank:true}));
   await load(); render();
   if(baru)pesan(baru+' lagu baru');
   await unduhSemua(); await hitungDurasi(); semuaLirik();
