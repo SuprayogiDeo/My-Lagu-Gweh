@@ -378,6 +378,7 @@ async function hitungDurasi(){
   }
 }
 function step(d){
+  if(window.cuTubeVideoActive?.())return;
   const ada=new Set(allSongs().map(s=>s.id)); order=order.filter(i=>ada.has(i)); if(!order.length)return;
   while(d>0&&antre.length){const id=antre.shift();if(allSongs().some(s=>s.id===id&&(navigator.onLine||bisa(s))))return play(id,true)}
   if(d<0&&cur!==jangkar)return play(jangkar);
@@ -391,6 +392,7 @@ function step(d){
   lompat();
 }
 function toggle(){
+  if(window.cuTubeVideoActive?.())return pesan('Video CuTube sedang aktif. Gunakan Pindah ke Mode Audio untuk memutar MP3.');
   if(cur===null){queue=shown().map(s=>s.id);tandaiSumber();susun();return play(order[0])}
   audio.paused?audio.play():audio.pause();
 }
@@ -512,7 +514,7 @@ addEventListener('pagehide',ingat);
 const pemutar=document.querySelector('footer');
 let barusanGeser=false;
 pemutar.onclick=e=>{
-  if(barusanGeser||cur===null||pemutar.classList.contains('penuh')||e.target.closest('button'))return;
+  if(window.cuTubeVideoActive?.()||barusanGeser||cur===null||pemutar.classList.contains('penuh')||e.target.closest('button'))return;
   bukaPemutar();
 };
 $('tutup').onclick=e=>{e.stopPropagation();tutupPemutar()};
