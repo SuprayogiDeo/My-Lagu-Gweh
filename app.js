@@ -16,7 +16,7 @@ async function start(){
     const res=await fetch('bank.json');
     if(res.ok){
       const data=await res.json();
-      bankSongs=data.map((item,idx)=>({id:'bank:'+item.url,title:item.title,url:item.url,artist:item.artist,album:item.album,pop:item.pop,cover:item.cover,isBank:true}));
+      bankSongs=data.map((item,idx)=>({id:'bank:'+item.url,title:item.title,url:item.url,artist:item.artist,album:item.album,pop:item.pop,cover:item.cover,gdrive_id:item.gdrive_id||null,video_duration:Number(item.video_duration)||0,isBank:true}));
     }
   }catch{}
   await cekCache().catch(()=>{});
@@ -175,6 +175,7 @@ function warnai(src){
   i.src=src;
 }
 function buka(v){
+  if(v==='cutube'&&view!=='cutube')window.cuTubePreviousView=view;
   view=v;render();scrollTo(0,0);
 }
 function menu(s){
@@ -252,6 +253,16 @@ function pasang(ul,isi){
   while(ul.children.length>isi.length)ul.lastChild.remove();
 }
 function render(){
+  if(view==='cutube'){
+    document.body.classList.add('cu-active');
+    const root=$('cutubeRoot'); if(root)root.hidden=false;
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='cutube'));
+    if(window.renderCuTube)window.renderCuTube();
+    return;
+  }
+  if(window.closeCuTube)window.closeCuTube();
+  document.body.classList.remove('cu-active');
+  const cutubeRoot=$('cutubeRoot'); if(cutubeRoot)cutubeRoot.hidden=true;
   const l=current(), daftar=view==='playlist', f=favorit.has(cur);
   if(cur!==lirikId)tampilLirik();
   gambarAntre();
@@ -367,6 +378,7 @@ async function hitungDurasi(){
   }
 }
 function step(d){
+  if(window.cuTubeVideoActive?.())return;
   const ada=new Set(allSongs().map(s=>s.id)); order=order.filter(i=>ada.has(i)); if(!order.length)return;
   while(d>0&&antre.length){const id=antre.shift();if(allSongs().some(s=>s.id===id&&(navigator.onLine||bisa(s))))return play(id,true)}
   if(d<0&&cur!==jangkar)return play(jangkar);
@@ -380,6 +392,7 @@ function step(d){
   lompat();
 }
 function toggle(){
+  if(window.cuTubeVideoActive?.())return pesan('Video CuTube sedang aktif. Gunakan Pindah ke Mode Audio untuk memutar MP3.');
   if(cur===null){queue=shown().map(s=>s.id);tandaiSumber();susun();return play(order[0])}
   audio.paused?audio.play():audio.pause();
 }
@@ -501,7 +514,7 @@ addEventListener('pagehide',ingat);
 const pemutar=document.querySelector('footer');
 let barusanGeser=false;
 pemutar.onclick=e=>{
-  if(barusanGeser||cur===null||pemutar.classList.contains('penuh')||e.target.closest('button'))return;
+  if(window.cuTubeVideoActive?.()||barusanGeser||cur===null||pemutar.classList.contains('penuh')||e.target.closest('button'))return;
   bukaPemutar();
 };
 $('tutup').onclick=e=>{e.stopPropagation();tutupPemutar()};
@@ -865,8 +878,15 @@ async function cekLaguBaru(){
   const res=await fetch('bank.json',{cache:'no-cache'}); if(!res.ok)return;
   const data=await res.json(), lama=new Set(bankSongs.map(s=>s.url));
   const baru=data.filter(x=>!lama.has(x.url)).length;
-  if(!baru&&data.length===lama.size)return;
-  bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,album:x.album,pop:x.pop,cover:x.cover,isBank:true}));
+  const lamaPerUrl=new Map(bankSongs.map(s=>[s.url,s]));
+  const metadataVideoBerubah=data.some(x=>{
+    const lamaSong=lamaPerUrl.get(x.url);
+    return !lamaSong
+      ||(lamaSong.gdrive_id||null)!==(x.gdrive_id||null)
+      ||Number(lamaSong.video_duration||0)!==Number(x.video_duration||0);
+  });
+  if(!baru&&!metadataVideoBerubah&&data.length===lama.size)return;
+  bankSongs=data.map(x=>({id:'bank:'+x.url,title:x.title,url:x.url,artist:x.artist,album:x.album,pop:x.pop,cover:x.cover,gdrive_id:x.gdrive_id||null,video_duration:Number(x.video_duration)||0,isBank:true}));
   await load(); render();
   if(baru)pesan(baru+' lagu baru');
   await unduhSemua(); await hitungDurasi(); semuaLirik();
