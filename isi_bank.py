@@ -161,7 +161,7 @@ def pilih_remote(ukuran_file):
 
 
 def ambil_file_id(remote, path_remote):
-    proses = jalankan_rclone(["lsjson", f"{remote}:{path_remote}"], wajib=True)
+    proses = jalankan_rclone(["lsjson", f"{remote}:{path_remote}", "--stat"], wajib=True)
     try:
         data = json.loads(proses.stdout)
     except json.JSONDecodeError as e:
@@ -176,7 +176,7 @@ def ambil_file_id(remote, path_remote):
 
     nama_target = Path(path_remote).name
     for item in items:
-        if item.get("Name") == nama_target or item.get("Path", "").endswith(nama_target):
+        if item.get("Name") == nama_target or str(item.get("Path") or "").endswith(nama_target):
             file_id = item.get("ID") or item.get("Id")
             if file_id:
                 return str(file_id)
@@ -198,6 +198,8 @@ def unggah_video(file_video, info, lagu, daftar):
 
     print(f"Membuat folder {remote}:{FOLDER_DRIVE} ...")
     jalankan_rclone(["mkdir", f"{remote}:{FOLDER_DRIVE}"])
+    # Bagikan folder dan file agar pemutar Google Drive dapat membukanya tanpa login.
+    jalankan_rclone(["link", f"{remote}:{FOLDER_DRIVE}"])
 
     print(f"Mengunggah {file_video.name} ke {tujuan} ...")
     jalankan_rclone(["copyto", str(file_video), tujuan])
@@ -254,6 +256,8 @@ def pastikan_entri_lagu(info, daftar):
         normalisasi(info.get("track")),
     }
     kunci.discard("")
+    if not kunci:
+        return None
 
     kandidat = []
     for mp3 in FOLDER_MUSIK.glob("*.mp3"):
