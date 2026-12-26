@@ -85,3 +85,22 @@ body.jcari #lagu,body.jcari .aksi{display:none}
 .jpop button{display:block;width:100%;height:46px;padding:0 14px;text-align:left;background:none}
 .jtirai{position:fixed;inset:0;z-index:3}
 @media(prefers-reduced-motion:reduce){.jpop,.jseg::before,body>header,.jcari-wrap .jbatal{transition:none}}
+
+/* full player: ⋯ dan sampul penuh */
+#lain,.mputar,.mtirai{display:none}
+.penuh:not(.lirik):not(.antrean) #lain{display:grid;place-items:center;align-self:flex-end;flex:none;width:38px;height:38px;padding:0;margin:-53px -6px 0 0;border:0;border-radius:19px;background:#ffffff22;color:#fff;font-size:1.3rem}
+.penuh:not(.lirik):not(.antrean) .info{padding-right:100px}
+.penuh:not(.lirik):not(.antrean) #suka{margin-right:40px}
+.mputar{display:block;position:fixed;z-index:9;width:240px;padding:8px;border-radius:28px;background:#3b3d42d9;border:1px solid #ffffff2e;box-shadow:0 20px 50px #0008;backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);transform-origin:100% 100%;scale:.2;opacity:0;visibility:hidden;transition:scale .42s cubic-bezier(.32,1.3,.5,1),opacity .2s,visibility .42s}
+.mputar button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;padding:10px 14px;border-radius:18px}
+.mputar button:active{background:#ffffff22}.mputar b,.mputar small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mputar small{color:#c5c7cc}
+.mbuka .mputar{scale:1;opacity:1;visibility:visible}.mbuka .mtirai{display:block;position:fixed;inset:0;z-index:8}
+@media(max-width:899px){
+footer.penuh:not(.lirik):not(.antrean):has(#besar img){justify-content:flex-start;overflow-x:hidden}
+footer.penuh:not(.lirik):not(.antrean) #besar:has(img){align-self:center;flex:none;width:100vw;height:100vw;max-height:56vh;margin:calc(-64px - env(safe-area-inset-top,0px)) 0 0;border-radius:0;box-shadow:none;transform:none;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
+footer.penuh:not(.lirik):not(.antrean) #besar:has(img) img{width:100%;height:100%;object-fit:cover}
+footer.penuh:not(.lirik):not(.antrean):has(#besar img) .info{margin-top:auto}
+footer.penuh:not(.lirik):not(.antrean):has(#besar img) #bawah{margin-bottom:auto}
+footer.penuh #tutup{z-index:2;filter:drop-shadow(0 1px 3px #0009)}
+}
+@media(prefers-reduced-motion:reduce){.mputar{transition:none}}

@@ -332,4 +332,36 @@ menu=function(s){
 };
 addEventListener('scroll',pantau(()=>scrollY,()=>document.documentElement.scrollHeight-innerHeight),{passive:true});
 gambarCari();
+// ================= full player: tombol ⋯ ke album atau artis =================
+const popPutar=elemen('div','mputar'), tiraiPutar=elemen('div','mtirai');
+const tutupPopPutar=()=>document.body.classList.remove('mbuka');
+tiraiPutar.onclick=tutupPopPutar;
+const lagunyaKini=()=>allSongs().find(x=>x.id===cur);
+// pemutar turun dan halaman masuk saling menyusul, tidak menunggu satu per satu
+function dariPemutar(fn){
+  tutupPopPutar(); tutupPemutar();
+  setTimeout(()=>{fn();for(let n=history.state?.n||0;n<lapisan()+tumpuk.length+1;)history.pushState({n:++n},'')},ms(160));
+}
+const keArtis=a=>dariPemutar(()=>{if(tumpuk.at(-1)?.artis!==a)bukaArtis(a)});
+function menuPutar(tombol){
+  const s=lagunyaKini(); if(!s)return;
+  const a=utama(s), isi=(t,ket,fn)=>{const b=btn('',t,fn);b.append(elemen('b','',t));if(ket)b.append(elemen('small','',ket));return b};
+  popPutar.replaceChildren();
+  if(a){
+    popPutar.append(isi('Buka artis',a,()=>keArtis(a)));
+    albumDari(a).then(al=>{const x=al.find(y=>y.lagu.some(z=>z.id===s.id));if(x&&s.id===cur)popPutar.prepend(isi('Buka album',x.nama,()=>dariPemutar(()=>bukaAlbum(x))))});
+  }
+  popPutar.append(isi('Opsi lainnya','',()=>{tutupPopPutar();menu(s)}));
+  const r=tombol.getBoundingClientRect();
+  popPutar.style.right=Math.max(12,innerWidth-r.right)+'px'; popPutar.style.bottom=innerHeight-r.top+8+'px';
+  document.body.classList.add('mbuka');
+}
+const tombolLain=btn('⋯','Menu lagu',e=>{e.stopPropagation();menuPutar(tombolLain)});
+tombolLain.id='lain'; $('suka').after(tombolLain);
+document.body.append(tiraiPutar,popPutar);
+$('artis').addEventListener('click',e=>{
+  const s=lagunyaKini(), a=s&&utama(s);
+  if(!a||!pemutar.classList.contains('penuh')||barusanGeser)return;
+  e.stopPropagation(); keArtis(a);
+});
 })();
