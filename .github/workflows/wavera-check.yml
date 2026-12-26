@@ -22,7 +22,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           set -e
-          for file in app.js animasi.js tampilan.js playlist.js jelajah.js cutube.js; do
+          for file in app.js animasi.js tampilan.js playlist.js jelajah.js cutube.js .github/scripts/wavera-browser-smoke.mjs; do
             node --check "$file"
           done
       - name: Check JSON, theme asset and service-worker cache
