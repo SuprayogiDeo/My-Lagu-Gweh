@@ -50,7 +50,7 @@
   function startClock(){
     if(clockRunning)return;
     clock=currentClock();clockStartedAt=Date.now();clockRunning=true;
-    clockTick=setInterval(()=>{clock=currentClock();updateLyricHighlight();updateClockUI()},100);
+    clockTick=setInterval(()=>{updateLyricHighlight();updateClockUI()},100);
     updateClockUI();
   }
   function pauseClock(){
