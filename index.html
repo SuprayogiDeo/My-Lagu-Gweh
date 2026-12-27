@@ -32,11 +32,11 @@ li .judul small{color:#a7a7a7;font-size:.8rem}
 .sampul{position:relative;flex:none;width:48px;height:48px;border-radius:6px;display:grid;place-items:center;font-weight:700;overflow:hidden;background:#333}
 .sampul img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 footer,nav{position:fixed;left:10px;right:10px;background:rgba(45,45,48,.75);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid #ffffff22;border-radius:30px}
-nav{bottom:calc(10px + env(safe-area-inset-bottom));display:flex;padding:5px;z-index:2}
+nav{bottom:calc(2px + env(safe-area-inset-bottom));display:flex;padding:5px;z-index:2}
 nav button{flex:1;background:none;border-radius:26px;padding:6px 0;font-size:.72rem}
 nav button span{display:block;font-size:1.4rem;line-height:1.6rem}
 nav button.on{background:#ffffff1c;color:#ff5c7a}
-footer{bottom:calc(82px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px 14px;z-index:2;cursor:pointer}
+footer{bottom:calc(74px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px 14px;z-index:2;cursor:pointer}
 .info{flex:1;min-width:0}
 #kini,#artis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #kini{font-weight:600}#artis{font-size:.8rem;color:#bbb}
@@ -221,13 +221,13 @@ footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60
   </div>
   </div>
 </footer>
-<nav>
-  <button data-tab="beranda" class="on"><span>⌂</span>Beranda</button>
-  <button data-tab=""><span>♫&#xFE0E;</span>Lagu</button>
-  <button data-tab="favorit"><span>♥&#xFE0E;</span>Favorit</button>
-  <button data-tab="playlist"><span>☰</span>Playlist</button>
-  <button data-tab="cari"><span>⌕</span>Cari</button>
-  <button data-tab="cutube"><span class="ikon-cutube">▶</span>CuTube</button>
+<nav aria-label="Navigasi utama">
+  <button data-tab="beranda" class="on" aria-label="Beranda" title="Beranda"><span class="nav-icon">⌂</span><span class="nav-label">Beranda</span></button>
+  <button data-tab="" aria-label="Lagu" title="Lagu"><span class="nav-icon">♫&#xFE0E;</span><span class="nav-label">Lagu</span></button>
+  <button data-tab="favorit" aria-label="Favorit" title="Favorit"><span class="nav-icon">♥&#xFE0E;</span><span class="nav-label">Favorit</span></button>
+  <button data-tab="playlist" aria-label="Playlist" title="Playlist"><span class="nav-icon">☰</span><span class="nav-label">Playlist</span></button>
+  <button data-tab="cari" aria-label="Cari" title="Cari"><span class="nav-icon">⌕</span><span class="nav-label">Cari</span></button>
+  <button data-tab="cutube" aria-label="CuTube" title="CuTube"><span class="nav-icon ikon-cutube">▶</span><span class="nav-label">CuTube</span></button>
 </nav>
 <main id="cutubeRoot" hidden></main>
 <div id="pesan" role="status" hidden></div>
