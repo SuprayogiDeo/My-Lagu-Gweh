@@ -1,4 +1,4 @@
-const C='wavera-v100', M='laguku-musik', F=['./','index.html','app.js?v=100','animasi.js','tampilan.js','tampilan.css','playlist.js','playlist.css','jelajah.js','jelajah.css','cutube.js?v=100','cutube.css','wavera.css','wavera-motion.css','manifest.json','bank.json','icon-192.png','icon-512.png'];
+const C='wavera-v101', M='laguku-musik', F=['./','index.html','app.js?v=101','animasi.js','tampilan.js','tampilan.css','playlist.js','playlist.css','jelajah.js','jelajah.css','cutube.js?v=101','cutube.css','wavera.css','wavera-motion.css','manifest.json','bank.json','video.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 async function musik(req){
@@ -12,7 +12,7 @@ async function musik(req){
 self.addEventListener('fetch',e=>{
   const p=new URL(e.request.url).pathname;
   if(/\.mp3$/i.test(p))return e.respondWith(musik(e.request));
-  if(p.endsWith('bank.json'))return e.respondWith(fetch(e.request,{signal:AbortSignal.timeout(4000)}).then(r=>{if(r.ok){const s=r.clone();caches.open(C).then(c=>c.put(e.request,s))}return r}).catch(()=>caches.match(e.request)));
+  if(p.endsWith('bank.json')||p.endsWith('video.json'))return e.respondWith(fetch(e.request,{signal:AbortSignal.timeout(4000)}).then(r=>{if(r.ok){const s=r.clone();caches.open(C).then(c=>c.put(e.request,s))}return r}).catch(()=>caches.match(e.request)));
   if(e.request.mode==='navigate')return e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).catch(()=>caches.match('index.html'))));
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
 });

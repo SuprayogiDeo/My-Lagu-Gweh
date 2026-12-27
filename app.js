@@ -403,7 +403,7 @@ function step(d){
   lompat();
 }
 function toggle(){
-  if(window.cuTubeVideoActive?.())return pesan('Video CuTube sedang aktif. Gunakan Pindah ke Mode Audio untuk memutar MP3.');
+  if(window.cuTubeVideoActive?.())return pesan('Tutup video CuTube dulu untuk memutar lagu.');
   if(cur===null){queue=shown().map(s=>s.id);tandaiSumber();susun();return play(order[0])}
   audio.paused?audio.play():audio.pause();
 }

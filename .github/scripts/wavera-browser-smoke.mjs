@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=100', { cache: 'no-store' });
+              const res = await fetch('app.js?v=101', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -126,7 +126,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v100'");
+              return res.ok && (await res.text()).includes("const C='wavera-v101'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -518,8 +518,7 @@ try {
     // Empty catalog: only the agreed invitation is shown.
     await page.evaluate(() => {
       localStorage.removeItem('wavera-cutube-history-v1');
-      bankSongs = [];
-      window.renderCuTube();
+      window.cuTubeSetVideos([]);
     });
     assert.equal(await page.locator('#cutubeRoot .cu-empty-copy h2').textContent(), 'Ruang untuk video musikmu.');
     assert.equal(await page.locator('#cutubeRoot .cu-featured').count(), 1);
@@ -529,11 +528,10 @@ try {
 
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
-      bankSongs = [
-        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true},
-        {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true}
-      ];
-      window.renderCuTube();
+      window.cuTubeSetVideos([
+        {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
+        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true}
+      ]);
     });
     assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
     assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Temukan video musikmu.');
@@ -559,7 +557,7 @@ try {
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame iframe').count(), 1, 'Selecting a featured video should open Watch View');
     const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('wavera-cutube-history-v1')||'[]'));
-    assert.equal(savedHistory[0]?.id, 'smoke-video-1', 'Opening a video should save it to watch history');
+    assert.equal(savedHistory[0]?.id, 'drive-test-1', 'Opening a video should save it to watch history');
     await page.locator('#cutubeRoot .cu-back').click();
     await page.locator('#cutubeRoot .cu-featured').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), false, 'Watch history should appear after a video has been opened');
