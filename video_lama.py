@@ -82,6 +82,10 @@ def cocok_kandidat(artis: str, judul: str, info: dict) -> tuple[bool, float, str
     title_score = mirip(target_judul, judul_video)
     # Tambahan resmi seperti "Official Video", "Lyrics", atau "Audio"
     # diperbolehkan, tetapi judul lagu harus muncul utuh di metadata.
+    if target_judul in judul_video:
+        title_score = max(title_score, 0.96)
+    elif judul_video in target_judul:
+        title_score = max(title_score, 0.94)
     title_ok = (
         target_judul in judul_video
         or judul_video in target_judul
