@@ -63,7 +63,7 @@
     const bank=await bankSongsPromise;
     if(!Array.isArray(bank))return null;
     const artist=normSong(song.artist),title=normSong(song.title);
-    const cleanTitle=normSong(String(song.title||'').replace(/\\s*\\(cover\\)\\s*$/i,''));
+    const cleanTitle=normSong(String(song.title||'').replace(/\s*\(cover\)\s*$/i,''));
     return bank.find(x=>normSong(x.artist)===artist&&normSong(x.title)===title)
       ||bank.find(x=>normSong(x.artist)===artist&&normSong(x.title)===cleanTitle)
       ||null;
@@ -73,10 +73,10 @@
     if(!track?.url)return null;
     const audioName=String(track.url).split('/').pop();
     const aliases={'Tom Rosenthal - Home.mp3':'Tom Rosenthal - Home (Cover).txt'};
-    const file=aliases[audioName]||audioName.replace(/\\.mp3$/i,'')+'.txt';
+    const file=aliases[audioName]||audioName.replace(/\.mp3$/i,'')+'.txt';
     const response=await fetch('lirik/'+encodeURIComponent(file),{cache:'no-store'});
     if(!response.ok)return null;
-    const content=(await response.text()).replace(/^\\uFEFF/,'').trim();
+    const content=(await response.text()).replace(/^\uFEFF/,'').trim();
     return content?{content,file}:null;
   }
   function parseLirikVideo(content){
