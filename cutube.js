@@ -75,43 +75,83 @@
 
   function renderCatalog(host,videos){
     const page=text('section','cu-page cu-catalog');
-    const heading=text('div','cu-heading');
+    const heading=text('header','cu-heading');
     const labels=text('div','cu-heading-copy');
-    labels.append(text('p','cu-eyebrow','LAGUKU VIDEO'),text('h1','','CuTube'),
-      text('p','cu-muted','Koleksi video musik pilihan.'));
-    const searchBox=text('label','cu-search');
-    searchBox.append(text('span','','⌕'));
-    const input=text('input');input.type='search';input.placeholder='Cari judul lagu atau artis…';
-    input.value=search;input.setAttribute('aria-label','Cari video CuTube');
-    searchBox.append(input);heading.append(labels,searchBox);page.append(heading);
+    labels.append(
+      text('p','cu-eyebrow','WAVERA · VIDEO DISCOVERY'),
+      text('h1','','CuTube'),
+      text('p','cu-subtitle','Temukan dan nikmati video musik dalam satu ruang.')
+    );
+    heading.append(labels);
+    if(videos.length){
+      const searchBox=text('label','cu-search');
+      searchBox.append(text('span','cu-search-icon','⌕'));
+      const input=text('input');input.type='search';input.placeholder='Cari judul atau artis…';
+      input.value=search;input.setAttribute('aria-label','Cari video CuTube');
+      searchBox.append(input);heading.append(searchBox);
+      input.addEventListener('input',()=>{search=input.value;drawGrid()});
+    }
+    page.append(heading);
 
     if(!navigator.onLine){
       const offline=text('div','cu-offline');
       offline.append(text('strong','','Kamu sedang offline'),
-        text('p','','Video CuTube membutuhkan koneksi internet. Lagu MP3 yang sudah tersimpan di perangkat tetap bisa diputar.'));
+        text('p','','Video CuTube membutuhkan koneksi internet. MP3 yang sudah tersimpan tetap bisa diputar dari tab Lagu.'));
       page.append(offline);
     }
 
-    const normalized=search.trim().toLocaleLowerCase('id');
-    const filtered=videos.filter(s=>(String(s.title||'')+' '+String(s.artist||'')+' '+String(s.album||'')).toLocaleLowerCase('id').includes(normalized));
-    const sectionTitle=text('div','cu-section-title',normalized?filtered.length+' hasil pencarian':'Video musik · '+filtered.length);
+    if(!videos.length){
+      const discovery=text('section','cu-discovery-empty');
+      const art=text('div','cu-wave-art');
+      art.setAttribute('aria-hidden','true');
+      const glow=text('span','cu-wave-glow');
+      const bars=text('div','cu-wave-bars');
+      [34,58,82,48,100,66,40,74,52,90,44,68,32].forEach((height,i)=>{
+        const bar=text('i','');bar.style.setProperty('--bar-height',height+'%');
+        bar.style.setProperty('--bar-delay',(i*45)+'ms');bars.append(bar);
+      });
+      art.append(glow,bars);
+      const copy=text('div','cu-empty-copy');
+      copy.append(
+        text('span','cu-status-pill','DISCOVERY'),
+        text('h2','','Ruang untuk video musikmu.'),
+        text('p','','CuTube sudah siap. Katalog video akan muncul di sini setelah sumber video ditambahkan ke koleksi WAVERA.')
+      );
+      const guide=text('details','cu-add-guide');
+      const summary=text('summary','','Bagaimana cara menambahkan video?');
+      const steps=text('ol','');
+      [
+        'Pilih lagu yang ingin memiliki versi video dari koleksi WAVERA.',
+        'Siapkan video di Google Drive, lalu atur aksesnya menjadi “Siapa saja yang memiliki link”.',
+        'Tambahkan ID file Google Drive ke properti gdrive_id pada entri lagu di bank.json.'
+      ].forEach(label=>steps.append(text('li','',label)));
+      guide.append(summary,steps);
+      copy.append(guide);
+      discovery.append(art,copy);
+      page.append(discovery);
+      const note=text('p','cu-empty-footnote','Tidak ada video contoh atau tautan fiktif yang ditampilkan.');
+      page.append(note);
+      host.append(page);
+      return;
+    }
+
+    const sectionTitle=text('div','cu-section-title');
     const grid=text('div','cu-grid');
+    const normalized=()=>search.trim().toLocaleLowerCase('id');
     const drawGrid=()=>{
-      const q=search.trim().toLocaleLowerCase('id');
+      const q=normalized();
       const found=videos.filter(s=>(String(s.title||'')+' '+String(s.artist||'')+' '+String(s.album||'')).toLocaleLowerCase('id').includes(q));
       sectionTitle.textContent=q?found.length+' hasil pencarian':'Video musik · '+found.length;
       grid.replaceChildren();
       if(!found.length){
         const empty=text('div','cu-empty');
-        empty.append(text('span','cu-empty-icon','▣'),
-          text('strong','',videos.length?'Tidak ada video yang cocok':'Segera Hadir'),
-          text('p','',videos.length?'Coba kata kunci lain.':'CuTube akan segera hadir. Nantikan pembaruan berikutnya.'));
+        empty.append(text('strong','','Tidak ada video yang cocok'),
+          text('p','','Coba kata kunci atau nama artis yang lain.'));
         grid.append(empty);
       }else{
         for(const song of found)grid.append(videoCard(song));
       }
     };
-    input.addEventListener('input',()=>{search=input.value;drawGrid()});
     page.append(sectionTitle,grid);
     drawGrid();host.append(page);
   }
