@@ -316,7 +316,7 @@ function openVideo(video){
  try{localStorage.setItem('wavera-cutube-wireframe-history',JSON.stringify(history))}catch{}
  $('catalogView').classList.add('hidden');$('watchView').classList.add('visible');
  $('playerTitle').textContent=video.title;$('playerArtist').textContent=video.artist;$('playerDuration').textContent=formatDuration(video.duration);
- const image=$('playerImage');image.dataset.thumbId=video.youtubeId;image.dataset.driveId=video.driveId;image.dataset.bound='';
+ const image=$('playerImage');image.dataset.thumbId=video.youtubeId;image.dataset.driveId=video.driveId;image.dataset.fallback='';
  image.src='https://i.ytimg.com/vi/'+encodeURIComponent(video.youtubeId)+'/hqdefault.jpg';
  bindThumbnails($('player'));
  $('playButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg>';$('playButton').setAttribute('aria-label','Putar pratinjau');
