@@ -132,7 +132,17 @@ try {
                 && source.includes("audio.addEventListener('playing'");
             } catch { return false; }
           });
-          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady && interactionReady && playbackReady) {
+          const viewportReady = await page.evaluate(async () => {
+            try {
+              const res = await fetch('index.html?browser-smoke=' + Date.now(), { cache: 'no-store' });
+              const source = await res.text();
+              const content = source.match(/<meta\\s+name=["']viewport["']\\s+content=["']([^"']+)["']/i)?.[1] || '';
+              return res.ok
+                && content.includes('width=device-width')
+                && !/user-scalable\\s*=\\s*no|max(?:imum)?-scale\\s*=\\s*1(?:\\D|$)/i.test(content);
+            } catch { return false; }
+          });
+          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady && interactionReady && playbackReady && viewportReady) {
             published = true;
             break;
           }
