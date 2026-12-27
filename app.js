@@ -531,7 +531,7 @@ function setelahLaguSelesai(dipotong=false){
 audio.onended=()=>setelahLaguSelesai(false);
 audio.ontimeupdate=()=>{
   const d=durasiEfektif();
-  if(Number.isFinite(d)&&d>0&&Number.isFinite(audio.duration)&&d<audio.duration-.05&&audio.currentTime>=d-.03){
+  if(!audio.paused&&Number.isFinite(d)&&d>0&&Number.isFinite(audio.duration)&&d<audio.duration-.05&&audio.currentTime>=d-.03){
     audio.pause(); audio.currentTime=d; setelahLaguSelesai(true); return;
   }
   if(!geserAktif){$('geser').value=d>0?Math.min(audio.currentTime,d)/d*100:0;$('lewat').textContent=jam(Math.min(audio.currentTime,d))}
