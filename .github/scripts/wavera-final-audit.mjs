@@ -107,7 +107,9 @@ assert(app.includes("source:'repo'"), 'Repository lyrics must be marked as the p
 const repoCheck = app.indexOf('const lokal=await lirikRepo(s);');
 const manualCheck = app.indexOf("if(ada?.source==='manual')return ada;", repoCheck);
 assert(repoCheck >= 0 && manualCheck > repoCheck, 'Repository lyrics must override previously cached manual/automatic results');
-assert(app.includes("s.isBank&&s.artist&&v?.source!=='repo'"), 'Repository lyric tracks must not offer automatic alternate versions');
+assert(!app.includes("btn('Versi lain'"), 'Lyric alternate-version control must be removed');
+assert(!app.includes("btn('Lirik −0,5 dtk'") && !app.includes("btn('+0,5 dtk'"), 'Manual lyric offset controls must be removed');
+assert(!app.includes("btn('Samakan'") && !app.includes('samakan=false'), 'Lyric sync control and its interactive mode must be removed');
 assert(app.includes("source:'manual'"), 'User-edited lyrics must be distinguished from automatic lyric results');
 assert(app.includes("source:ke===undefined?'lrclib':'lrclib-alternate'"), 'Automatic lyric results must not be mislabelled as manual');
 const lyricLoaderStart = app.indexOf('async function ambilLirik(s,ke){');
