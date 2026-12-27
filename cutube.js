@@ -108,12 +108,7 @@
       });
       art.append(glow,bars);
       const copy=text('div','cu-empty-copy');
-      copy.append(
-        text('span','cu-status-pill','DISCOVERY'),
-        text('h2','','Ruang untuk video musikmu.'),
-        text('p','','CuTube sudah siap. Katalog video akan muncul di sini setelah sumber video ditambahkan ke koleksi WAVERA.')
-      );
-      copy.append(text('p','cu-empty-help','Video musik akan tampil otomatis di sini setelah koleksi WAVERA selesai disiapkan.'));
+      copy.append(text('h2','','Ruang untuk video musikmu.'));
       discovery.append(art,copy);
       page.append(discovery);
       host.append(page);
