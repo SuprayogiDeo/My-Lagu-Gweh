@@ -315,7 +315,7 @@ function gambarCari(){
   }
   hasil.replaceChildren(...isi);
   // pudar + geser hanya saat ganti mode, bukan tiap huruf
-  if(baru!==mode){mode=baru;hasil.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:ms(280),easing:HALUS})}
+  if(baru!==mode){mode=baru;if(!window.waveraTabSwitch)hasil.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:ms(280),easing:HALUS})}
 }
 function tandaiAktif(){for(const li of document.querySelectorAll('li[data-lagu]'))li.classList.toggle('aktif',li.dataset.lagu===String(cur))}
 

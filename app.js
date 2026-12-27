@@ -182,7 +182,8 @@ function buka(v){
   if(fokus&&/^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))fokus.blur();
   document.documentElement.classList.remove('vt-halaman');
   view=v;
-  render();
+  window.waveraTabSwitch=true;
+  try{render()}finally{window.waveraTabSwitch=false;}
   window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 function menu(s){

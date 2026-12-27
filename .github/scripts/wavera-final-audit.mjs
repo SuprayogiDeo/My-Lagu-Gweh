@@ -11,6 +11,7 @@ const bank = JSON.parse(read('bank.json'));
 const sw = read('sw.js');
 const app = read('app.js');
 const player = read('tampilan.js');
+const jelajah = read('jelajah.js');
 const motion = read('wavera-motion.css');
 const theme = read('wavera.css');
 const cutube = read('cutube.js');
@@ -145,6 +146,8 @@ assert(cutube.includes("'Segera Hadir'") && cutube.includes('CuTube akan segera 
 assert(sw.includes("caches.match('index.html')"), 'Offline navigation fallback is missing');
 assert(app.includes('function buka(v){') && app.includes('view=v;') && app.includes('render();'), 'Tab navigation must render the selected tab directly');
 assert(!app.includes('document.startViewTransition(') && !app.includes('animasiMasukHalaman('), 'Tab navigation must not trigger page transitions or entrance animations');
+assert(app.includes('window.waveraTabSwitch=true;') && app.includes('finally{window.waveraTabSwitch=false;}'), 'Tab rendering must expose and reset its instant-navigation state');
+assert(jelajah.includes('if(!window.waveraTabSwitch)hasil.animate('), 'Search-result mode animations must be skipped during tab navigation');
 assert(app.includes("fokus.blur()"), 'Navigation should dismiss the focused mobile search keyboard');
 assert(app.includes("v.t.split('\\n').forEach(baru)"), 'Plain lyric gaps should remain empty');
 assert(app.includes('out.push({w:+m[1]*60+ +m[2],isi})'), 'Timestamped lyric gaps should remain empty rather than receiving a placeholder');
