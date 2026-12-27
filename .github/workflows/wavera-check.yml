@@ -53,8 +53,16 @@ jobs:
           if (!sw.includes("'wavera.css'") || !sw.includes("'wavera-motion.css'")) {
             throw new Error('WAVERA theme is missing from the service-worker precache list');
           }
-          if (!sw.includes("const C='wavera-v81'")) {
+          if (!sw.includes("const C='wavera-v82'")) {
             throw new Error('Service-worker cache version must be bumped when cached assets change');
+          }
+          const gestures = fs.readFileSync('animasi.js', 'utf8');
+          const cutube = fs.readFileSync('cutube.js', 'utf8');
+          if (!gestures.includes('const AMBANG_GESER=10, DOMINASI_GESER=1.18') || !gestures.includes("e.type==='touchcancel'")) {
+            throw new Error('WAVERA mobile gesture handling is missing');
+          }
+          if (!cutube.includes("'Segera Hadir'") || !cutube.includes('CuTube akan segera hadir.')) {
+            throw new Error('CuTube upcoming message is missing');
           }
           const motion = fs.readFileSync('wavera-motion.css', 'utf8');
           if (!motion.includes('--wv-page-transition:api-v1') || !motion.includes('--wv-panel-queue:latest-action')) {
