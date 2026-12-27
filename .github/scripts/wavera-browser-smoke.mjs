@@ -130,21 +130,34 @@ try {
       '#080B16'
     );
 
-    // Exercise the existing navigation and search flow without changing user data.
+    // Exercise native page transitions on supported Chromium and the reduced-motion fallback.
+    const transitionApi = await page.evaluate(() => typeof document.startViewTransition === 'function');
+    const viewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
     await page.locator('nav button[data-tab="favorit"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
-    await page.waitForFunction(
-      () => window.__waveraMotionCalls?.some(call => call.id === 'judulTab'),
-      null,
-      { timeout: 5000 }
-    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+    const viewCallsAfter = await page.evaluate(() => window.__waveraViewTransitions);
+    if (transitionApi) {
+      assert.equal(viewCallsAfter, viewCallsBefore + 1, 'Tab navigation should use one native View Transition');
+    } else {
+      await page.waitForFunction(
+        () => window.__waveraMotionCalls?.some(call => call.id === 'judulTab'),
+        null,
+        { timeout: 5000 }
+      );
+    }
     const motionCallsBeforeReduced = await page.evaluate(() => window.__waveraMotionCalls.length);
-    assert(motionCallsBeforeReduced > 0, 'Page entrance motion did not invoke the Web Animations API');
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedViewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Playlist');
     await page.waitForTimeout(100);
+    assert.equal(
+      await page.evaluate(() => window.__waveraViewTransitions),
+      reducedViewCallsBefore,
+      'Native page transitions should be skipped when reduced motion is enabled'
+    );
     assert.equal(
       await page.evaluate(() => window.__waveraMotionCalls.length),
       motionCallsBeforeReduced,
