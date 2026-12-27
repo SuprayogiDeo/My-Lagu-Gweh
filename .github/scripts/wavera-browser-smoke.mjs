@@ -165,9 +165,41 @@ try {
     );
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
-    // Verify active shuffle/repeat indicators have no white dot; repeat-one keeps its "1" badge.
+    // Verify lyrics and queue panels switch smoothly and expose their toggle state.
     const fullPlayer = page.locator('footer');
     await fullPlayer.evaluate(el => el.classList.add('penuh'));
+    const lyricsButton = page.locator('#tbLirik');
+    const queueButton = page.locator('#tbAntre');
+    await lyricsButton.click();
+    await page.waitForFunction(() => document.querySelector('footer')?.classList.contains('lirik'));
+    await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'true');
+    assert.equal(
+      await page.evaluate(() => window.__waveraMotionCalls.some(call => call.id === 'besar')),
+      true,
+      'Lyrics panel switch should animate the player cover'
+    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+    await queueButton.click();
+    await page.waitForFunction(() => document.querySelector('footer')?.classList.contains('antrean'));
+    await page.waitForFunction(() => document.querySelector('#tbAntre')?.getAttribute('aria-pressed') === 'true');
+    assert.equal(await lyricsButton.getAttribute('aria-pressed'), 'false');
+    assert.equal(
+      await page.evaluate(() => window.__waveraMotionCalls.some(call => call.id === 'antrean')),
+      true,
+      'Queue panel switch should animate the queue panel'
+    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+    await lyricsButton.click();
+    await page.waitForFunction(() => document.querySelector('footer')?.classList.contains('lirik'));
+    await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'true');
+    assert.equal(await queueButton.getAttribute('aria-pressed'), 'false');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+    await lyricsButton.click();
+    await page.waitForFunction(() => !document.querySelector('footer')?.classList.contains('lirik'));
+    await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'false');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+
+    // Verify active shuffle/repeat indicators have no white dot; repeat-one keeps its "1" badge.
     const shuffleButton = page.locator('#acak');
     await shuffleButton.click();
     assert.equal(await shuffleButton.evaluate(el => el.classList.contains('on')), true);
@@ -216,7 +248,7 @@ try {
     const volume = page.locator('#volume');
     assert.equal(await volume.evaluate(el => getComputedStyle(el).accentColor), 'rgb(129, 117, 245)');
 
-    await fullPlayer.evaluate(el => el.classList.remove('penuh'));
+    await fullPlayer.evaluate(el => el.classList.remove('penuh','lirik','antrean'));
 
     await page.locator('nav button[data-tab="cari"]').click();
     const search = page.locator('#cari');
