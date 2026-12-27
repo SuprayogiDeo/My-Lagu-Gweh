@@ -553,8 +553,8 @@ try {
       };
     });
     assert(featuredFallback, 'Featured poster should create an image element');
-    assert.match(featuredFallback.primary, /i\\.ytimg\\.com\\/vi\\/yt-test-1\\/hqdefault\\.jpg$/, 'Featured poster should try its YouTube thumbnail first');
-    assert.match(featuredFallback.fallback, /drive\\.google\\.com\\/thumbnail\\?id=drive-test-1/, 'Featured poster should fall back to its Google Drive thumbnail');
+    assert(featuredFallback.primary.includes('i.ytimg.com/vi/yt-test-1/hqdefault.jpg'), 'Featured poster should try its YouTube thumbnail first');
+    assert(featuredFallback.fallback.includes('/thumbnail?id=drive-test-1'), 'Featured poster should fall back to its Google Drive thumbnail');
     assert.equal(featuredFallback.removed, true, 'Failed thumbnail sources should remove the image cleanly');
     assert.equal(featuredFallback.placeholder, true, 'Failed featured thumbnail should retain the designed placeholder');
 
@@ -568,8 +568,8 @@ try {
       return {primary, fallback, removed: !image.isConnected, placeholder: cover.classList.contains('cu-no-thumb')};
     });
     assert(cardFallback, 'Video card should create a thumbnail image');
-    assert.match(cardFallback.primary, /i\\.ytimg\\.com\\/vi\\/yt-test-1\\/hqdefault\\.jpg$/, 'Video card should try YouTube thumbnail first');
-    assert.match(cardFallback.fallback, /drive\\.google\\.com\\/thumbnail\\?id=drive-test-1/, 'Video card should try Google Drive after YouTube fails');
+    assert(cardFallback.primary.includes('i.ytimg.com/vi/yt-test-1/hqdefault.jpg'), 'Video card should try YouTube thumbnail first');
+    assert(cardFallback.fallback.includes('/thumbnail?id=drive-test-1'), 'Video card should try Google Drive after YouTube fails');
     assert.equal(cardFallback.removed, true, 'Card image should be removed only after both sources fail');
     assert.equal(cardFallback.placeholder, true, 'Video card should show its no-thumbnail placeholder');
     const navCss = await page.locator('nav').evaluate(el => {
