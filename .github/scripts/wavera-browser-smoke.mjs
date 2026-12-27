@@ -19,6 +19,14 @@ try {
     const page = await context.newPage();
     await page.addInitScript(() => {
       window.__waveraMotionCalls = [];
+      window.__waveraViewTransitions = 0;
+      const nativeViewTransition = Document.prototype.startViewTransition;
+      if (typeof nativeViewTransition === 'function') {
+        Document.prototype.startViewTransition = function (...args) {
+          window.__waveraViewTransitions++;
+          return nativeViewTransition.apply(this, args);
+        };
+      }
       const nativeAnimate = Element.prototype.animate;
       Element.prototype.animate = function (...args) {
         window.__waveraMotionCalls.push({
@@ -78,6 +86,7 @@ try {
               const volumeEnd = volumeStart < 0 ? -1 : source.indexOf('}', volumeStart);
               const volumeRule = volumeEnd < 0 ? '' : source.slice(volumeStart, volumeEnd + 1);
               return res.ok
+                && source.includes('--wv-page-transition:api-v1')
                 && source.includes('--wv-seekbar-thumb-ready:opacity-reset;')
                 && source.includes('--wv-volume-accent:purple;')
                 && volumeRule.includes('accent-color:var(--wv-purple);')
@@ -89,7 +98,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v79'");
+              return res.ok && (await res.text()).includes("const C='wavera-v80'");
             } catch { return false; }
           });
           if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady) {
@@ -121,21 +130,34 @@ try {
       '#080B16'
     );
 
-    // Exercise the existing navigation and search flow without changing user data.
+    // Exercise native page transitions on supported Chromium and the reduced-motion fallback.
+    const transitionApi = await page.evaluate(() => typeof document.startViewTransition === 'function');
+    const viewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
     await page.locator('nav button[data-tab="favorit"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
-    await page.waitForFunction(
-      () => window.__waveraMotionCalls?.some(call => call.id === 'judulTab'),
-      null,
-      { timeout: 5000 }
-    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+    const viewCallsAfter = await page.evaluate(() => window.__waveraViewTransitions);
+    if (transitionApi) {
+      assert.equal(viewCallsAfter, viewCallsBefore + 1, 'Tab navigation should use one native View Transition');
+    } else {
+      await page.waitForFunction(
+        () => window.__waveraMotionCalls?.some(call => call.id === 'judulTab'),
+        null,
+        { timeout: 5000 }
+      );
+    }
     const motionCallsBeforeReduced = await page.evaluate(() => window.__waveraMotionCalls.length);
-    assert(motionCallsBeforeReduced > 0, 'Page entrance motion did not invoke the Web Animations API');
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedViewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Playlist');
     await page.waitForTimeout(100);
+    assert.equal(
+      await page.evaluate(() => window.__waveraViewTransitions),
+      reducedViewCallsBefore,
+      'Native page transitions should be skipped when reduced motion is enabled'
+    );
     assert.equal(
       await page.evaluate(() => window.__waveraMotionCalls.length),
       motionCallsBeforeReduced,
@@ -143,9 +165,41 @@ try {
     );
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
-    // Verify active shuffle/repeat indicators have no white dot; repeat-one keeps its "1" badge.
+    // Verify lyrics and queue panels switch smoothly and expose their toggle state.
     const fullPlayer = page.locator('footer');
     await fullPlayer.evaluate(el => el.classList.add('penuh'));
+    const lyricsButton = page.locator('#tbLirik');
+    const queueButton = page.locator('#tbAntre');
+    await lyricsButton.click();
+    await page.waitForFunction(() => document.querySelector('footer')?.classList.contains('lirik'));
+    await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'true');
+    assert.equal(
+      await page.evaluate(() => window.__waveraMotionCalls.some(call => call.id === 'besar')),
+      true,
+      'Lyrics panel switch should animate the player cover'
+    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+    await queueButton.click();
+    await page.waitForFunction(() => document.querySelector('footer')?.classList.contains('antrean'));
+    await page.waitForFunction(() => document.querySelector('#tbAntre')?.getAttribute('aria-pressed') === 'true');
+    assert.equal(await lyricsButton.getAttribute('aria-pressed'), 'false');
+    assert.equal(
+      await page.evaluate(() => window.__waveraMotionCalls.some(call => call.id === 'antrean')),
+      true,
+      'Queue panel switch should animate the queue panel'
+    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+    await lyricsButton.click();
+    await page.waitForFunction(() => document.querySelector('footer')?.classList.contains('lirik'));
+    await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'true');
+    assert.equal(await queueButton.getAttribute('aria-pressed'), 'false');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+    await lyricsButton.click();
+    await page.waitForFunction(() => !document.querySelector('footer')?.classList.contains('lirik'));
+    await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'false');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+
+    // Verify active shuffle/repeat indicators have no white dot; repeat-one keeps its "1" badge.
     const shuffleButton = page.locator('#acak');
     await shuffleButton.click();
     assert.equal(await shuffleButton.evaluate(el => el.classList.contains('on')), true);
@@ -194,7 +248,7 @@ try {
     const volume = page.locator('#volume');
     assert.equal(await volume.evaluate(el => getComputedStyle(el).accentColor), 'rgb(129, 117, 245)');
 
-    await fullPlayer.evaluate(el => el.classList.remove('penuh'));
+    await fullPlayer.evaluate(el => el.classList.remove('penuh','lirik','antrean'));
 
     await page.locator('nav button[data-tab="cari"]').click();
     const search = page.locator('#cari');
@@ -210,6 +264,20 @@ try {
       0,
       'CuTube unexpectedly opened a video automatically'
     );
+    const beforeCutubeExit = await page.evaluate(() => window.__waveraViewTransitions);
+    await page.locator('nav button[data-tab="playlist"]').click();
+    await page.waitForFunction(() =>
+      !document.body.classList.contains('cu-active')
+      && document.querySelector('#judulTab')?.textContent === 'Playlist'
+    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+    if (transitionApi) {
+      assert.equal(
+        await page.evaluate(() => window.__waveraViewTransitions),
+        beforeCutubeExit + 1,
+        'Leaving CuTube should animate back to the music library'
+      );
+    }
 
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth > document.documentElement.clientWidth + 1

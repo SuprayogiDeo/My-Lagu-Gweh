@@ -5,6 +5,14 @@ const tandaUlang=()=>$('ulang').classList.toggle('satu',$('ulang').textContent==
 new MutationObserver(tandaUlang).observe($('ulang'),{childList:true}); tandaUlang();
 for(const [id,n] of [['acak','Acak'],['ulang','Ulang'],['tbLirik','Lirik'],['tbAntre','Antrean']])$(id).setAttribute('aria-label',n);
 
+// Status panel lirik/antrean diumumkan sebagai tombol toggle untuk pembaca layar.
+function sinkronPanelTekan(){
+  $('tbLirik').setAttribute('aria-pressed',String(pemutar.classList.contains('lirik')));
+  $('tbAntre').setAttribute('aria-pressed',String(pemutar.classList.contains('antrean')));
+}
+new MutationObserver(sinkronPanelTekan).observe(pemutar,{attributes:true,attributeFilter:['class']});
+sinkronPanelTekan();
+
 // pemutar <-> lirik: sampul dan judul meluncur ke tempat barunya
 const gantiLirik=$('tbLirik').onclick;
 $('tbLirik').onclick=e=>{

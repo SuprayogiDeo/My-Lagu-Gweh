@@ -189,9 +189,30 @@ function animasiMasukHalaman(halaman){
     });
   });
 }
+let urutTransisiHalaman=0;
 function buka(v){
   if(v==='cutube'&&view!=='cutube')window.cuTubePreviousView=view;
-  view=v;render();scrollTo(0,0);animasiMasukHalaman(v);
+  const nomor=++urutTransisiHalaman;
+  const ubah=()=>{
+    if(nomor!==urutTransisiHalaman)return;
+    view=v;render();scrollTo(0,0);
+  };
+  const kurangi=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(kurangi||v==='cutube'||typeof document.startViewTransition!=='function'){
+    document.documentElement.classList.remove('vt-halaman');
+    ubah();animasiMasukHalaman(v);return;
+  }
+  document.documentElement.classList.add('vt-halaman');
+  try{
+    const transisi=document.startViewTransition(ubah);
+    transisi.ready.catch(()=>{if(nomor===urutTransisiHalaman)animasiMasukHalaman(v)});
+    transisi.finished.catch(()=>{}).finally(()=>{
+      if(nomor===urutTransisiHalaman)document.documentElement.classList.remove('vt-halaman');
+    });
+  }catch{
+    document.documentElement.classList.remove('vt-halaman');
+    ubah();animasiMasukHalaman(v);
+  }
 }
 function menu(s){
   const m=$('menu'), l=current(), judul=document.createElement('b');
