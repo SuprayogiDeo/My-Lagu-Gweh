@@ -88,24 +88,33 @@ function tutupPemutar(){
 
 // ---- geser: samping ganti lagu, bawah tutup ----
 let g=null;
+const AMBANG_GESER=10, DOMINASI_GESER=1.18;
 const bagianGeser=()=>pemutar.classList.contains('penuh')?[$('besar')]:[$('besar'),pemutar.querySelector('.info')];
 pemutar.addEventListener('pointerdown',e=>{
   barusanGeser=false;
   const penuh=pemutar.classList.contains('penuh');
-  // pemutar penuh bisa ditarik dari mana saja, kecuali kontrol dan daftar yang bisa digulir
-  const dikecualikan=!penuh?'button,input,#panel':'button:not(#tutup),input,#daftarAntre'+(pemutar.classList.contains('lirik')?',#panel':'');
-  g=cur!==null&&e.isPrimary&&!lembarTurun&&!e.target.closest(dikecualikan)
-    ?{x:e.clientX,y:e.clientY,penuh,arah:'',jejak:[e]}:null;
+  const kontrol=penuh
+    ?'button:not(#tutup),input,textarea,select,a,[data-no-player-swipe],#daftarAntre'+(pemutar.classList.contains('lirik')?',#panel':'')
+    :'button,input,textarea,select,a,[data-no-player-swipe],#panel';
+  const mouseUtama=e.pointerType!=='mouse'||e.button===0;
+  g=cur!==null&&e.isPrimary&&mouseUtama&&!lembarTurun&&!document.body.classList.contains('cu-active')&&!e.target.closest(kontrol)
+    ?{id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,penuh,arah:'',jejak:[e]}:null;
 });
 pemutar.addEventListener('pointermove',e=>{
-  if(!g)return;
-  const dx=e.clientX-g.x, dy=e.clientY-g.y;
+  if(!g||e.pointerId!==g.id)return;
+  const dx=e.clientX-g.x, dy=e.clientY-g.y, ax=Math.abs(dx), ay=Math.abs(dy);
+  g.lastX=e.clientX;g.lastY=e.clientY;
   if(!g.arah){
-    if(Math.hypot(dx,dy)<8)return;
-    // penuh: tarik ke bawah menutup; mini: geser ke atas membuka
-    g.arah=Math.abs(dx)>Math.abs(dy)?(e.target.id==='pegang'?'-':'x'):(g.penuh?dy>0:dy<0)?'y':'-';
+    const jarak=Math.hypot(dx,dy);
+    if(jarak<AMBANG_GESER)return;
+    // Kunci sumbu hanya ketika arahnya jelas dominan; diagonal ringan tidak memicu aksi keliru.
+    if(ax>ay*DOMINASI_GESER)g.arah=e.target.closest('#pegang')?'-':'x';
+    else if(ay>ax*DOMINASI_GESER)g.arah=(g.penuh?dy>0:dy<0)?'y':'-';
+    else if(jarak<18)return;
+    else{g=null;return}
     if(g.arah==='-')return;
-    barusanGeser=true; pemutar.setPointerCapture(e.pointerId);
+    barusanGeser=true;
+    try{pemutar.setPointerCapture(e.pointerId)}catch{g=null;return}
     if(g.arah==='y'){mulaiTarik();g.y0=g.penuh?e.clientY:g.y}
   }
   g.jejak.push(e); if(g.jejak.length>4)g.jejak.shift();
@@ -113,14 +122,16 @@ pemutar.addEventListener('pointermove',e=>{
   if(g.arah==='y')tarik(e.clientY-g.y0);
 });
 function lepas(e){
-  if(!g)return;
-  const {arah,x,jejak}=g, a=jejak[0], dt=Math.max(16,e.timeStamp-a.timeStamp), batal=e.type==='pointercancel';
+  if(!g||e.pointerId!==g.id)return;
+  const {arah,x,jejak,lastX}=g, a=jejak[0], dt=Math.max(16,e.timeStamp-a.timeStamp), batal=e.type==='pointercancel';
+  const akhirX=batal?lastX:e.clientX, finY=batal?g.lastY:e.clientY;
   g=null;
-  // sentakan mengikuti arahnya; dilepas pelan mengikuti separuh layar
-  if(arah==='y')lepasTarik(batal?0:(e.clientY-a.clientY)/dt*1000,batal);
+  // Gestur yang dibatalkan kembali ke posisi awal; jalur horizontal tetap memantul halus ke tempatnya.
+  if(arah==='y')lepasTarik(batal?0:(finY-a.clientY)/dt*1000,batal);
   if(arah==='x'){
-    const dx=batal?0:e.clientX-x, v=(e.clientX-a.clientX)/dt;
-    gantiGeser(dx,Math.abs(dx)>60||(Math.abs(dx)>20&&Math.abs(v)>.5&&dx*v>0));
+    const dx=akhirX-x, v=(akhirX-a.clientX)/dt;
+    const lanjut=!batal&&(Math.abs(dx)>60||(Math.abs(dx)>20&&Math.abs(v)>.5&&dx*v>0));
+    gantiGeser(dx,lanjut);
   }
 }
 pemutar.addEventListener('pointerup',lepas);
@@ -157,10 +168,14 @@ daftarA.addEventListener('touchmove',e=>{
   t.jejak.push([s.clientY,e.timeStamp]); if(t.jejak.length>4)t.jejak.shift();
   tarik(s.clientY-t.y0);
 },{passive:false});
-function usai(){
+function usai(e){
   if(!t?.aktif){t=null;return}
-  const a=t.jejak[0], z=t.jejak.at(-1), v=(z[0]-a[0])/Math.max(16,z[1]-a[1])*1000;
-  t=null; lepasTarik(v,false);
+  const a=t.jejak[0], z=t.jejak.at(-1);
+  t=null;
+  // Interupsi sistem/browser tidak boleh menutup pemutar; kembalikan lembar ke posisi asal.
+  if(e.type==='touchcancel'){lepasTarik(0,true);return}
+  const v=a&&z?(z[0]-a[0])/Math.max(16,z[1]-a[1])*1000:0;
+  lepasTarik(v,false);
 }
 daftarA.addEventListener('touchend',usai);
 daftarA.addEventListener('touchcancel',usai);
