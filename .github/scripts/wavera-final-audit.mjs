@@ -133,10 +133,12 @@ assert(cutube.includes("'Segera Hadir'") && cutube.includes('CuTube akan segera 
 assert(sw.includes("caches.match('index.html')"), 'Offline navigation fallback is missing');
 assert(app.includes('const iosWebKit=') && app.includes("||iosWebKit||"), 'iOS Safari should use the stable page-transition fallback');
 assert(app.includes("fokus.blur()"), 'Navigation should dismiss the focused mobile search keyboard');
-assert(app.includes("line.trim();baru(isi||'♪',!isi)"), 'Empty plain-lyric gaps should render a musical note');
+assert(app.includes("v.t.split('\\n').forEach(baru)"), 'Plain lyric gaps should remain empty');
+assert(app.includes('isi:isi}'), 'Timestamped lyric gaps should remain empty rather than receiving a placeholder');
+assert(!app.includes("'♪'"), 'Lyric renderer should not inject musical-note placeholders');
 assert(app.includes("'Lirik tersedia '+tersedia"), 'Lyrics status should distinguish available text from timestamped lyrics');
 assert(theme.includes('.cu-search input{font-size:16px!important}'), 'CuTube search input must avoid iOS focus zoom');
-assert(theme.includes('#panel p.nada'), 'Musical-note lyric rows need a visible style');
+assert(!theme.includes('#panel p.nada'), 'Musical-note placeholder styling should not be present');
 
 console.log('WAVERA final structural audit passed.');
 console.log(JSON.stringify({

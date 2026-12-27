@@ -677,7 +677,7 @@ function urai(t){
   const out=[];
   for(const l of t.split('\n')){
     const tanda=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)], isi=l.replace(/\[[^\]]*\]/g,'').trim();
-    for(const m of tanda)out.push({w:+m[1]*60+ +m[2],isi:isi||'♪'});
+    for(const m of tanda)out.push({w:+m[1]*60+ +m[2],isi});
   }
   return out.sort((x,y)=>x.w-y.w);
 }
@@ -690,17 +690,17 @@ async function tampilLirik(){
   const v=await ambilLirik(s); if(lirikId!==s.id||cur!==s.id)return;
   vLirik=v;
   p.textContent='';
-  const baru=(t,nada=false)=>{const e=document.createElement('p');e.textContent=t;if(nada)e.classList.add('nada');p.append(e);return e};
+  const baru=t=>{const e=document.createElement('p');e.textContent=t;p.append(e);return e};
   if(v){
     baris_=urai(v.t);
-    if(baris_.length)for(const b of baris_){b.el=baru(b.isi,b.isi==='♪');b.el.onclick=()=>{
+    if(baris_.length)for(const b of baris_){b.el=baru(b.isi);b.el.onclick=()=>{
       if(samakan){v.geser=audio.currentTime-b.w;tulis(kunci(s.id),v);samakan=false;p.classList.remove('samakan')}
       else{audio.currentTime=Math.max(0,b.w+v.geser+.01);audio.play().catch(()=>{})}
       jeda=0;aktifIdx=-1;sorot();
     }}
     else{
       p.className='polos';
-      v.t.split('\n').forEach(line=>{const isi=line.trim();baru(isi||'♪',!isi)});
+      v.t.split('\n').forEach(baru);
     }
   }else baru(navigator.onLine?'Lirik tidak ditemukan.':'Lirik belum tersimpan.');
   const o=document.createElement('div');o.className='opsi';
