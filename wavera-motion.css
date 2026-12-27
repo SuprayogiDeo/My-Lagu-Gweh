@@ -132,3 +132,34 @@ footer.penuh #volume{
     transition:none!important;
   }
 }
+
+/* Phase 4 — native page transitions with a lightweight fallback in app.js. */
+:root{--wv-page-transition:api-v1}
+.vt-halaman #judulTab{view-transition-name:wavera-tab-title}
+.vt-halaman #lagu{view-transition-name:wavera-tab-content}
+.vt-halaman #cutubeRoot:not([hidden]){view-transition-name:wavera-cutube-content}
+::view-transition-old(root),
+::view-transition-new(root){animation:none}
+::view-transition-old(wavera-tab-title),
+::view-transition-old(wavera-tab-content),
+::view-transition-old(wavera-cutube-content){
+  animation:wv-page-out 140ms ease-out both;
+}
+::view-transition-new(wavera-tab-title){
+  animation:wv-title-in 260ms cubic-bezier(.22,.75,.25,1) both;
+}
+::view-transition-new(wavera-tab-content),
+::view-transition-new(wavera-cutube-content){
+  animation:wv-page-in 360ms cubic-bezier(.22,.75,.25,1) both;
+}
+@keyframes wv-page-out{to{opacity:0;translate:0 -5px}}
+@keyframes wv-title-in{from{opacity:0;translate:0 4px}}
+@keyframes wv-page-in{from{opacity:0;translate:0 10px}}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-old(wavera-tab-title),
+  ::view-transition-new(wavera-tab-title),
+  ::view-transition-old(wavera-tab-content),
+  ::view-transition-new(wavera-tab-content),
+  ::view-transition-old(wavera-cutube-content),
+  ::view-transition-new(wavera-cutube-content){animation:none!important}
+}
