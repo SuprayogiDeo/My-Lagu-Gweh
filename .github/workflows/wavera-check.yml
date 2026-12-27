@@ -55,7 +55,7 @@ jobs:
           if (!sw.includes("'wavera.css'") || !sw.includes("'wavera-motion.css'")) {
             throw new Error('WAVERA theme is missing from the service-worker precache list');
           }
-          if (!sw.includes("const C='wavera-v106'")) {
+          if (!sw.includes("const C='wavera-v107'")) {
             throw new Error('Service-worker cache version must be bumped when cached assets change');
           }
           const playerUI = fs.readFileSync('tampilan.js', 'utf8');
