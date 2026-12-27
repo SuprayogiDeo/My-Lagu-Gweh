@@ -551,7 +551,7 @@ try {
     await page.locator('#cutubeRoot .cu-featured-media img').evaluate(image => image.decode());
     await page.locator('#cutubeRoot .cu-grid .cu-thumb img').first().evaluate(image => image.decode());
     assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
-    assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Temukan video musikmu.');
+    assert.equal(await page.locator('#cutubeRoot .cu-feature-title').textContent(), 'Video Pilihan Uji', 'Featured video should display the real selected catalog title');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Featured video must not autoplay');
 
@@ -560,6 +560,8 @@ try {
       const cuSearch = page.locator('#cutubeRoot .cu-search input');
       await cuSearch.focus();
       assert.equal(await page.locator('#cutubeRoot .cu-saran-heading').textContent(), 'Video dalam koleksi kamu');
+      assert.equal(await page.locator('#cutubeRoot .cu-layout').isHidden(), true, 'Focusing mobile search should present a dedicated search surface');
+      assert.equal(await page.locator('nav').isHidden(), true, 'Global tabs should not cover the mobile search surface');
       assert.equal(await page.locator('#cutubeRoot .cu-saran-baris').count(), 2, 'Focus with an empty query should show videos from the private collection');
       await cuSearch.fill('query-yang-tidak-ada-123');
       assert.equal(await page.locator('#cutubeRoot .cu-saran-empty').textContent(), 'Tidak ada video yang cocok dengan pencarian ini.');
