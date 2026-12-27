@@ -150,6 +150,25 @@ try {
       '"1"',
       'Repeat-one should retain its numeric mode indicator'
     );
+    // Seekbar thumb is subtle at rest, visible on hover/focus, and keeps its played fill in sync.
+    const seekbar = page.locator('#geser');
+    assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').opacity), '0');
+    await seekbar.hover();
+    assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').opacity), '1');
+    await seekbar.evaluate(el => {
+      el.value = '37';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.equal(await seekbar.evaluate(el => el.style.getPropertyValue('--isi')), '37%');
+    await seekbar.evaluate(el => {
+      el.value = '0';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const volume = page.locator('#volume');
+    assert.equal(await volume.evaluate(el => getComputedStyle(el).accentColor), 'rgb(129, 117, 245)');
+
     await fullPlayer.evaluate(el => el.classList.remove('penuh'));
 
     await page.locator('nav button[data-tab="cari"]').click();
