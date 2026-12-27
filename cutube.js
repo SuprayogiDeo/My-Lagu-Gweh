@@ -358,6 +358,7 @@
       window.clearTimeout(loadTimer);
       loadTimer=window.setTimeout(()=>{
         frame.setAttribute('aria-busy','false');
+        iframe.style.pointerEvents='none';
         loading.classList.add('is-delayed');
         spinner.hidden=true;
         loadingTitle.textContent='Pemutar belum merespons.';
@@ -372,6 +373,7 @@
       loadingTitle.textContent='Membuka video dari Google Drive…';
       loadingHint.textContent='Sebagian video memerlukan waktu untuk dimuat.';
       frame.setAttribute('aria-busy','true');
+      iframe.style.pointerEvents='none';
       iframe.src='about:blank';
       window.setTimeout(()=>{
         iframe.src=previewUrl;
@@ -382,11 +384,13 @@
       if(iframe.src==='about:blank')return;
       window.clearTimeout(loadTimer);
       frame.setAttribute('aria-busy','false');
+      iframe.style.pointerEvents='auto';
       loading.hidden=true;
     });
     iframe.addEventListener('error',()=>{
       window.clearTimeout(loadTimer);
       frame.setAttribute('aria-busy','false');
+      iframe.style.pointerEvents='none';
       loading.classList.add('is-delayed');
       spinner.hidden=true;
       loadingTitle.textContent='Video tidak dapat dimuat.';
