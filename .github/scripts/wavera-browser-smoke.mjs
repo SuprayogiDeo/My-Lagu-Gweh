@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=97', { cache: 'no-store' });
+              const res = await fetch('app.js?v=98', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -126,7 +126,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v97'");
+              return res.ok && (await res.text()).includes("const C='wavera-v98'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -538,10 +538,20 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Video Pilihan Uji');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Featured video must not autoplay');
-    const navCss = await page.locator('nav').evaluate(el => ({direction:getComputedStyle(el).flexDirection,left:el.getBoundingClientRect().left}));
+    const navCss = await page.locator('nav').evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return {
+        direction:getComputedStyle(el).flexDirection,
+        position:getComputedStyle(el).position,
+        left:rect.left,right:rect.right,bottom:rect.bottom,
+        viewportHeight:window.innerHeight,viewportWidth:window.innerWidth
+      };
+    });
+    assert.equal(navCss.position, 'fixed', 'CuTube navigation should stay fixed to the viewport');
+    assert(Math.abs(navCss.viewportHeight-navCss.bottom) <= 3, 'CuTube navigation should sit at the bottom safe edge');
     if (viewport.width >= 900) {
-      assert.equal(navCss.direction, 'column', 'Desktop CuTube navigation should use the slim icon sidebar');
-      assert(navCss.left < 30, 'Desktop CuTube sidebar should sit against the left edge');
+      assert.equal(navCss.direction, 'row', 'Desktop CuTube navigation should match the bottom tab bar');
+      assert(navCss.left <= 12 && navCss.viewportWidth-navCss.right <= 12, 'Desktop bottom tabs should span the viewport width');
     }
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
