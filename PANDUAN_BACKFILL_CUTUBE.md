@@ -17,9 +17,10 @@ Jalankan proses ini di komputer yang menyimpan clone repository WAVERA dan memil
 - Python 3.10 atau lebih baru.
 - Paket Python `yt-dlp`.
 - `rclone.exe` di folder utama repository.
+- FFmpeg tersedia melalui PATH (`ffmpeg`) atau `ffmpeg.exe` di folder utama repository.
 - Konfigurasi Rclone dengan remote `gdrive1`, `gdrive2`, dan/atau `gdrive3`, yang sudah bisa mengakses Google Drive.
 
-Untuk backfill video dari lagu lama, FFmpeg tidak diperlukan karena MP3 lagu sudah ada. Skrip hanya mencari dan mengunduh MP4, lalu mengunggah MP4 tersebut ke Google Drive.
+Untuk backfill video dari lagu lama, FFmpeg diperlukan bila YouTube menyediakan stream video dan audio terpisah; yt-dlp menggabungkannya menjadi MP4. MP3 lagu yang sudah ada tidak diubah. Skrip hanya mencari dan mengunduh MP4, lalu mengunggah MP4 tersebut ke Google Drive.
 
 ## Cara menjalankan
 
