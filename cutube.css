@@ -58,7 +58,7 @@ nav [data-tab=cutube] .ikon-cutube::before{
 .cu-status-pill{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid #8b72ff55;border-radius:30px;
   color:#c6baff;background:#8b72ff16;font-size:.66rem;font-weight:850;letter-spacing:.16em}
 .cu-empty-copy h2{margin:18px 0 10px;font-size:clamp(1.65rem,3.5vw,2.45rem);line-height:1.12;letter-spacing:-.04em;color:#fff}
-.cu-empty-copy>p{max-width:490px;margin:0;color:#b0bdd8;font-size:.96rem;line-height:1.7}
+.cu-empty-copy>p{max-width:490px;margin:0;color:#b0bdd8;font-size:.96rem;line-height:1.7}.cu-empty-help{margin-top:12px!important;color:#8998b7!important;font-size:.82rem!important}
 .cu-add-guide{margin-top:24px;border-top:1px solid #ffffff1c;padding-top:17px}
 .cu-add-guide summary{cursor:pointer;color:#d8dfff;font-size:.88rem;font-weight:750;list-style:none}
 .cu-add-guide summary::-webkit-details-marker{display:none}
