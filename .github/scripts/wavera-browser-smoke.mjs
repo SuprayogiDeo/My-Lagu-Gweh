@@ -201,43 +201,36 @@ try {
       '#080B16'
     );
 
-    // Exercise native page transitions on supported Chromium and the reduced-motion fallback.
-    const transitionApi = await page.evaluate(() => typeof document.startViewTransition === 'function');
+    // Every tab is already rendered from the app state and must appear immediately.
     const viewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
+    const motionCallsBeforeTabs = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.locator('nav button[data-tab="favorit"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
-    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
-    const viewCallsAfter = await page.evaluate(() => window.__waveraViewTransitions);
-    if (transitionApi) {
-      assert.equal(viewCallsAfter, viewCallsBefore + 1, 'Tab navigation should use one native View Transition');
-    } else {
-      await page.waitForFunction(
-        () => window.__waveraMotionCalls?.some(call => call.id === 'judulTab'),
-        null,
-        { timeout: 5000 }
-      );
-    }
-    const motionCallsBeforeReduced = await page.evaluate(() => window.__waveraMotionCalls.length);
-
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const reducedViewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
-    await page.locator('nav button[data-tab="playlist"]').click();
-    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Playlist');
-    await page.waitForTimeout(100);
     assert.equal(
       await page.evaluate(() => window.__waveraViewTransitions),
-      reducedViewCallsBefore,
-      'Native page transitions should be skipped when reduced motion is enabled'
+      viewCallsBefore,
+      'Tab navigation must not invoke native View Transitions'
     );
     assert.equal(
       await page.evaluate(() => window.__waveraMotionCalls.length),
-      motionCallsBeforeReduced,
-      'Page entrance motion should not invoke animations when reduced motion is enabled'
+      motionCallsBeforeTabs,
+      'Tab navigation must not animate the page title or list'
     );
+    assert.equal(await page.locator('html.vt-halaman').count(), 0);
+
+    // Reduced-motion preference does not change the already-instant tab behavior.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedViewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
+    const reducedMotionCallsBefore = await page.evaluate(() => window.__waveraMotionCalls.length);
+    await page.locator('nav button[data-tab="playlist"]').click();
+    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Playlist');
+    assert.equal(await page.evaluate(() => window.__waveraViewTransitions), reducedViewCallsBefore);
+    assert.equal(await page.evaluate(() => window.__waveraMotionCalls.length), reducedMotionCallsBefore);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
-    // Rapid tab taps must settle on the last requested destination without leaving a transition lock.
+    // Rapid tab taps must show the last selected tab immediately without a transition lock.
     const rapidBefore = await page.evaluate(() => window.__waveraViewTransitions);
+    const rapidMotionBefore = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.evaluate(() => {
       document.querySelector('nav button[data-tab="favorit"]').click();
       document.querySelector('nav button[data-tab="playlist"]').click();
@@ -247,18 +240,14 @@ try {
       document.querySelector('#judulTab')?.textContent === 'Cari'
       && !document.querySelector('#cari')?.hidden
     );
-    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
-    if (transitionApi) {
-      assert(
-        await page.evaluate(() => window.__waveraViewTransitions) > rapidBefore,
-        'Rapid navigation should still start a View Transition'
-      );
-    }
+    assert.equal(await page.evaluate(() => window.__waveraViewTransitions), rapidBefore);
+    assert.equal(await page.evaluate(() => window.__waveraMotionCalls.length), rapidMotionBefore);
+    assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
-    // Browser Back returns to the library home and must also release the transition lock.
+    // Browser Back returns to the library home using the same instant tab switch.
     await page.evaluate(() => history.back());
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Beranda');
-    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+    assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
     // Exercise playback UI state transitions deterministically without relying on a real audio file.
     const playbackStates = await page.evaluate(() => {
@@ -535,19 +524,15 @@ try {
       'CuTube unexpectedly opened a video automatically'
     );
     const beforeCutubeExit = await page.evaluate(() => window.__waveraViewTransitions);
+    const motionBeforeCutubeExit = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.waitForFunction(() =>
       !document.body.classList.contains('cu-active')
       && document.querySelector('#judulTab')?.textContent === 'Playlist'
     );
-    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
-    if (transitionApi) {
-      assert.equal(
-        await page.evaluate(() => window.__waveraViewTransitions),
-        beforeCutubeExit + 1,
-        'Leaving CuTube should animate back to the music library'
-      );
-    }
+    assert.equal(await page.evaluate(() => window.__waveraViewTransitions), beforeCutubeExit);
+    assert.equal(await page.evaluate(() => window.__waveraMotionCalls.length), motionBeforeCutubeExit);
+    assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth > document.documentElement.clientWidth + 1

@@ -174,52 +174,16 @@ function warnai(src){
   i.onerror=()=>{if(berlaku())lukis(WARNA_AWAL)};
   i.src=src;
 }
-// Transisi masuk halaman: konten bergerak ringan, pemutar tetap stabil.
-function animasiMasukHalaman(halaman){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||halaman==='cutube')return;
-  requestAnimationFrame(()=>{
-    if(halaman!==view)return;
-    const target=[$('judulTab'),...$('lagu').children];
-    target.filter(e=>e&&e.getClientRects().length).forEach((e,i)=>{
-      e.getAnimations().forEach(a=>a.cancel());
-      e.animate(
-        [{opacity:0,transform:'translate3d(0,9px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-        {duration:360,delay:Math.min(i*22,154),easing:'cubic-bezier(.22,.75,.25,1)'}
-      );
-    });
-  });
-}
-let urutTransisiHalaman=0;
-const iosWebKit=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// Pergantian tab dibuat instan: setiap halaman langsung dirender tanpa transisi skala/fade.
 function buka(v){
   if(v==='cutube'&&view!=='cutube')window.cuTubePreviousView=view;
-  if(v!==view){
-    const fokus=document.activeElement;
-    if(fokus&&/^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))fokus.blur();
-  }
-  const nomor=++urutTransisiHalaman;
-  const ubah=()=>{
-    if(nomor!==urutTransisiHalaman)return;
-    view=v;render();scrollTo(0,0);
-  };
-  const kurangi=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // Native View Transitions currently cause viewport snapshot jumps in iOS Safari/PWA.
-  // Keep the lighter entrance animation there to avoid shrinking/zooming the whole screen.
-  if(kurangi||v==='cutube'||iosWebKit||typeof document.startViewTransition!=='function'){
-    document.documentElement.classList.remove('vt-halaman');
-    ubah();animasiMasukHalaman(v);return;
-  }
-  document.documentElement.classList.add('vt-halaman');
-  try{
-    const transisi=document.startViewTransition(ubah);
-    transisi.ready.catch(()=>{if(nomor===urutTransisiHalaman)animasiMasukHalaman(v)});
-    transisi.finished.catch(()=>{}).finally(()=>{
-      if(nomor===urutTransisiHalaman)document.documentElement.classList.remove('vt-halaman');
-    });
-  }catch{
-    document.documentElement.classList.remove('vt-halaman');
-    ubah();animasiMasukHalaman(v);
-  }
+  if(v===view)return;
+  const fokus=document.activeElement;
+  if(fokus&&/^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))fokus.blur();
+  document.documentElement.classList.remove('vt-halaman');
+  view=v;
+  render();
+  window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 function menu(s){
   const m=$('menu'), l=current(), judul=document.createElement('b');
