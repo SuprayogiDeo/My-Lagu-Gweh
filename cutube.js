@@ -215,23 +215,44 @@
     const cocok=q=>videos.filter(v=>(String(v.title||'')+' '+String(v.artist||'')).toLocaleLowerCase('id').includes(q.toLocaleLowerCase('id')));
     function gambarSaran(){
       const q=input.value.trim(), kecil=q.toLocaleLowerCase('id');
-      const lama=bacaCari().filter(v=>v.toLocaleLowerCase('id').includes(kecil)).map(v=>[v,true]);
-      const baru=q?cocok(q).map(v=>[v.title||'',false]).filter(([t])=>!lama.some(([v])=>v===t)):[];
-      saran.replaceChildren(...[...lama,...baru].slice(0,10).map(([v,riwayat])=>{
+      const rows=[];
+      if(!q){
+        videos.slice(0,8).forEach(video=>rows.push({label:video.title||'Tanpa judul',video,recent:false}));
+      }else{
+        bacaCari().filter(v=>v.toLocaleLowerCase('id').includes(kecil)).forEach(label=>{
+          rows.push({label,video:cocok(label)[0]||null,recent:true});
+        });
+        const seen=new Set(rows.map(row=>row.label.toLocaleLowerCase('id')));
+        cocok(q).forEach(video=>{
+          const label=video.title||'Tanpa judul';
+          const key=label.toLocaleLowerCase('id');
+          if(!seen.has(key)){rows.push({label,video,recent:false});seen.add(key)}
+        });
+      }
+      saran.replaceChildren();
+      saran.append(text('p','cu-saran-heading',q?'Hasil dari koleksi kamu':'Video dalam koleksi kamu'));
+      if(!rows.length){
+        saran.append(text('p','cu-saran-empty','Tidak ada video yang cocok dengan pencarian ini.'));
+        return;
+      }
+      rows.slice(0,10).forEach(({label,video,recent})=>{
         const row=text('div','cu-saran-baris');
-        const pilih=button('','cu-saran-pilih',()=>jalankanCari(v));
-        const ikon=text('span','cu-saran-ikon'+(riwayat?'':' cu-ikon-cari'),riwayat?'◷':'');ikon.setAttribute('aria-hidden','true');
-        pilih.append(ikon,text('span','cu-saran-teks',v));
-        const video=cocok(v)[0];
+        const pilih=button('','cu-saran-pilih',()=>jalankanCari(label));
+        const ikon=text('span','cu-saran-ikon'+(recent?'':' cu-ikon-cari'),recent?'◷':video?'▶':'');
+        ikon.setAttribute('aria-hidden','true');
+        pilih.append(ikon,text('span','cu-saran-teks',label));
         if(video){
-          const img=text('img');img.alt='';img.loading='lazy';setThumbnail(img,video);pilih.append(img);
+          const img=text('img');img.alt='';img.loading='lazy';
+          setThumbnail(img,video);pilih.append(img);
         }
-        const isi=button('↖\uFE0E','cu-saran-isi',()=>{input.value=v;input.focus();gambarSaran()});
-        isi.setAttribute('aria-label','Isi kotak pencarian dengan '+v);
+        const isi=button('↖︎','cu-saran-isi',()=>{
+          input.value=label;input.focus();gambarSaran();
+        });
+        isi.setAttribute('aria-label','Isi kotak pencarian dengan '+label);
         row.append(pilih,isi);
-        row.addEventListener('pointerdown',e=>e.preventDefault()); // keyboard tetap terbuka
-        return row;
-      }));
+        row.addEventListener('pointerdown',e=>e.preventDefault());
+        saran.append(row);
+      });
     }
     function bukaCari(){
       if(!layarHP())return;
@@ -307,17 +328,79 @@
     const left=text('section','cu-watch-main');
     const player=text('div','cu-player-shell');
     const frame=text('div','cu-player-frame');
+    frame.setAttribute('aria-busy','true');
     const iframe=text('iframe');
-    iframe.src=drivePreview(song.gdrive_id);
+    const previewUrl=drivePreview(song.gdrive_id);
     iframe.title='Video '+(song.title||'CuTube');
     iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
     iframe.allowFullscreen=true;
     iframe.referrerPolicy='strict-origin-when-cross-origin';
-    iframe.loading='eager';frame.append(iframe);player.append(frame);
+    iframe.loading='eager';
 
+    const loading=text('div','cu-player-loading');
+    loading.setAttribute('role','status');
+    loading.setAttribute('aria-live','polite');
+    const spinner=text('span','cu-player-spinner');
+    spinner.setAttribute('aria-hidden','true');
+    const loadingTitle=text('strong','','Membuka video dari Google Drive…');
+    const loadingHint=text('small','','Sebagian video memerlukan waktu untuk dimuat.');
+    const retry=button('Coba lagi','cu-player-retry',()=>loadPreview());
+    retry.hidden=true;
+    loading.append(spinner,loadingTitle,loadingHint,retry);
+
+    const status=text('p','cu-player-note','Pemutar dimuat dari Google Drive. Jika video belum terlihat, buka langsung di Drive.');
+    const openDrive=button('↗ Buka di Drive','cu-open-drive',()=>{
+      window.open('https://drive.google.com/file/d/'+encodeURIComponent(song.gdrive_id)+'/view','_blank','noopener,noreferrer');
+    });
+
+    let loadTimer=0;
+    const armTimeout=()=>{
+      window.clearTimeout(loadTimer);
+      loadTimer=window.setTimeout(()=>{
+        frame.setAttribute('aria-busy','false');
+        loading.classList.add('is-delayed');
+        spinner.hidden=true;
+        loadingTitle.textContent='Pemutar belum merespons.';
+        loadingHint.textContent='Periksa koneksi, coba lagi, atau buka video langsung di Google Drive.';
+        retry.hidden=false;
+      },18000);
+    };
+    function loadPreview(){
+      window.clearTimeout(loadTimer);
+      loading.hidden=false;loading.classList.remove('is-delayed');
+      spinner.hidden=false;retry.hidden=true;
+      loadingTitle.textContent='Membuka video dari Google Drive…';
+      loadingHint.textContent='Sebagian video memerlukan waktu untuk dimuat.';
+      frame.setAttribute('aria-busy','true');
+      iframe.src='about:blank';
+      window.setTimeout(()=>{
+        iframe.src=previewUrl;
+        armTimeout();
+      },80);
+    }
+    iframe.addEventListener('load',()=>{
+      if(iframe.src==='about:blank')return;
+      window.clearTimeout(loadTimer);
+      frame.setAttribute('aria-busy','false');
+      loading.hidden=true;
+    });
+    iframe.addEventListener('error',()=>{
+      window.clearTimeout(loadTimer);
+      frame.setAttribute('aria-busy','false');
+      loading.classList.add('is-delayed');
+      spinner.hidden=true;
+      loadingTitle.textContent='Video tidak dapat dimuat.';
+      loadingHint.textContent='Coba lagi atau buka video langsung di Google Drive.';
+      retry.hidden=false;
+      loading.hidden=false;
+    });
+
+    frame.append(iframe,loading);
+    player.append(frame,status);
     const playerTools=text('div','cu-player-tools');
     playerTools.append(
-      button('⛶ Fullscreen Landscape','cu-fullscreen',()=>fullscreenLandscape(frame))
+      button('⛶ Fullscreen Landscape','cu-fullscreen',()=>fullscreenLandscape(frame)),
+      openDrive
     );
     player.append(playerTools);
     const title=text('div','cu-video-heading');
@@ -329,7 +412,9 @@
     const next=text('section','cu-next-panel');
     next.append(text('h2','','Video Berikutnya'));
     const nextList=text('div','cu-next-list');
-    const following=videos.filter(v=>v.gdrive_id&&v.gdrive_id!==song.gdrive_id).slice(0,10);
+    const currentIndex=videos.findIndex(v=>v.gdrive_id===song.gdrive_id);
+    const following=currentIndex<0?[]:[...videos.slice(currentIndex+1),...videos.slice(0,currentIndex)]
+      .filter(v=>v.gdrive_id&&v.gdrive_id!==song.gdrive_id).slice(0,10);
     if(!following.length)nextList.append(text('p','cu-muted','Belum ada video lain.'));
     for(const item of following){
       const row=button('','cu-next-item',()=>openVideo(item));
@@ -341,6 +426,7 @@
     }
     next.append(nextList);right.append(next);
     grid.append(left,right);page.append(grid);host.append(page);
+    loadPreview();
   }
 
   async function fullscreenLandscape(frame){
