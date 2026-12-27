@@ -554,7 +554,7 @@ if('mediaSession' in navigator){
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // ---- lirik ----
-let geserAuto, lirikId=null, baris_=[], aktifIdx=-1, samakan=false, jeda=0, vLirik=null;
+let geserAuto, lirikId=null, baris_=[], aktifIdx=-1, jeda=0, vLirik=null;
 const kunci=id=>'lirik:'+id, polos=t=>(t||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const berwaktu=v=>!!v&&/\[\d+:\d+/.test(v.t);
 const namaFileLirik=s=>{
@@ -647,7 +647,7 @@ function urai(t){
   return out.sort((x,y)=>x.w-y.w);
 }
 async function tampilLirik(){
-  lirikId=cur; samakan=false; jeda=0; baris_=[]; aktifIdx=-1;
+  lirikId=cur; jeda=0; baris_=[]; aktifIdx=-1;
   const p=$('panel'), s=allSongs().find(x=>x.id===cur);
   p.className=''; p.replaceChildren();
   if(!s||!pemutar.classList.contains('lirik')){lirikId=null;return}
@@ -659,8 +659,7 @@ async function tampilLirik(){
   if(v){
     baris_=urai(v.t);
     if(baris_.length)for(const b of baris_){b.el=baru(b.isi);b.el.onclick=()=>{
-      if(samakan){v.geser=audio.currentTime-b.w;tulis(kunci(s.id),v);samakan=false;p.classList.remove('samakan')}
-      else{audio.currentTime=Math.max(0,b.w+v.geser+.01);audio.play().catch(()=>{})}
+      audio.currentTime=Math.max(0,b.w+v.geser+.01);audio.play().catch(()=>{})
       jeda=0;aktifIdx=-1;sorot();
     }}
     else{
@@ -668,17 +667,7 @@ async function tampilLirik(){
       v.t.split('\n').forEach(baru);
     }
   }else baru(navigator.onLine?'Lirik tidak ditemukan.':'Lirik belum tersimpan.');
-  const o=document.createElement('div');o.className='opsi';
-  const geser=d=>{v.geser+=d;tulis(kunci(s.id),v);aktifIdx=-1;sorot()};
-  if(s.isBank&&s.artist&&v?.source!=='repo')o.append(btn('Versi lain','Ganti versi lirik',async()=>{
-    const lama=baca(kunci(s.id)), baru=await ambilLirik(s,(lama?.ke||0)+1);
-    if(!baru||baru.t===lama?.t)return pesan('Tidak ada versi lirik lain');
-    tampilLirik();
-  }));
-  if(baris_.length)o.append(btn('Lirik −0,5 dtk','Majukan lirik',()=>geser(-.5)),btn('+0,5 dtk','Mundurkan lirik',()=>geser(.5)),btn('Samakan','Samakan waktu lirik',e=>{
-    samakan=true;p.classList.add('samakan');e.target.textContent='Ketuk baris yang terdengar';
-  }));
-  p.append(o); sorot();
+  sorot();
 }
 function sorot(){
   if(!baris_.length)return;
