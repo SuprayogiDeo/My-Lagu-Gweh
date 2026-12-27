@@ -287,6 +287,7 @@ try {
       [1],
       'A completed left swipe should advance to the next track'
     );
+    await page.waitForTimeout(360);
 
     // Pointer cancellation should spring the cover back without changing tracks.
     await page.mouse.move(centerX, centerY);
@@ -312,6 +313,43 @@ try {
       delete window.__waveraGesturePreviousCur;
       delete window.__waveraGesturePreviousStep;
     });
+
+    // On touch-capable mobile, a system touchcancel at the top of the queue must restore the sheet.
+    if (viewport.name === 'mobile') {
+      const touchCancelTested = await page.evaluate(() => {
+        if (typeof Touch !== 'function' || typeof TouchEvent !== 'function') return false;
+        const footer = document.querySelector('footer');
+        const list = document.querySelector('#daftarAntre');
+        footer.classList.add('penuh','antrean');
+        list.scrollTop = 0;
+        const makeTouch = y => new Touch({
+          identifier: 41, target: list, clientX: 150, clientY: y,
+          screenX: 150, screenY: y, pageX: 150, pageY: y,
+          radiusX: 2, radiusY: 2, rotationAngle: 0, force: 1
+        });
+        const awal = makeTouch(80);
+        list.dispatchEvent(new TouchEvent('touchstart', {
+          bubbles: true, cancelable: true, touches: [awal],
+          targetTouches: [awal], changedTouches: [awal]
+        }));
+        const gerak = makeTouch(105);
+        list.dispatchEvent(new TouchEvent('touchmove', {
+          bubbles: true, cancelable: true, touches: [gerak],
+          targetTouches: [gerak], changedTouches: [gerak]
+        }));
+        list.dispatchEvent(new TouchEvent('touchcancel', {
+          bubbles: true, cancelable: true, touches: [],
+          targetTouches: [], changedTouches: [gerak]
+        }));
+        return true;
+      });
+      if (touchCancelTested) {
+        await page.waitForTimeout(620);
+        assert.equal(await fullPlayer.evaluate(el => el.classList.contains('penuh')), true);
+        assert.equal(await fullPlayer.evaluate(el => el.classList.contains('antrean')), true);
+        await fullPlayer.evaluate(el => el.classList.remove('antrean'));
+      }
+    }
 
     // Verify active shuffle/repeat indicators have no white dot; repeat-one keeps its "1" badge.
     const shuffleButton = page.locator('#acak');
