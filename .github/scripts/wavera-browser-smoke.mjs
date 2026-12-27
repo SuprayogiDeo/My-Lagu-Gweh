@@ -633,7 +633,7 @@ try {
           ]), {status:200,headers:{'Content-Type':'application/json'}});
         }
         if (decodeURIComponent(url.pathname).endsWith('/lirik/Video Pilihan Uji.txt')) {
-          return new Response('[00:00.00]Baris pertama\\n[00:02.00]Baris kedua', {
+          return new Response('[00:00.00]Baris pertama\n[00:02.00]Baris kedua', {
             status:200,headers:{'Content-Type':'text/plain; charset=utf-8'}
           });
         }
