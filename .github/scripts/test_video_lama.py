@@ -83,6 +83,32 @@ class VideoBackfillMatchingTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("judul", reason)
 
+    def test_parses_manual_url_override_with_normalized_song_key(self):
+        overrides = module.parse_overrides([
+            {
+                "artist": "eńau & Ari Lesmana",
+                "title": "Sesi Potret",
+                "youtube_url": "https://youtu.be/abc123",
+            }
+        ])
+        self.assertEqual(
+            overrides[module.kunci("enau and Ari Lesmana", "Sesi-Potret")],
+            "https://youtu.be/abc123",
+        )
+
+    def test_rejects_duplicate_manual_override_for_same_song(self):
+        with self.assertRaises(RuntimeError):
+            module.parse_overrides([
+                {"artist": "Hindia", "title": "Evaluasi", "youtube_url": "https://youtu.be/one"},
+                {"artist": "hindia", "title": "evaluasi", "youtube_url": "https://youtu.be/two"},
+            ])
+
+    def test_rejects_incomplete_manual_override(self):
+        with self.assertRaises(RuntimeError):
+            module.parse_overrides([
+                {"artist": "Hindia", "title": "Evaluasi"}
+            ])
+
     def test_candidate_selection_prefers_matching_result(self):
         entries = [
             {"id": "wrong", "title": "Hindia - Evakuasi", "uploader": "Hindia"},
