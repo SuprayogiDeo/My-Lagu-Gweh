@@ -610,9 +610,7 @@ async function lirikRepo(s){
 async function ambilLirik(s,ke){
   const ada=baca(kunci(s.id)), d=durasi[s.id]||(s.id===cur&&isFinite(audio.duration)?audio.duration:0);
   if(ke===undefined){
-    // Lirik yang benar-benar diedit pengguna tetap dihormati.
-    if(ada?.source==='manual')return ada;
-    // File pemilik aplikasi adalah sumber utama, sebelum cache/hasil otomatis.
+    // File pemilik aplikasi menjadi sumber utama, termasuk di atas cache manual lama.
     try{
       const lokal=await lirikRepo(s);
       if(lokal){
@@ -621,6 +619,10 @@ async function ambilLirik(s,ke){
         tulis(kunci(s.id),v);return v;
       }
     }catch{}
+    // Cache repo tetap dapat dipakai jika jaringan sedang tidak tersedia.
+    if(ada?.source==='repo')return ada;
+    // Lirik manual hanya dipakai untuk lagu yang tidak memiliki file repo.
+    if(ada?.source==='manual')return ada;
     // Kompatibilitas untuk lirik manual versi lama jika tidak ada file repo.
     if(ada?.manual&&!ada?.source)return ada;
     // Versi alternatif hanya bertahan setelah pengguna memilihnya secara eksplisit.
@@ -703,7 +705,7 @@ async function tampilLirik(){
   }else baru(navigator.onLine?'Lirik tidak ditemukan.':'Lirik belum tersimpan.');
   const o=document.createElement('div');o.className='opsi';
   const geser=d=>{v.geser+=d;tulis(kunci(s.id),v);aktifIdx=-1;sorot()};
-  if(s.isBank&&s.artist)o.append(btn('Versi lain','Ganti versi lirik',async()=>{
+  if(s.isBank&&s.artist&&v?.source!=='repo')o.append(btn('Versi lain','Ganti versi lirik',async()=>{
     const lama=baca(kunci(s.id)), baru=await ambilLirik(s,(lama?.ke||0)+1);
     if(!baru||baru.t===lama?.t)return pesan('Tidak ada versi lirik lain');
     tampilLirik();
