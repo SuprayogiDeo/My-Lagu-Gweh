@@ -109,6 +109,12 @@ class VideoBackfillMatchingTests(unittest.TestCase):
                 {"artist": "Hindia", "title": "Evaluasi"}
             ])
 
+    def test_rejects_non_youtube_manual_override_url(self):
+        with self.assertRaises(RuntimeError):
+            module.parse_overrides([
+                {"artist": "Hindia", "title": "Evaluasi", "youtube_url": "https://example.com/video"}
+            ])
+
     def test_candidate_selection_prefers_matching_result(self):
         entries = [
             {"id": "wrong", "title": "Hindia - Evakuasi", "uploader": "Hindia"},
