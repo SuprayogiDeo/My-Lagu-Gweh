@@ -31,10 +31,12 @@ try {
     });
     const pageErrors = [];
     let themeCssStatus = null;
+    let motionCssStatus = null;
 
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('response', response => {
       if (response.url().includes('/wavera.css')) themeCssStatus = response.status();
+      if (response.url().includes('/wavera-motion.css')) motionCssStatus = response.status();
     });
 
     let response = null;
@@ -48,6 +50,7 @@ try {
         if (response && response.ok()) {
           const title = await page.title();
           const themeLink = await page.locator('link[href*="wavera.css"]').count();
+          const motionLink = await page.locator('link[href*="wavera-motion.css"]').count();
           const themeStatus = await page.evaluate(async () => {
             const link = document.querySelector('link[href*="wavera.css"]');
             if (!link) return false;
@@ -62,7 +65,15 @@ try {
               return res.ok && (await res.text()).includes('function animasiMasukHalaman');
             } catch { return false; }
           });
-          if (title === 'WAVERA' && themeLink > 0 && themeStatus && appMotionReady) {
+          const motionReady = await page.evaluate(async () => {
+            const link = document.querySelector('link[href*="wavera-motion.css"]');
+            if (!link) return false;
+            try {
+              const res = await fetch(link.href, { cache: 'no-store' });
+              return res.ok && (await res.text()).includes('--wv-motion-duration:240ms');
+            } catch { return false; }
+          });
+          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && appMotionReady) {
             published = true;
             break;
           }
@@ -85,6 +96,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('nav button').length === 6);
 
     assert.equal(themeCssStatus, 200, 'wavera.css did not load successfully');
+    assert.equal(motionCssStatus, 200, 'wavera-motion.css did not load successfully');
     assert.equal(
       await page.locator('meta[name="theme-color"]').getAttribute('content'),
       '#080B16'
@@ -139,6 +151,7 @@ try {
       themeBackground: await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor),
       tabs: await page.locator('nav button').count(),
       themeCssStatus,
+      motionCssStatus,
       pageErrors: pageErrors.length
     });
 

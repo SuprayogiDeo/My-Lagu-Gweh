@@ -1,0 +1,54 @@
+/* WAVERA — phase 2 motion polish
+   Small, compositor-friendly responses. Existing player gestures and page transitions remain untouched. */
+:root{
+  --wv-motion-duration:240ms;
+  --wv-motion-ease:cubic-bezier(.22,.75,.25,1);
+}
+nav button{
+  transition:background-color var(--wv-motion-duration) var(--wv-motion-ease),
+    color var(--wv-motion-duration) var(--wv-motion-ease),
+    transform 160ms var(--wv-motion-ease);
+}
+nav button:active{transform:scale(.96)}
+#lagu>li:not(.bagian):not(.kepala){
+  transition:background-color 200ms ease,border-color 200ms ease;
+}
+.kartu .sampul img,.kolase .sampul img{
+  transition:transform 420ms var(--wv-motion-ease),filter 320ms ease;
+}
+.jpetak button,.jsampul,.cu-thumb,.cu-next-item,.er{
+  transition:transform 240ms var(--wv-motion-ease),
+    box-shadow 240ms var(--wv-motion-ease),
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+.jhero img{transition:transform 700ms var(--wv-motion-ease)}
+.cu-card{transition:transform 260ms var(--wv-motion-ease)}
+.cu-thumb{box-shadow:0 0 0 1px rgba(214,220,255,.025)}
+.cu-thumb:active{transform:scale(.985)}
+.cu-next-item:active{transform:scale(.99)}
+.er.angkat{transform:scale(1.015)}
+.jpetak button:active{transform:scale(.985)}
+.jsampul{will-change:transform}
+@media(hover:hover) and (pointer:fine){
+  #lagu>li:not(.bagian):not(.kepala):hover{background:rgba(129,117,245,.055)}
+  .kartu:hover .sampul img,.kolase .sampul:hover img{transform:scale(1.045)}
+  .jpetak button:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+  .jhero:hover img{transform:scale(1.012)}
+  .cu-card:hover{transform:translateY(-2px)}
+  .cu-thumb:hover{box-shadow:0 10px 28px rgba(0,0,0,.28)}
+}
+button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
+  outline:2px solid var(--wv-cyan);
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  nav button,#lagu>li:not(.bagian):not(.kepala),
+  .kartu .sampul img,.kolase .sampul img,.jpetak button,.jsampul,
+  .jhero img,.cu-card,.cu-thumb,.cu-next-item,.er{
+    transition:none!important;
+    animation:none!important;
+    transform:none!important;
+    will-change:auto!important;
+  }
+}
