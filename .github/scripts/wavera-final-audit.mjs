@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const read = file => fs.readFileSync(file, 'utf8');
+const exists = file => fs.existsSync(path.resolve(file));
+
+const html = read('index.html');
+const manifest = JSON.parse(read('manifest.json'));
+const bank = JSON.parse(read('bank.json'));
+const sw = read('sw.js');
+const app = read('app.js');
+const player = read('tampilan.js');
+const motion = read('wavera-motion.css');
+const cutube = read('cutube.js');
+
+assert.equal(manifest.name, 'WAVERA', 'PWA name should match the app identity');
+assert.equal(manifest.short_name, 'WAVERA');
+assert.equal(manifest.start_url, './');
+assert.equal(manifest.scope, './');
+assert.equal(manifest.theme_color, '#080B16');
+assert.equal(manifest.background_color, '#080B16');
+
+const viewport = html.match(/<meta\s+name=["']viewport["']\s+content=["']([^"']+)["']/i)?.[1] || '';
+assert(viewport.includes('width=device-width') && viewport.includes('initial-scale=1'), 'Responsive viewport metadata is missing');
+assert(!/user-scalable\s*=\s*no|max(?:imum)?-scale\s*=\s*1(?:\D|$)/i.test(viewport), 'User zoom must remain available');
+
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+assert.deepEqual(duplicates, [], 'Static HTML contains duplicate IDs');
+
+const requiredIds = [
+  'judulTab', 'lagu', 'cutubeRoot', 'besar', 'kini', 'artis',
+  'play', 'prev', 'next', 'acak', 'ulang', 'geser',
+  'tbLirik', 'tbAntre', 'antrean', 'daftarAntre', 'panel', 'pesan'
+];
+for (const id of requiredIds) assert(ids.includes(id), 'Missing required UI element: #' + id);
+
+const localRefs = [...html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)]
+  .map(match => match[1])
+  .filter(ref => !/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(ref))
+  .map(ref => decodeURIComponent(ref.split(/[?#]/)[0].replace(/^\.\//, '')));
+for (const ref of localRefs) {
+  if (ref) assert(exists(ref), 'HTML references a missing local asset: ' + ref);
+}
+
+const jsOrder = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
+assert.deepEqual(
+  jsOrder,
+  ['app.js', 'animasi.js', 'tampilan.js', 'playlist.js', 'jelajah.js', 'cutube.js'],
+  'Application script load order changed unexpectedly'
+);
+
+const cacheMatch = sw.match(/const C=['"]([^'"]+)['"][\s\S]*?\bF=\[([\s\S]*?)\];/);
+assert(cacheMatch, 'Cannot parse service-worker cache version and precache list');
+const cacheVersion = cacheMatch[1];
+assert(/^wavera-v\d+$/.test(cacheVersion), 'Unexpected service-worker cache key: ' + cacheVersion);
+const precache = [...cacheMatch[2].matchAll(/['"]([^'"]+)['"]/g)].map(match => match[1]);
+assert(precache.includes('index.html') && precache.includes('manifest.json') && precache.includes('bank.json'), 'Core PWA documents are missing from precache');
+for (const file of precache.filter(file => file !== './')) {
+  assert(exists(file), 'Service worker precaches a missing file: ' + file);
+}
+for (const file of [
+  'app.js', 'animasi.js', 'tampilan.js', 'playlist.js', 'jelajah.js', 'cutube.js',
+  'tampilan.css', 'playlist.css', 'jelajah.css', 'cutube.css', 'wavera.css',
+  'wavera-motion.css', 'manifest.json', 'bank.json', 'icon-192.png', 'icon-512.png'
+]) assert(precache.includes(file), 'Required runtime asset is not precached: ' + file);
+
+for (const icon of manifest.icons || []) {
+  assert(exists(icon.src), 'Manifest icon is missing: ' + icon.src);
+  const image = fs.readFileSync(icon.src);
+  assert(image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'Invalid PNG icon: ' + icon.src);
+  const width = image.readUInt32BE(16);
+  const height = image.readUInt32BE(20);
+  assert.equal(width, Number(icon.sizes.split('x')[0]), 'Unexpected icon width: ' + icon.src);
+  assert.equal(height, Number(icon.sizes.split('x')[1]), 'Unexpected icon height: ' + icon.src);
+}
+
+assert(Array.isArray(bank) && bank.length > 0, 'Song bank should be a non-empty array');
+const songUrls = new Set();
+for (const [index, song] of bank.entries()) {
+  assert(typeof song.title === 'string' && song.title.trim(), 'Song ' + index + ' has no title');
+  assert(typeof song.url === 'string' && song.url.trim(), 'Song ' + index + ' has no audio URL');
+  assert(!songUrls.has(song.url), 'Duplicate song URL: ' + song.url);
+  songUrls.add(song.url);
+}
+
+const cssFiles = [
+  'tampilan.css', 'playlist.css', 'jelajah.css',
+  'cutube.css', 'wavera.css', 'wavera-motion.css'
+];
+for (const file of cssFiles) {
+  const css = read(file);
+  assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, 'Unbalanced CSS blocks: ' + file);
+}
+for (const file of ['tampilan.css', 'cutube.css', 'wavera-motion.css']) {
+  assert(read(file).includes('prefers-reduced-motion'), 'Reduced-motion support missing: ' + file);
+}
+
+assert(app.includes("audio.addEventListener('play'") && app.includes("audio.addEventListener('pause'"), 'Audio play/pause lifecycle handlers are missing');
+assert(app.includes("audio.onended") && app.includes("audio.ontimeupdate"), 'Playback progress/end handlers are missing');
+assert(app.includes("setActionHandler('nexttrack'") && app.includes("setActionHandler('previoustrack'"), 'Media Session track handlers are missing');
+assert(player.includes('function statusPutar(status)') && player.includes("audio.addEventListener('waiting'") && player.includes("audio.addEventListener('playing'"), 'Accessible playback status synchronization is missing');
+assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
+assert(cutube.includes("'Segera Hadir'") && cutube.includes('CuTube akan segera hadir.'), 'CuTube upcoming state copy is missing');
+assert(sw.includes("caches.match('index.html')"), 'Offline navigation fallback is missing');
+
+console.log('WAVERA final structural audit passed.');
+console.log(JSON.stringify({
+  cacheVersion,
+  htmlIds: ids.length,
+  localHtmlAssets: localRefs.length,
+  precachedFiles: precache.length,
+  manifestIcons: manifest.icons.length,
+  catalogSongs: bank.length,
+  cssFiles: cssFiles.length,
+  responsiveZoom: 'enabled'
+}, null, 2));
