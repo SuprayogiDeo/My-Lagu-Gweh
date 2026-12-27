@@ -144,7 +144,7 @@ assert(app.includes("audio.onended") && app.includes("audio.ontimeupdate"), 'Pla
 assert(app.includes("setActionHandler('nexttrack'") && app.includes("setActionHandler('previoustrack'"), 'Media Session track handlers are missing');
 assert(player.includes('function statusPutar(status)') && player.includes("audio.addEventListener('waiting'") && player.includes("audio.addEventListener('playing'"), 'Accessible playback status synchronization is missing');
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
-assert(cutube.includes("'Segera Hadir'") && cutube.includes('CuTube akan segera hadir.'), 'CuTube upcoming state copy is missing');
+assert(cutube.includes('Ruang untuk video musikmu.') && cutube.includes('gdrive_id') && cutube.includes('Bagaimana cara menambahkan video?'), 'CuTube discovery empty state and video-source guidance are missing');
 assert(sw.includes("caches.match('index.html')"), 'Offline navigation fallback is missing');
 assert(app.includes('function buka(v){') && app.includes('view=v;') && app.includes('render();'), 'Tab navigation must render the selected tab directly');
 assert(!app.includes('document.startViewTransition(') && !app.includes('animasiMasukHalaman('), 'Tab navigation must not trigger page transitions or entrance animations');
