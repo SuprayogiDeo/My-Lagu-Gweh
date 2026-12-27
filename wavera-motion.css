@@ -5,6 +5,7 @@
   --wv-seekbar-thumb-size:12px;
   --wv-seekbar-thumb-mode:size;
   --wv-seekbar-thumb-ready:opacity-reset;
+  --wv-volume-accent:purple;
   --wv-motion-ease:cubic-bezier(.22,.75,.25,1);
 }
 nav button{
@@ -117,6 +118,9 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
   background:transparent;
   padding:0;
   height:28px;
+}
+footer.penuh #volume{
+  accent-color:var(--wv-purple);
 }
 #volume:focus-visible{
   outline:2px solid var(--wv-cyan);
