@@ -45,7 +45,7 @@ for (const ref of localRefs) {
   if (ref) assert(exists(ref), 'HTML references a missing local asset: ' + ref);
 }
 
-const jsOrder = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
+const jsOrder = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1].split(/[?#]/)[0]);
 assert.deepEqual(
   jsOrder,
   ['app.js', 'animasi.js', 'tampilan.js', 'playlist.js', 'jelajah.js', 'cutube.js'],
@@ -57,15 +57,20 @@ assert(cacheMatch, 'Cannot parse service-worker cache version and precache list'
 const cacheVersion = cacheMatch[1];
 assert(/^wavera-v\d+$/.test(cacheVersion), 'Unexpected service-worker cache key: ' + cacheVersion);
 const precache = [...cacheMatch[2].matchAll(/['"]([^'"]+)['"]/g)].map(match => match[1]);
-assert(precache.includes('index.html') && precache.includes('manifest.json') && precache.includes('bank.json'), 'Core PWA documents are missing from precache');
+const precachePaths = precache.map(file => file.split(/[?#]/)[0]);
+const appScriptVersion = html.match(/<script\b[^>]*\bsrc=["']app\.js\?v=(\d+)["']/i)?.[1] || '';
+assert(appScriptVersion, 'The application script must use an explicit cache-busting version');
+assert.equal(appScriptVersion, cacheVersion.match(/(\d+)$/)?.[1], 'Application script and service-worker cache versions must match');
+assert(precache.includes('app.js?v=' + appScriptVersion), 'Versioned application script is missing from the PWA precache');
+assert(precachePaths.includes('index.html') && precachePaths.includes('manifest.json') && precachePaths.includes('bank.json'), 'Core PWA documents are missing from precache');
 for (const file of precache.filter(file => file !== './')) {
-  assert(exists(file), 'Service worker precaches a missing file: ' + file);
+  assert(exists(file.split(/[?#]/)[0]), 'Service worker precaches a missing file: ' + file);
 }
 for (const file of [
   'app.js', 'animasi.js', 'tampilan.js', 'playlist.js', 'jelajah.js', 'cutube.js',
   'tampilan.css', 'playlist.css', 'jelajah.css', 'cutube.css', 'wavera.css',
   'wavera-motion.css', 'manifest.json', 'bank.json', 'icon-192.png', 'icon-512.png'
-]) assert(precache.includes(file), 'Required runtime asset is not precached: ' + file);
+]) assert(precachePaths.includes(file), 'Required runtime asset is not precached: ' + file);
 
 for (const icon of manifest.icons || []) {
   assert(exists(icon.src), 'Manifest icon is missing: ' + icon.src);
@@ -89,6 +94,13 @@ for (const file of lyricFiles) {
 }
 const whut = read('lirik/Aisha Retno - WHUT (Lyrics).txt');
 assert((whut.match(/\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/g) || []).length > 0, 'WHUT should retain its existing synchronized LRC timestamps');
+const lights = read('lirik/Tom Rosenthal - Lights Are On.txt');
+const lightsLines = [...lights.matchAll(/^\[(\d{2}):(\d{2}\.\d{2})\]\s+(.+)$/gm)];
+assert.equal(lightsLines.length, 20, 'Lights Are On should contain all 20 user-synchronized lyric lines');
+const lightsTimes = lightsLines.map(match => Number(match[1]) * 60 + Number(match[2]));
+assert(lightsTimes.every((time, index) => index === 0 || time > lightsTimes[index - 1]), 'Lights Are On timestamps must be strictly increasing');
+assert.equal(lightsLines[0][1] + ':' + lightsLines[0][2], '00:25.53', 'Lights Are On first timestamp changed');
+assert.equal(lightsLines.at(-1)[1] + ':' + lightsLines.at(-1)[2], '03:09.42', 'Lights Are On last timestamp changed');
 assert(app.includes('Tom Rosenthal - Home (Cover).txt'), 'Home repository lyric filename mapping is missing');
 assert(app.includes("source:'repo'"), 'Repository lyrics must be marked as the primary lyric source');
 const repoCheck = app.indexOf('const lokal=await lirikRepo(s);');
