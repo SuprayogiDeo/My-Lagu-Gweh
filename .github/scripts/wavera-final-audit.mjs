@@ -15,6 +15,16 @@ const jelajah = read('jelajah.js');
 const motion = read('wavera-motion.css');
 const theme = read('wavera.css');
 const cutube = read('cutube.js');
+const videoCatalog = JSON.parse(read('video.json'));
+const backfill = read('video_lama.py');
+assert(Array.isArray(videoCatalog), 'CuTube video catalog must be an array');
+assert(videoCatalog.every(v => v && v.youtube_id && v.gdrive_id), 'Every published CuTube video must have YouTube and Google Drive IDs');
+const videoPairs = videoCatalog.map(v => (v.artist || '').trim().toLowerCase() + '|' + (v.title || '').trim().toLowerCase());
+assert.equal(new Set(videoPairs).size, videoPairs.length, 'CuTube catalog must not contain duplicate artist/title pairs');
+assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search must show useful content before a query is typed');
+assert(cutube.includes('cu-player-loading') && cutube.includes('Buka di Drive') && cutube.includes('18000'), 'CuTube player must provide loading, retry, and Drive fallback states');
+assert(backfill.includes('continuedl') && backfill.includes('upload_pending') && backfill.includes('needs_review'), 'Legacy video backfill must resume downloads, preserve upload-pending files, and report uncertain search matches');
+assert(!backfill.includes('for sisa in FOLDER.iterdir()') && !backfill.includes('BATAS_GAGAL'), 'Legacy video backfill must never clear all temporary files or stop after consecutive per-track failures');
 
 assert.equal(manifest.name, 'WAVERA', 'PWA name should match the app identity');
 assert.equal(manifest.short_name, 'WAVERA');
@@ -153,6 +163,8 @@ assert(app.includes("setActionHandler('nexttrack'") && app.includes("setActionHa
 assert(player.includes('function statusPutar(status)') && player.includes("audio.addEventListener('waiting'") && player.includes("audio.addEventListener('playing'"), 'Accessible playback status synchronization is missing');
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
 assert(cutube.includes('Ruang untuk video musikmu.') && !cutube.includes('CuTube sudah siap') && !cutube.includes('cu-add-guide'), 'CuTube empty state should contain only its concise title');
+assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search should not open to a blank state');
+assert(cutube.includes('cu-player-loading') && cutube.includes('Buka di Drive'), 'CuTube player loading and recovery UI is missing');
 assert(cutube.includes("HISTORY_KEY='wavera-cutube-history-v1'") && cutube.includes('function readVideoHistory(videos)') && cutube.includes("text('h2','','Lanjutkan Menonton')"), 'CuTube watch history should persist and render conditionally');
 assert(cutube.includes('const featuredSong=videos[0]') && cutube.includes('cu-featured-media'), 'CuTube Discovery should automatically select a static featured video');
 assert(cssFiles.includes('cutube.css') && read('cutube.css').includes('body.cu-active nav{') && read('cutube.css').includes('flex-direction:row!important') && read('cutube.css').includes('left:10px!important') && read('cutube.css').includes('right:10px!important') && read('cutube.css').includes('bottom:env(safe-area-inset-bottom)!important'), 'CuTube must override WAVERA desktop sidebar rules and keep a bottom tab bar');
