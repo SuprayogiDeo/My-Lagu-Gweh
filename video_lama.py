@@ -9,6 +9,7 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import shutil
 import subprocess
 import time
 import unicodedata
@@ -196,7 +197,11 @@ def cari_sidecar(artis: str, judul: str) -> tuple[Path, dict] | tuple[None, None
 
 
 def buat_opsi_download() -> dict:
+    ffmpeg = shutil.which("ffmpeg") or (str(ROOT / "ffmpeg.exe") if (ROOT / "ffmpeg.exe").is_file() else None)
+    if not ffmpeg:
+        raise RuntimeError("FFmpeg tidak ditemukan. Instal FFmpeg dan pastikan ffmpeg bisa dipanggil dari PATH, atau letakkan ffmpeg.exe di folder repository.")
     return {
+        "ffmpeg_location": ffmpeg,
         "format": isi_bank.FORMAT_VIDEO,
         "merge_output_format": "mp4",
         "noplaylist": True,
