@@ -134,7 +134,7 @@ footer.penuh #volume{
 }
 
 /* Phase 4 — native page transitions with a lightweight fallback in app.js. */
-:root{--wv-page-transition:api-v1}
+:root{--wv-page-transition:api-v1;--wv-panel-queue:latest-action}
 .vt-halaman #judulTab{view-transition-name:wavera-tab-title}
 .vt-halaman #lagu{view-transition-name:wavera-tab-content}
 .vt-halaman #cutubeRoot:not([hidden]){view-transition-name:wavera-cutube-content}

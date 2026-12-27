@@ -87,6 +87,7 @@ try {
               const volumeRule = volumeEnd < 0 ? '' : source.slice(volumeStart, volumeEnd + 1);
               return res.ok
                 && source.includes('--wv-page-transition:api-v1')
+                && source.includes('--wv-panel-queue:latest-action')
                 && source.includes('--wv-seekbar-thumb-ready:opacity-reset;')
                 && source.includes('--wv-volume-accent:purple;')
                 && volumeRule.includes('accent-color:var(--wv-purple);')
@@ -98,7 +99,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v80'");
+              return res.ok && (await res.text()).includes("const C='wavera-v81'");
             } catch { return false; }
           });
           if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady) {
@@ -165,6 +166,30 @@ try {
     );
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+    // Rapid tab taps must settle on the last requested destination without leaving a transition lock.
+    const rapidBefore = await page.evaluate(() => window.__waveraViewTransitions);
+    await page.evaluate(() => {
+      document.querySelector('nav button[data-tab="favorit"]').click();
+      document.querySelector('nav button[data-tab="playlist"]').click();
+      document.querySelector('nav button[data-tab="cari"]').click();
+    });
+    await page.waitForFunction(() =>
+      document.querySelector('#judulTab')?.textContent === 'Cari'
+      && !document.querySelector('#cari')?.hidden
+    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+    if (transitionApi) {
+      assert(
+        await page.evaluate(() => window.__waveraViewTransitions) > rapidBefore,
+        'Rapid navigation should still start a View Transition'
+      );
+    }
+
+    // Browser Back returns to the library home and must also release the transition lock.
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Beranda');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+
     // Verify lyrics and queue panels switch smoothly and expose their toggle state.
     const fullPlayer = page.locator('footer');
     await fullPlayer.evaluate(el => el.classList.add('penuh'));
@@ -196,6 +221,19 @@ try {
     await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
     await lyricsButton.click();
     await page.waitForFunction(() => !document.querySelector('footer')?.classList.contains('lirik'));
+    await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'false');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
+
+    // Two fast taps are both honored: open then close the lyrics panel.
+    await page.evaluate(() => {
+      const button = document.querySelector('#tbLirik');
+      button.click();
+      button.click();
+    });
+    await page.waitForFunction(() =>
+      !document.querySelector('footer')?.classList.contains('lirik')
+      && !document.querySelector('footer')?.classList.contains('antrean')
+    );
     await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'false');
     await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
 

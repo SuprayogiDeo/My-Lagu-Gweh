@@ -80,12 +80,23 @@ pemutar.addEventListener('click',e=>{
 // ---- perpindahan halus: sampul, judul, dan tombol meluncur dari posisi lama ke posisi baru ----
 const LENTUR=CSS.supports('animation-timing-function','linear(0, 1)')
   ?'linear(0,.03 2%,.17 7%,.45 14%,.69 22%,.85 31%,.94 42%,.98 55%,1)':'cubic-bezier(.32,.72,0,1)';
-let sedangPindah=false;
+let sedangPindah=false, antreanHalus=[];
+function prosesAntreanHalus(){
+  if(sedangPindah||!antreanHalus.length)return;
+  const berikut=antreanHalus.shift();
+  halus(berikut.jenis,berikut.ubah);
+  if(!sedangPindah)prosesAntreanHalus();
+}
 function halus(jenis,ubah){
+  // Simpan ketukan selama transisi berjalan, lalu jalankan berurutan agar aksi terakhir tidak hilang.
+  if(sedangPindah){antreanHalus.push({jenis,ubah});return}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return ubah();
-  if(sedangPindah)return;
   const akar=document.documentElement, panelBesar=[$('panel'),$('antrean')];
   const bagian=()=>[$('besar'),pemutar.querySelector('.info'),$('bawah')];
+  const selesai=()=>{
+    akar.classList.remove(jenis);sedangPindah=false;
+    prosesAntreanHalus();
+  };
   const ganti=()=>{
     const awal=bagian().map(e=>e.getBoundingClientRect());
     akar.classList.add(jenis); ubah();
@@ -101,7 +112,7 @@ function halus(jenis,ubah){
     for(const e of panelBesar)if(e.offsetHeight)e.animate([{opacity:0,translate:'0 36px'},{opacity:1,translate:'0 0'}],{duration:520,easing:LENTUR});
     // riwayat tombol "kembali" dicatat setelah tampilan baru terpasang
     for(let n=history.state?.n||0;n<lapisan()+1;)history.pushState({n:++n},'');
-    setTimeout(()=>{akar.classList.remove(jenis);sedangPindah=false},540);
+    setTimeout(selesai,540);
   };
   sedangPindah=true;
   // isi lama (lirik/antrean) memudar singkat dulu, tidak hilang mendadak
