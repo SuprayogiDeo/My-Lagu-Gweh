@@ -449,7 +449,10 @@
       },80);
     }
     iframe.addEventListener('load',()=>{
-      if(iframe.src==='about:blank')return;
+      // Ignore the temporary about:blank navigation used before retrying Drive.
+      try{
+        if(iframe.contentWindow.location.href==='about:blank')return;
+      }catch{}
       window.clearTimeout(loadTimer);
       frame.setAttribute('aria-busy','false');
       iframe.style.pointerEvents='auto';
