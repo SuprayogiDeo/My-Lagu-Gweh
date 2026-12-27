@@ -132,8 +132,20 @@
     const main=text('div','cu-main');
     layout.append(side,main);page.append(layout);
 
+    const pageHeading=text('header','cu-page-heading');
+    const headingCopy=text('div','cu-page-heading-copy');
+    headingCopy.append(text('h2','','Perpustakaan video'),
+      text('p','','Video yang tersimpan di CuTube.'));
+    const headingCount=text('span','cu-page-count',videos.length+' video');
+    pageHeading.append(headingCopy,headingCount);
+    main.append(pageHeading);
+
     const chips=text('div','cu-chips');
-    Object.keys(CHIPS).forEach(label=>chips.append(button(label,'cu-chip',()=>{chip=label;draw(true)})));
+    Object.keys(CHIPS).forEach(label=>{
+      const b=button(label,'cu-chip',()=>{chip=label;draw(true)});
+      if(label!=='Semua'&&!videos.some(CHIPS[label]))b.disabled=true;
+      chips.append(b);
+    });
     main.append(chips);
     if(videos.length&&!navigator.onLine){
       const offline=text('div','cu-offline');
@@ -155,10 +167,16 @@
     }
     featureMedia.append(text('span','cu-feature-play','▶'));
     const featureInfo=text('div','cu-feature-info');
-    const explore=button('Jelajahi video','cu-feature-cta',()=>scrollToEl(collection));
-    featureInfo.append(text('span','cu-feature-kicker','PILIHAN UNTUKMU'),
-      text('h2','','Temukan video musikmu.'),
-      text('p','','Jelajahi koleksi video dan nikmati pengalaman menonton di CuTube.'),explore);
+    featureInfo.append(text('span','cu-feature-kicker','VIDEO PILIHAN'));
+    if(featuredSong){
+      featureInfo.append(text('h2','cu-feature-title',featuredSong.title||'Tanpa judul'),
+        text('p','cu-feature-artist',featuredSong.artist||'Artis tidak diketahui'));
+      const featureMeta=text('div','cu-feature-meta');
+      featureMeta.append(text('span','',safeDuration(featuredSong.video_duration)),
+        text('i','cu-feature-dot'),text('span','','Dari koleksi kamu'));
+      featureInfo.append(featureMeta);
+      featureInfo.append(button('Tonton video','cu-feature-cta',()=>openVideo(featuredSong)));
+    }
     featured.append(featureMedia,featureInfo);main.append(featured);
 
     const recentSongs=readVideoHistory(videos);
@@ -194,12 +212,15 @@
       const base=mode==='history'?recentSongs:videos;
       const found=base.filter(CHIPS[chip]).filter(song=>(String(song.title||'')+' '+String(song.artist||'')).toLocaleLowerCase('id').includes(q));
       const home=mode==='home'&&chip==='Semua'&&!q;
-      featured.hidden=!home;
+      pageHeading.hidden=!videos.length;
+      chips.hidden=!videos.length;
+      featured.hidden=!home||!videos.length;
       if(historySection)historySection.hidden=!home||!recentSongs.length;
       chips.querySelectorAll('.cu-chip').forEach(b=>{const on=b.textContent===chip;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',on)});
       side.querySelectorAll('.cu-side-item').forEach(b=>b.classList.toggle('is-active',b.dataset.key===mode));
       sectionTitle.textContent=q?'Hasil pencarian':mode==='history'?'Riwayat':mode==='collection'?'Koleksi video':'Video untukmu';
       count.textContent=found.length+' video';
+      headingCount.textContent=videos.length+' video';
       grid.replaceChildren();
       if(!videos.length){
         const empty=text('div','cu-discovery-empty cu-empty-copy');
