@@ -1,0 +1,79 @@
+import importlib.util
+import sys
+import types
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+fake_yt = types.ModuleType("yt_dlp")
+fake_yt.YoutubeDL = object
+sys.modules["yt_dlp"] = fake_yt
+
+fake_bank = types.ModuleType("isi_bank")
+fake_bank.ROOT = ROOT
+fake_bank.FOLDER_VIDEO = ROOT / "temp_video"
+fake_bank.FORMAT_VIDEO = "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]"
+fake_bank.muat_video = lambda: []
+fake_bank.simpan_video = lambda _data: None
+fake_bank.unggah_video = lambda *_args: "drive-id"
+sys.modules["isi_bank"] = fake_bank
+
+spec = importlib.util.spec_from_file_location("video_lama", ROOT / "video_lama.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+class VideoBackfillMatchingTests(unittest.TestCase):
+    def test_normalizes_unicode_and_punctuation(self):
+        self.assertEqual(module.normalisasi("eńau & Ari Lesmana"), "enau and ari lesmana")
+        self.assertEqual(module.kunci("Hindia", "Satu-Bulan"), module.kunci("hindia", "Satu Bulan"))
+
+    def test_accepts_exact_title_and_artist(self):
+        ok, score, reason = module.cocok_kandidat(
+            "Hindia",
+            "Evaluasi",
+            {"title": "Hindia - Evaluasi (Official Music Video)", "uploader": "Hindia"},
+        )
+        self.assertTrue(ok)
+        self.assertGreaterEqual(score, 0.9)
+        self.assertIn("cocok", reason)
+
+    def test_rejects_similar_but_different_title(self):
+        ok, _, reason = module.cocok_kandidat(
+            "Hindia",
+            "Evaluasi",
+            {"title": "Hindia - Evakuasi (Official Video)", "uploader": "Hindia"},
+        )
+        self.assertFalse(ok)
+        self.assertIn("judul", reason)
+
+    def test_rejects_exact_title_from_wrong_artist(self):
+        ok, _, reason = module.cocok_kandidat(
+            "wave to earth",
+            "love.",
+            {"title": "LOVE (Official Audio)", "uploader": "Keyshia Cole", "channel": "Keyshia Cole"},
+        )
+        self.assertFalse(ok)
+        self.assertEqual(reason, "identitas artis tidak cocok")
+
+    def test_accepts_one_member_of_multiple_artist_credit(self):
+        ok, _, _ = module.cocok_kandidat(
+            "Daniel Caesar, H.E.R.",
+            "Best Part",
+            {"title": "Best Part feat. H.E.R.", "uploader": "Daniel Caesar"},
+        )
+        self.assertTrue(ok)
+
+    def test_candidate_selection_prefers_matching_result(self):
+        entries = [
+            {"id": "wrong", "title": "Hindia - Evakuasi", "uploader": "Hindia"},
+            {"id": "right", "title": "Hindia - Evaluasi (Lyrics)", "uploader": "Hindia"},
+        ]
+        chosen, report = module.pilih_kandidat("Hindia", "Evaluasi", entries)
+        self.assertEqual(chosen["id"], "right")
+        self.assertTrue(report[0]["accepted"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
