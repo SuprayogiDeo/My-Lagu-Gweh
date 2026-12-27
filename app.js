@@ -275,7 +275,7 @@ function render(){
     document.body.classList.add('cu-active');
     const root=$('cutubeRoot'); if(root)root.hidden=false;
     document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='cutube'));
-    if(window.renderCuTube)window.renderCuTube();
+    if(window.renderCuTube&&!root?.firstChild)window.renderCuTube(); // jangan bangun ulang: pencarian & video tetap jalan
     return;
   }
   if(window.closeCuTube)window.closeCuTube();
@@ -555,6 +555,7 @@ addEventListener('click',()=>setTimeout(()=>{
 }));
 addEventListener('popstate',e=>{
   if(window.jelajahKembali?.(e))return;
+  if(window.cuTubeKembali?.())return;
   if($('menu').open)$('menu').close();
   else if(pemutar.classList.contains('penuh')&&pemutar.classList.contains('antrean'))pemutar.classList.remove('antrean');
   else if(pemutar.classList.contains('penuh')){tutupPemutar();if(window.geserIOS)lembarTurun?.beres?.()} // iPhone: geser-kembali sudah beranimasi

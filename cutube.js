@@ -20,6 +20,11 @@
   const HISTORY_KEY='wavera-cutube-history-v1';
   let selected=null, search='';
   let chip='Semua', mode='home';
+  const CARI_KEY='wavera-cutube-cari-v1';
+  let kembaliCari=null;
+  const layarHP=()=>matchMedia('(max-width:899px)').matches;
+  const bacaCari=()=>{try{const x=JSON.parse(localStorage.getItem(CARI_KEY)||'[]');return Array.isArray(x)?x.filter(v=>typeof v==='string'):[]}catch{return []}};
+  const ingatCari=q=>{try{localStorage.setItem(CARI_KEY,JSON.stringify([q,...bacaCari().filter(v=>v!==q)].slice(0,10)))}catch{}};
   const isCover=s=>/\bcover\b/i.test(s.title||''), isAcoustic=s=>/akustik|acoustic/i.test(s.title||'');
   const CHIPS={
     Semua:()=>true,
@@ -56,6 +61,7 @@
     const host=root();
     if(!host)return;
     host.hidden=false;host.replaceChildren();
+    kembaliCari=null;document.body.classList.remove('cu-cari');
     const videos=allVideos();
     if(selected)renderWatch(host,videos);
     else renderCatalog(host,videos);
@@ -95,8 +101,16 @@
     searchBox.append(text('span','cu-search-icon','⌕'));
     const input=text('input');input.type='search';input.placeholder='Cari video…';
     input.value=search;input.setAttribute('aria-label','Telusuri video');
-    searchBox.append(input);topbar.append(brand,searchBox);
-    page.append(topbar);
+    input.enterKeyHint='search';input.autocomplete='off';
+    searchBox.append(input);
+    const back=button('','cu-cari-back',()=>{
+      if(page.classList.contains('cu-mencari')){input.value=search;tutupCari()}
+      else{search=input.value='';page.classList.remove('cu-hasil');draw(true)}
+    });
+    back.setAttribute('aria-label','Kembali');
+    topbar.append(brand,back,searchBox);
+    const saran=text('div','cu-saran');
+    page.append(topbar,saran);
 
     const layout=text('div','cu-layout');
     const side=text('div','cu-side');side.setAttribute('role','group');side.setAttribute('aria-label','Menu CuTube');
@@ -184,7 +198,55 @@
       }else found.forEach(song=>grid.append(videoCard(song)));
       if(animate){main.classList.remove('cu-masuk');void main.offsetWidth;main.classList.add('cu-masuk')}
     }
-    input.addEventListener('input',()=>{search=input.value;draw(false)});
+    const cocok=q=>videos.filter(v=>(String(v.title||'')+' '+String(v.artist||'')).toLocaleLowerCase('id').includes(q.toLocaleLowerCase('id')));
+    function gambarSaran(){
+      const q=input.value.trim(), kecil=q.toLocaleLowerCase('id');
+      const lama=bacaCari().filter(v=>v.toLocaleLowerCase('id').includes(kecil)).map(v=>[v,true]);
+      const baru=q?cocok(q).map(v=>[v.title||'',false]).filter(([t])=>!lama.some(([v])=>v===t)):[];
+      saran.replaceChildren(...[...lama,...baru].slice(0,10).map(([v,riwayat])=>{
+        const row=text('div','cu-saran-baris');
+        const pilih=button('','cu-saran-pilih',()=>jalankanCari(v));
+        const ikon=text('span','cu-saran-ikon'+(riwayat?'':' cu-ikon-cari'),riwayat?'◷':'');ikon.setAttribute('aria-hidden','true');
+        pilih.append(ikon,text('span','cu-saran-teks',v));
+        const video=cocok(v)[0];
+        if(video){
+          const img=text('img');img.alt='';img.loading='lazy';img.src=driveThumbnail(video.gdrive_id);
+          img.onerror=()=>img.remove();pilih.append(img);
+        }
+        const isi=button('↖\uFE0E','cu-saran-isi',()=>{input.value=v;input.focus();gambarSaran()});
+        isi.setAttribute('aria-label','Isi kotak pencarian dengan '+v);
+        row.append(pilih,isi);
+        row.addEventListener('pointerdown',e=>e.preventDefault()); // keyboard tetap terbuka
+        return row;
+      }));
+    }
+    function bukaCari(){
+      if(!layarHP())return;
+      page.classList.add('cu-mencari');document.body.classList.add('cu-cari');
+      window.scrollTo(0,0);gambarSaran();
+    }
+    function tutupCari(){
+      page.classList.remove('cu-mencari');document.body.classList.remove('cu-cari');input.blur();
+    }
+    function jalankanCari(v){
+      const q=v.trim();
+      search=input.value=q;
+      if(q)ingatCari(q);
+      page.classList.toggle('cu-hasil',!!q);
+      tutupCari();draw(true);
+    }
+    kembaliCari=()=>{
+      if(!page.isConnected||!layarHP())return false;
+      if(!page.classList.contains('cu-mencari')&&!page.classList.contains('cu-hasil'))return false;
+      back.click();return true;
+    };
+    page.classList.toggle('cu-hasil',!!search);
+    input.addEventListener('focus',bukaCari);
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();jalankanCari(input.value)}});
+    input.addEventListener('input',()=>{
+      if(page.classList.contains('cu-mencari'))gambarSaran();
+      else{search=input.value;draw(false)}
+    });
     draw(false);host.append(page);
   }
 
@@ -307,8 +369,10 @@
   window.openCuTubeVideo=openVideo;
   window.cuTubeSetVideos=list=>{pakaiDaftar(list);renderCuTube()};
   window.cuTubeVideoActive=()=>!!selected;
+  window.cuTubeKembali=()=>!!kembaliCari?.();
   window.closeCuTube=()=>{
     selected=null;
+    kembaliCari=null;document.body.classList.remove('cu-cari');
     const host=root();if(host)host.replaceChildren();
   };
   muatVideo();
