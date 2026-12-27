@@ -215,6 +215,7 @@
       pageHeading.hidden=!videos.length;
       chips.hidden=!videos.length;
       featured.hidden=!home||!videos.length;
+      head.hidden=!videos.length;
       if(historySection)historySection.hidden=!home||!recentSongs.length;
       chips.querySelectorAll('.cu-chip').forEach(b=>{const on=b.textContent===chip;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',on)});
       side.querySelectorAll('.cu-side-item').forEach(b=>b.classList.toggle('is-active',b.dataset.key===mode));
