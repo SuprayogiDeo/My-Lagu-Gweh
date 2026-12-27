@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import time
 import unicodedata
 import urllib.parse
@@ -35,6 +36,82 @@ def simpan_ke_gudang(rel_mp3):
     os.remove(rel_mp3)
     print("SEMUA GUDANG PENUH, lagu dilewati:", nama)
     return None
+
+# Video lagu baru: MP4 diunduh sekali, MP3-nya dibuat dari situ, lalu MP4 diunggah ke Drive (CuTube).
+# MP4 yang belum terunggah menunggu di sini dan dicoba lagi pada proses berikutnya.
+FOLDER_VIDEO_LAGU = os.path.join("temp_video", "lagu")
+FILE_VIDEO = "video.json"
+
+def unduh_video(query, nama_aman, rel_mp3):
+    """Unduh MP4 lalu buat MP3 darinya. False bila gagal (lagu diunduh audio saja)."""
+    ffmpeg = shutil.which("ffmpeg") or ("ffmpeg.exe" if os.path.isfile("ffmpeg.exe") else None)
+    if not ffmpeg:
+        print("FFmpeg tidak ditemukan, video dilewati.")
+        return False
+    os.makedirs(FOLDER_VIDEO_LAGU, exist_ok=True)
+    mp4 = os.path.join(FOLDER_VIDEO_LAGU, nama_aman + ".mp4")
+    opsi = {
+        "format": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]",
+        "merge_output_format": "mp4",
+        "default_search": "ytsearch1",
+        "noplaylist": True,
+        "ignoreerrors": True,
+        "sleep_interval": 5,
+        "max_sleep_interval": 10,
+        "outtmpl": os.path.join(FOLDER_VIDEO_LAGU, nama_aman.replace("%", "%%") + ".%(ext)s"),
+    }
+    try:
+        with yt_dlp.YoutubeDL(opsi) as ydl:
+            info = ydl.extract_info(query, download=True)
+        if info and "entries" in info:
+            info = next((x for x in info["entries"] if x), None)
+    except Exception as e:
+        print("Gagal mengunduh video:", query, e)
+        return False
+    if not info or not os.path.isfile(mp4):
+        return False
+    sementara = mp4[:-4] + ".mp3"
+    hasil = subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", mp4, "-vn",
+        "-codec:a", "libmp3lame", "-b:a", "192k", sementara])
+    if hasil.returncode != 0 or not os.path.isfile(sementara):
+        os.remove(mp4)
+        return False
+    os.replace(sementara, rel_mp3)
+    with open(mp4[:-4] + ".json", "w", encoding="utf-8") as f:
+        json.dump({"query": query, "id": info.get("id"), "duration": info.get("duration")}, f)
+    return True
+
+def unggah_video_menunggu():
+    if not os.path.isdir(FOLDER_VIDEO_LAGU):
+        return
+    antre = sorted(f for f in os.listdir(FOLDER_VIDEO_LAGU) if f.endswith(".mp4"))
+    if not antre:
+        return
+    try:
+        import isi_bank
+        daftar = isi_bank.muat_video()
+    except Exception as e:
+        print("Video belum diunggah:", e)
+        return
+    for nama in antre:
+        mp4 = os.path.join(FOLDER_VIDEO_LAGU, nama)
+        catatan = mp4[:-4] + ".json"
+        try:
+            with open(catatan, encoding="utf-8") as f:
+                info = json.load(f)
+            if not any(v.get("youtube_id") == info["id"] for v in daftar):
+                file_id = isi_bank.unggah_video(isi_bank.Path(mp4).resolve(), info)
+                artis, _, judul = info["query"].replace(" – ", " - ").partition(" - ")
+                if not judul:
+                    artis, judul = "", artis
+                daftar.append({"title": judul.strip(), "artist": artis.strip(), "youtube_id": info["id"],
+                               "gdrive_id": file_id, "video_duration": info.get("duration")})
+                isi_bank.simpan_video(daftar)
+                print("  Video masuk CuTube:", info["query"])
+            os.remove(mp4)
+            os.remove(catatan)
+        except Exception as e:
+            print(f"Video menunggu di {FOLDER_VIDEO_LAGU} (dicoba lagi nanti): {nama}: {e}")
 
 def bersihkan_nama(teks: str) -> str:
     return re.sub(r'[\\/*?:"<>|]', "", teks).strip()
@@ -75,7 +152,7 @@ for query in daftar_judul:
         baru = True
 
     # 1. Unduh MP3 jika belum ada
-    if baru and not os.path.exists(rel_mp3):
+    if baru and not os.path.exists(rel_mp3) and not unduh_video(query, nama_aman, rel_mp3):
         opsi = {
             "format": "bestaudio/best",
             "default_search": "ytsearch1",
@@ -122,6 +199,8 @@ for query in daftar_judul:
             time.sleep(2)
 
         katalog_map[rel_mp3] = item
+
+unggah_video_menunggu()
 
 # Pastikan file MP3 lama yang ada di folder musik tetap masuk katalog
 for nama_file in sorted(os.listdir(FOLDER_MUSIK)):

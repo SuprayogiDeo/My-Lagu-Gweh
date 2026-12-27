@@ -13,7 +13,7 @@ if errorlevel 1 goto gagal
 call :siapkan Laguku-Musik-2
 if errorlevel 1 goto gagal
 
-echo [3/5] Mengunduh lagu baru...
+echo [3/5] Mengunduh lagu baru (MP3 dan video)...
 python auto_github.py
 if errorlevel 1 goto gagal
 
@@ -24,7 +24,7 @@ call :kirim Laguku-Musik-2
 if errorlevel 1 goto gagal
 
 echo [5/5] Mengirim daftar ke GitHub...
-git add daftar_lagu.txt sampul bank.json
+git add daftar_lagu.txt sampul bank.json video.json
 git diff --cached --quiet || git commit -m "Update lagu otomatis"
 git pull --rebase --autostash -X theirs
 if errorlevel 1 goto gagal
