@@ -63,7 +63,7 @@ const appScriptVersion = html.match(/<script\b[^>]*\bsrc=["']app\.js\?v=(\d+)["'
 assert(appScriptVersion, 'The application script must use an explicit cache-busting version');
 assert.equal(appScriptVersion, cacheVersion.match(/(\d+)$/)?.[1], 'Application script and service-worker cache versions must match');
 assert(precache.includes('app.js?v=' + appScriptVersion), 'Versioned application script is missing from the PWA precache');
-const cutubeScriptVersion = html.match(/<script\\b[^>]*\\bsrc=["']cutube\\.js\\?v=(\\d+)["']/i)?.[1] || '';
+const cutubeScriptVersion = html.match(/<script[^>]*cutube[.]js[?]v=([0-9]+)/i)?.[1] || '';
 assert(cutubeScriptVersion, 'CuTube script must use an explicit cache-busting version');
 assert(precache.includes('cutube.js?v=' + cutubeScriptVersion), 'Versioned CuTube script is missing from the PWA precache');
 assert(cutube.includes('const thumbnailSources=video=>') && cutube.includes('https://i.ytimg.com/vi/'), 'CuTube must use YouTube thumbnails as its primary image source');
