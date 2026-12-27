@@ -104,8 +104,8 @@
       if(!found.length){
         const empty=text('div','cu-empty');
         empty.append(text('span','cu-empty-icon','▣'),
-          text('strong','',videos.length?'Tidak ada video yang cocok':'Belum ada video di katalog'),
-          text('p','',videos.length?'Coba kata kunci lain.':'Tambahkan video ke bank.json melalui proses unduhan dan unggah Python.'));
+          text('strong','',videos.length?'Tidak ada video yang cocok':'Segera Hadir'),
+          text('p','',videos.length?'Coba kata kunci lain.':'CuTube akan segera hadir. Nantikan pembaruan berikutnya.'));
         grid.append(empty);
       }else{
         for(const song of found)grid.append(videoCard(song));
