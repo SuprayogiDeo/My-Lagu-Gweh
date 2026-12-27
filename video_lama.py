@@ -23,6 +23,7 @@ ROOT = Path(isi_bank.ROOT)
 FOLDER = Path(isi_bank.FOLDER_VIDEO) / "lama"
 STATE_FILE = ROOT / ".video_lama_state.json"
 REPORT_FILE = ROOT / "video_lama_report.txt"
+OVERRIDE_FILE = ROOT / "video_lama_overrides.json"
 BANK_FILE = ROOT / "bank.json"
 VIDEO_FILE = ROOT / "video.json"
 
@@ -148,6 +149,49 @@ def tulis_json_atomik(path: Path, value) -> None:
 def baca_state() -> dict:
     state = baca_json(STATE_FILE, {})
     return state if isinstance(state, dict) else {}
+
+def parse_overrides(data) -> dict[tuple[str, str], str]:
+    if not isinstance(data, list):
+        raise RuntimeError("video_lama_overrides.json harus berupa array JSON.")
+    overrides = {}
+    for number, item in enumerate(data, 1):
+        if not isinstance(item, dict):
+            raise RuntimeError(f"Override nomor {number} harus berupa objek.")
+        artist = str(item.get("artist") or "").strip()
+        title = str(item.get("title") or "").strip()
+        url = str(item.get("youtube_url") or "").strip()
+        if not artist or not title or not url:
+            raise RuntimeError(
+                f"Override nomor {number} wajib memiliki artist, title, dan youtube_url."
+            )
+        key = kunci(artist, title)
+        if key in overrides:
+            raise RuntimeError(f"Override ganda untuk {artist} — {title}.")
+        overrides[key] = url
+    return overrides
+
+
+def baca_overrides() -> dict[tuple[str, str], str]:
+    if not OVERRIDE_FILE.exists():
+        return {}
+    return parse_overrides(baca_json(OVERRIDE_FILE, []))
+
+
+def ambil_metadata_url(url: str) -> dict | None:
+    opsi = {
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,
+        "skip_download": True,
+        "socket_timeout": 30,
+        "extractor_retries": 3,
+    }
+    with yt_dlp.YoutubeDL(opsi) as ydl:
+        info = ydl.extract_info(url, download=False)
+    if info and "entries" in info:
+        info = next((x for x in info["entries"] if x), None)
+    return info
+
 
 
 def simpan_state(state: dict) -> None:
@@ -350,6 +394,8 @@ def main() -> None:
     antre = [pair for key, pair in unik.items() if key not in ada]
 
     state = baca_state()
+    overrides = baca_overrides()
+    print(f"{len(overrides)} persetujuan URL manual dimuat.")
     print(f"{len(katalog)} lagu di bank.json.")
     print(f"{len(daftar)} video sudah tercatat di CuTube.")
     print(f"{len(antre)} lagu masih perlu video.")
@@ -392,36 +438,63 @@ def main() -> None:
 
             if not info:
                 query = f"{artist} - {title}" if artist else title
-                try:
-                    kandidat, candidates = cari_video(artist, title)
-                except Exception as error:
-                    catat(state, artist, title, "search_failed", str(error))
-                    print("Pencarian gagal:", error)
-                    continue
-                if not kandidat:
-                    catat(state, artist, title, "needs_review", "Tidak ada kandidat dengan judul dan artis yang cukup cocok.", candidates)
-                    print("Tidak ditemukan hasil yang cukup meyakinkan; dilewati untuk verifikasi manual.")
-                    for candidate in candidates[:3]:
-                        print("  -", candidate.get("title"), "|", candidate.get("uploader"), "|", candidate.get("reason"))
-                    continue
+                manual_url = overrides.get(key)
 
-                video_id = str(kandidat.get("id") or "")
-                if not video_id:
-                    catat(state, artist, title, "needs_review", "Kandidat tidak memiliki YouTube ID.", candidates)
-                    continue
-                if video_id in dengan_id:
-                    catat(state, artist, title, "id_conflict", f"YouTube ID {video_id} sudah digunakan entri lain.", candidates)
-                    print("ID YouTube sudah dipakai entri lain; tidak akan dicatat sebagai lagu baru.")
-                    continue
+                if manual_url:
+                    try:
+                        kandidat = ambil_metadata_url(manual_url)
+                    except Exception as error:
+                        catat(state, artist, title, "search_failed", f"URL persetujuan manual gagal dibaca: {error}")
+                        print("URL override belum bisa dibaca:", error)
+                        continue
+                    if not kandidat or not kandidat.get("id"):
+                        catat(state, artist, title, "needs_review", "URL override tidak mengarah ke video YouTube yang valid.")
+                        continue
+                    video_id = str(kandidat["id"])
+                    if video_id in dengan_id:
+                        catat(state, artist, title, "id_conflict", f"YouTube ID {video_id} sudah digunakan entri lain.")
+                        print("ID YouTube override sudah dipakai entri lain; periksa URL manual.")
+                        continue
+                    info = {
+                        "artist": artist, "title": title, "youtube_id": video_id,
+                        "youtube_url": kandidat.get("webpage_url") or manual_url,
+                        "youtube_title": kandidat.get("title") or title,
+                        "video_duration": kandidat.get("duration"),
+                        "manual_override": True,
+                        "query": manual_url,
+                    }
+                    print("Memakai URL yang sudah disetujui manual.")
+                else:
+                    try:
+                        kandidat, candidates = cari_video(artist, title)
+                    except Exception as error:
+                        catat(state, artist, title, "search_failed", str(error))
+                        print("Pencarian gagal:", error)
+                        continue
+                    if not kandidat:
+                        catat(state, artist, title, "needs_review", "Tidak ada kandidat dengan judul dan artis yang cukup cocok.", candidates)
+                        print("Tidak ditemukan hasil yang cukup meyakinkan; dilewati untuk verifikasi manual.")
+                        for candidate in candidates[:3]:
+                            print("  -", candidate.get("title"), "|", candidate.get("uploader"), "|", candidate.get("reason"))
+                        continue
 
-                info = {
-                    "artist": artist, "title": title, "youtube_id": video_id,
-                    "youtube_url": kandidat.get("webpage_url") or f"https://www.youtube.com/watch?v={video_id}",
-                    "youtube_title": kandidat.get("title") or "",
-                    "video_duration": kandidat.get("duration"),
-                    "match_score": round(cocok_kandidat(artist, title, kandidat)[1], 4),
-                    "query": query,
-                }
+                    video_id = str(kandidat.get("id") or "")
+                    if not video_id:
+                        catat(state, artist, title, "needs_review", "Kandidat tidak memiliki YouTube ID.", candidates)
+                        continue
+                    if video_id in dengan_id:
+                        catat(state, artist, title, "id_conflict", f"YouTube ID {video_id} sudah digunakan entri lain.", candidates)
+                        print("ID YouTube sudah dipakai entri lain; tidak akan dicatat sebagai lagu baru.")
+                        continue
+
+                    info = {
+                        "artist": artist, "title": title, "youtube_id": video_id,
+                        "youtube_url": kandidat.get("webpage_url") or f"https://www.youtube.com/watch?v={video_id}",
+                        "youtube_title": kandidat.get("title") or "",
+                        "video_duration": kandidat.get("duration"),
+                        "match_score": round(cocok_kandidat(artist, title, kandidat)[1], 4),
+                        "query": query,
+                    }
                 sidecar = simpan_sidecar(info)
                 mp4 = FOLDER / f"{video_id}.mp4"
 
