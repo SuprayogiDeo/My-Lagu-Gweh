@@ -63,6 +63,8 @@ const appScriptVersion = html.match(/<script\b[^>]*\bsrc=["']app\.js\?v=(\d+)["'
 assert(appScriptVersion, 'The application script must use an explicit cache-busting version');
 assert.equal(appScriptVersion, cacheVersion.match(/(\d+)$/)?.[1], 'Application script and service-worker cache versions must match');
 assert(precache.includes('app.js?v=' + appScriptVersion), 'Versioned application script is missing from the PWA precache');
+assert(app.includes("const BATAS_DURASI_AUDIO={'musik/eńau & Ari Lesmana - Sesi Potret.mp3':266}"), 'Sesi Potret playback cutoff must remain at 4:26');
+assert(app.includes('audio.currentTime>=d-.03') && app.includes('setelahLaguSelesai(true)'), 'Sesi Potret playback cutoff handler is missing');
 assert(precachePaths.includes('index.html') && precachePaths.includes('manifest.json') && precachePaths.includes('bank.json'), 'Core PWA documents are missing from precache');
 for (const file of precache.filter(file => file !== './')) {
   assert(exists(file.split(/[?#]/)[0]), 'Service worker precaches a missing file: ' + file);
