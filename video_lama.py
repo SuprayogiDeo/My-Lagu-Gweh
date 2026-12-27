@@ -550,7 +550,11 @@ def main() -> None:
             ada.add(key); dengan_id.add(video_id); baru += 1
             mp4.unlink(missing_ok=True)
             sidecar.unlink(missing_ok=True)
-            catat(state, artist, title, "uploaded", "Video berhasil diunggah dan dicatat.")
+            catat(
+                state, artist, title, "uploaded",
+                "Video berhasil diunggah dan dicatat."
+                + (" URL YouTube disetujui manual." if info.get("manual_override") else "")
+            )
             print("Berhasil dicatat di CuTube.")
             if baru % KIRIM_TIAP == 0:
                 tulis_laporan(daftar, katalog, state); kirim()
