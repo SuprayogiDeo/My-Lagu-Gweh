@@ -548,7 +548,6 @@ try {
         viewportHeight:document.documentElement.clientHeight,viewportWidth:document.documentElement.clientWidth
       };
     });
-    console.log('CuTube nav geometry '+viewport.name+': '+JSON.stringify(navCss));
     assert.equal(navCss.position, 'fixed', 'CuTube navigation should stay fixed to the viewport');
     assert(Math.abs((navCss.viewportHeight-navCss.bottom)-navCss.bottomOffset) <= 3, 'CuTube navigation should align with the browser safe-area bottom inset');
     if (viewport.width >= 900) {
