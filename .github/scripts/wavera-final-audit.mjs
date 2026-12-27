@@ -144,7 +144,9 @@ assert(app.includes("audio.onended") && app.includes("audio.ontimeupdate"), 'Pla
 assert(app.includes("setActionHandler('nexttrack'") && app.includes("setActionHandler('previoustrack'"), 'Media Session track handlers are missing');
 assert(player.includes('function statusPutar(status)') && player.includes("audio.addEventListener('waiting'") && player.includes("audio.addEventListener('playing'"), 'Accessible playback status synchronization is missing');
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
-assert(cutube.includes('Ruang untuk video musikmu.') && cutube.includes('Video musik akan tampil otomatis'), 'CuTube user-friendly discovery empty state is missing');
+assert(cutube.includes('Ruang untuk video musikmu.') && !cutube.includes('CuTube sudah siap') && !cutube.includes('cu-add-guide'), 'CuTube empty state should contain only its concise title');
+assert(/data-tab="cutube"[^>]*aria-label="CuTube"/.test(html) && theme.includes('nav .nav-label{display:none!important}'), 'Icon-only navigation must retain accessible tab names');
+assert(read('cutube.css').includes('nav [data-tab=cutube] .ikon-cutube::before'), 'CuTube navigation must use its video outline icon');
 assert(sw.includes("caches.match('index.html')"), 'Offline navigation fallback is missing');
 assert(app.includes('function buka(v){') && app.includes('view=v;') && app.includes('render();'), 'Tab navigation must render the selected tab directly');
 assert(!app.includes('document.startViewTransition(') && !app.includes('animasiMasukHalaman('), 'Tab navigation must not trigger page transitions or entrance animations');
