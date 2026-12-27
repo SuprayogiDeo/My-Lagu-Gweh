@@ -55,6 +55,29 @@ File lokal sementara berada di `temp_video/lama/`. Jangan menghapus folder terse
 
 Skrip menampilkan kandidat, skor, dan alasan penolakan untuk status yang perlu diperiksa. Lagu dengan status `needs_review` harus dicocokkan manual sebelum dimasukkan ke katalog.
 
+### Menyetujui kandidat secara manual
+
+Untuk lagu berstatus `needs_review`:
+
+1. Buka URL kandidat yang tercantum di `video_lama_report.txt`.
+2. Pastikan video tersebut benar-benar lagu dan versi yang dimaksud.
+3. Salin `video_lama_overrides.example.json` menjadi `video_lama_overrides.json` di folder utama repository.
+4. Tambahkan objek dengan nama artis dan judul **persis seperti di bank.json**, beserta URL YouTube yang sudah diperiksa:
+
+```json
+[
+  {
+    "artist": "Nama artis sesuai bank.json",
+    "title": "Judul lagu sesuai bank.json",
+    "youtube_url": "https://www.youtube.com/watch?v=ID_VIDEO"
+  }
+]
+```
+
+5. Jalankan `video_lama.bat` lagi. Skrip akan mengunduh URL yang disetujui secara eksplisit, bukan memilih kandidat otomatis.
+
+File `video_lama_overrides.json` bersifat lokal dan diabaikan Git; file contoh tetap ada di repository. Jangan menambahkan URL sebelum memastikan versi lagu dan artisnya benar.
+
 ## Setelah selesai
 
 Periksa [video_lama_report.txt](video_lama_report.txt). Jumlah lagu yang belum selesai harus berkurang seiring bertambahnya entri video yang valid. Pastikan setiap entri baru memiliki `youtube_id` dan `gdrive_id` sebelum video dinyatakan tersedia di CuTube.
