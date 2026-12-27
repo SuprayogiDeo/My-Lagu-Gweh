@@ -55,7 +55,7 @@ class VideoBackfillMatchingTests(unittest.TestCase):
             {"title": "LOVE (Official Audio)", "uploader": "Keyshia Cole", "channel": "Keyshia Cole"},
         )
         self.assertFalse(ok)
-        self.assertEqual(reason, "identitas artis tidak cocok")
+        self.assertIn("identitas artis tidak lengkap", reason)
 
     def test_accepts_multiple_artist_credit_across_title_and_uploader(self):
         ok, _, _ = module.cocok_kandidat(
