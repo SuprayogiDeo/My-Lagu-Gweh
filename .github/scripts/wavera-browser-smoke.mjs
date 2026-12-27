@@ -566,6 +566,8 @@ try {
       assert.equal(await page.locator('#cutubeRoot .cu-saran-empty').textContent(), 'Tidak ada video yang cocok dengan pencarian ini.');
       await cuSearch.fill('');
       assert.equal(await page.locator('#cutubeRoot .cu-saran-baris').count(), 2, 'Clearing search should restore collection suggestions');
+      await page.locator('#cutubeRoot .cu-cari-back').click();
+      assert.equal(await page.locator('#cutubeRoot .cu-featured').isVisible(), true, 'Closing mobile search should restore the CuTube catalog');
     }
     // YouTube is the primary thumbnail; Google Drive is the fallback; failed images leave a designed placeholder.
     const featuredFallback = await page.locator('#cutubeRoot .cu-featured-media').evaluate(button => {
