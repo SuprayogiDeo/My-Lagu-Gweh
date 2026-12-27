@@ -118,10 +118,19 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v82'");
+              return res.ok && (await res.text()).includes("const C='wavera-v83'");
             } catch { return false; }
           });
-          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady && interactionReady) {
+          const playbackReady = await page.evaluate(async () => {
+            try {
+              const res = await fetch('tampilan.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
+              const source = await res.text();
+              return res.ok && source.includes('function statusPutar(status)')
+                && source.includes("audio.addEventListener('waiting'")
+                && source.includes("audio.addEventListener('playing'");
+            } catch { return false; }
+          });
+          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady && interactionReady && playbackReady) {
             published = true;
             break;
           }
@@ -208,6 +217,60 @@ try {
     await page.evaluate(() => history.back());
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Beranda');
     await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+
+    // Exercise playback UI state transitions deterministically without relying on a real audio file.
+    const playbackStates = await page.evaluate(() => {
+      const media = eval('audio');
+      const button = document.querySelector('#play');
+      const snapshot = () => ({
+        state: button.dataset.state,
+        label: button.getAttribute('aria-label'),
+        pressed: button.getAttribute('aria-pressed'),
+        busy: button.getAttribute('aria-busy'),
+        spinner: getComputedStyle(button, '::before').animationName
+      });
+      window.__waveraMockPaused = false;
+      Object.defineProperty(media, 'paused', {
+        configurable: true,
+        get: () => window.__waveraMockPaused
+      });
+      media.dispatchEvent(new Event('play'));
+      const loading = snapshot();
+      media.dispatchEvent(new Event('waiting'));
+      const buffering = snapshot();
+      media.dispatchEvent(new Event('playing'));
+      const playing = snapshot();
+      media.dispatchEvent(new Event('stalled'));
+      const stalled = snapshot();
+      window.__waveraMockPaused = true;
+      media.dispatchEvent(new Event('pause'));
+      const paused = snapshot();
+      media.dispatchEvent(new Event('error'));
+      const error = snapshot();
+      media.dispatchEvent(new Event('pause'));
+      delete media.paused;
+      delete window.__waveraMockPaused;
+      return { loading, buffering, playing, stalled, paused, error, reset: snapshot() };
+    });
+    assert.equal(playbackStates.loading.state, 'loading');
+    assert.equal(playbackStates.loading.label, 'Memuat lagu');
+    assert.equal(playbackStates.loading.busy, 'true');
+    assert.equal(playbackStates.loading.pressed, 'true');
+    assert.equal(playbackStates.loading.spinner, 'wv-playback-spin');
+    assert.equal(playbackStates.buffering.state, 'buffering');
+    assert.equal(playbackStates.buffering.label, 'Memuat lagu');
+    assert.equal(playbackStates.playing.state, 'playing');
+    assert.equal(playbackStates.playing.label, 'Jeda');
+    assert.equal(playbackStates.playing.pressed, 'true');
+    assert.equal(playbackStates.playing.busy, null);
+    assert.equal(playbackStates.stalled.state, 'buffering');
+    assert.equal(playbackStates.paused.state, 'idle');
+    assert.equal(playbackStates.paused.label, 'Putar');
+    assert.equal(playbackStates.paused.pressed, 'false');
+    assert.equal(playbackStates.paused.busy, null);
+    assert.equal(playbackStates.error.state, 'error');
+    assert.equal(playbackStates.error.label, 'Coba putar lagi');
+    assert.equal(playbackStates.reset.state, 'idle');
 
     // Verify lyrics and queue panels switch smoothly and expose their toggle state.
     const fullPlayer = page.locator('footer');
