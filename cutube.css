@@ -228,3 +228,6 @@ body.cu-active>footer:not(.penuh){display:none!important}
 .cu-open-drive:hover,.cu-fullscreen:hover{border-color:#8578bd;background:#1d2743}
 @keyframes cu-player-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.cu-player-spinner{animation:none}}
+
+.cu-player-frame iframe{z-index:1}
+.cu-player-loading{z-index:4;pointer-events:auto}
