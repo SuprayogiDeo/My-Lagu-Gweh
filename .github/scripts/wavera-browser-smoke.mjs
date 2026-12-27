@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=90', { cache: 'no-store' });
+              const res = await fetch('app.js?v=95', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -95,8 +95,7 @@ try {
               return gestureRes.ok && cutubeRes.ok
                 && gestureSource.includes('const AMBANG_GESER=10, DOMINASI_GESER=1.18')
                 && gestureSource.includes("e.type==='touchcancel'")
-                && cutubeSource.includes("'Segera Hadir'")
-                && cutubeSource.includes('CuTube akan segera hadir.');
+                && cutubeSource.includes('Ruang untuk video musikmu.');
             } catch { return false; }
           });
           const motionReady = await page.evaluate(async () => {
@@ -125,7 +124,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v90'");
+              return res.ok && (await res.text()).includes("const C='wavera-v95'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -518,11 +517,9 @@ try {
       bankSongs = [];
       window.renderCuTube();
     });
-    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(), 'Segera Hadir');
-    assert.equal(
-      await page.locator('#cutubeRoot .cu-empty p').textContent(),
-      'CuTube akan segera hadir. Nantikan pembaruan berikutnya.'
-    );
+    assert.equal(await page.locator('#cutubeRoot .cu-empty-copy h2').textContent(), 'Ruang untuk video musikmu.');
+    assert.equal(await page.locator('#cutubeRoot .cu-wave-art').count(), 0, 'CuTube empty state should not show decorative artwork');
+    assert.equal(await page.locator('nav button[data-tab="cutube"] .nav-label').isVisible(), false, 'CuTube tab should remain icon-only');
     assert.equal(
       await page.locator('#cutubeRoot .cu-player-frame iframe').count(),
       0,
