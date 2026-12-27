@@ -98,18 +98,9 @@
 
     if(!videos.length){
       const discovery=text('section','cu-discovery-empty');
-      const art=text('div','cu-wave-art');
-      art.setAttribute('aria-hidden','true');
-      const glow=text('span','cu-wave-glow');
-      const bars=text('div','cu-wave-bars');
-      [34,58,82,48,100,66,40,74,52,90,44,68,32].forEach((height,i)=>{
-        const bar=text('i','');bar.style.setProperty('--bar-height',height+'%');
-        bar.style.setProperty('--bar-delay',(i*45)+'ms');bars.append(bar);
-      });
-      art.append(glow,bars);
       const copy=text('div','cu-empty-copy');
       copy.append(text('h2','','Ruang untuk video musikmu.'));
-      discovery.append(art,copy);
+      discovery.append(copy);
       page.append(discovery);
       host.append(page);
       return;
