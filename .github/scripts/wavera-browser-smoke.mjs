@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=96', { cache: 'no-store' });
+              const res = await fetch('app.js?v=97', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -95,7 +95,9 @@ try {
               return gestureRes.ok && cutubeRes.ok
                 && gestureSource.includes('const AMBANG_GESER=10, DOMINASI_GESER=1.18')
                 && gestureSource.includes("e.type==='touchcancel'")
-                && cutubeSource.includes('Ruang untuk video musikmu.');
+                && cutubeSource.includes('Ruang untuk video musikmu.')
+                && cutubeSource.includes('cu-featured-media')
+                && cutubeSource.includes('wavera-cutube-history-v1');
             } catch { return false; }
           });
           const motionReady = await page.evaluate(async () => {
@@ -124,7 +126,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v96'");
+              return res.ok && (await res.text()).includes("const C='wavera-v97'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -512,19 +514,44 @@ try {
     await page.locator('nav button[data-tab="cutube"]').click();
     await page.waitForFunction(() => document.body.classList.contains('cu-active'));
     assert.equal(await page.locator('#cutubeRoot').isVisible(), true);
-    // Force an empty in-memory catalog so the real empty-state copy is exercised without touching stored data.
+    // Empty catalog: only the agreed invitation is shown.
     await page.evaluate(() => {
+      localStorage.removeItem('wavera-cutube-history-v1');
       bankSongs = [];
       window.renderCuTube();
     });
     assert.equal(await page.locator('#cutubeRoot .cu-empty-copy h2').textContent(), 'Ruang untuk video musikmu.');
-    assert.equal(await page.locator('#cutubeRoot .cu-wave-art').count(), 0, 'CuTube empty state should not show decorative artwork');
+    assert.equal(await page.locator('#cutubeRoot .cu-featured').count(), 0);
+    assert.equal(await page.locator('#cutubeRoot .cu-history').count(), 0);
     assert.equal(await page.locator('nav button[data-tab="cutube"] .nav-label').isVisible(), false, 'CuTube tab should remain icon-only');
-    assert.equal(
-      await page.locator('#cutubeRoot .cu-player-frame iframe').count(),
-      0,
-      'CuTube unexpectedly opened a video automatically'
-    );
+    assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Empty CuTube should not create a video player');
+
+    // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
+    await page.evaluate(() => {
+      bankSongs = [
+        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true},
+        {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true}
+      ];
+      window.renderCuTube();
+    });
+    assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
+    assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Video Pilihan Uji');
+    assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
+    assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Featured video must not autoplay');
+    const navCss = await page.locator('nav').evaluate(el => ({direction:getComputedStyle(el).flexDirection,left:el.getBoundingClientRect().left}));
+    if (viewport.width >= 900) {
+      assert.equal(navCss.direction, 'column', 'Desktop CuTube navigation should use the slim icon sidebar');
+      assert(navCss.left < 30, 'Desktop CuTube sidebar should sit against the left edge');
+    }
+    await page.locator('#cutubeRoot .cu-featured-media').click();
+    await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
+    assert.equal(await page.locator('#cutubeRoot .cu-player-frame iframe').count(), 1, 'Selecting a featured video should open Watch View');
+    const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('wavera-cutube-history-v1')||'[]'));
+    assert.equal(savedHistory[0]?.id, 'smoke-video-1', 'Opening a video should save it to watch history');
+    await page.locator('#cutubeRoot .cu-back').click();
+    await page.locator('#cutubeRoot .cu-featured').waitFor({state:'visible'});
+    assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), false, 'Watch history should appear after a video has been opened');
+    assert.equal(await page.locator('#cutubeRoot .cu-history-card .cu-card-title').first().textContent(), 'Video Pilihan Uji');
     const beforeCutubeExit = await page.evaluate(() => window.__waveraViewTransitions);
     const motionBeforeCutubeExit = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.locator('nav button[data-tab="playlist"]').click();
