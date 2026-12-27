@@ -546,7 +546,7 @@ try {
     }));
     await page.route('**/lirik/**', route => {
       if (route.request().url().includes('Video%20Pilihan%20Uji.txt')) {
-        return route.fulfill({status:200,contentType:'text/plain',body:'[00:00.00]Baris pertama\\n[00:02.00]Baris kedua'});
+        return route.fulfill({status:200,contentType:'text/plain',body:'[00:00.00]Baris pertama\n[00:02.00]Baris kedua'});
       }
       return route.fulfill({status:404,body:'Not found'});
     });
