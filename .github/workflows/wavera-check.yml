@@ -57,14 +57,14 @@ jobs:
             throw new Error('Service-worker cache version must be bumped when cached assets change');
           }
           const playerUI = fs.readFileSync('tampilan.js', 'utf8');
-          const motion = fs.readFileSync('wavera-motion.css', 'utf8');
+          const playbackMotion = fs.readFileSync('wavera-motion.css', 'utf8');
           if (!playerUI.includes('function statusPutar(status)')
               || !playerUI.includes("audio.addEventListener('waiting'")
               || !playerUI.includes("audio.addEventListener('playing'")) {
             throw new Error('WAVERA playback state synchronization is missing');
           }
-          if (!motion.includes('--wv-playback-state:buffering-v1')
-              || !motion.includes('@keyframes wv-playback-spin')) {
+          if (!playbackMotion.includes('--wv-playback-state:buffering-v1')
+              || !playbackMotion.includes('@keyframes wv-playback-spin')) {
             throw new Error('WAVERA buffering indicator is missing');
           }
           const gestures = fs.readFileSync('animasi.js', 'utf8');
