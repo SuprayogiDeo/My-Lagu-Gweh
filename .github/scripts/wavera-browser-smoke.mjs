@@ -540,16 +540,6 @@ try {
       status:200,contentType:'text/html',
       body:'<!doctype html><html><body style="background:#101116;color:white">CuTube player test frame</body></html>'
     }));
-    await page.route('**/bank.json', route => route.fulfill({
-      status:200,contentType:'application/json',
-      body:JSON.stringify([{title:'Video Pilihan Uji',artist:'Artis Uji',url:'musik/Video Pilihan Uji.mp3'}])
-    }));
-    await page.route('**/lirik/**', route => {
-      if (route.request().url().includes('Video%20Pilihan%20Uji.txt')) {
-        return route.fulfill({status:200,contentType:'text/plain',body:'[00:00.00]Baris pertama\n[00:02.00]Baris kedua'});
-      }
-      return route.fulfill({status:404,body:'Not found'});
-    });
 
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
@@ -631,6 +621,25 @@ try {
       assert.equal(navCss.direction, 'row', 'Desktop CuTube navigation should match the bottom tab bar');
       assert(navCss.left <= 12 && navCss.viewportWidth-navCss.right <= 12, 'Desktop bottom tabs should span the viewport width');
     }
+    // Inject bank.json and LRC responses at the page fetch layer so the app service worker cannot shadow test fixtures.
+    await page.evaluate(() => {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (resource, options) => {
+        const rawUrl = typeof resource === 'string' ? resource : resource.url;
+        const url = new URL(rawUrl, window.location.href);
+        if (url.pathname.endsWith('/bank.json')) {
+          return new Response(JSON.stringify([
+            {title:'Video Pilihan Uji',artist:'Artis Uji',url:'musik/Video Pilihan Uji.mp3'}
+          ]), {status:200,headers:{'Content-Type':'application/json'}});
+        }
+        if (decodeURIComponent(url.pathname).endsWith('/lirik/Video Pilihan Uji.txt')) {
+          return new Response('[00:00.00]Baris pertama\\n[00:02.00]Baris kedua', {
+            status:200,headers:{'Content-Type':'text/plain; charset=utf-8'}
+          });
+        }
+        return originalFetch(resource, options);
+      };
+    });
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame iframe').count(), 1, 'Selecting a featured video should open Watch View');
