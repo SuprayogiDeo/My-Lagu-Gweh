@@ -40,16 +40,17 @@ jobs:
             'playlist.css',
             'jelajah.css',
             'cutube.css',
-            'wavera.css'
+            'wavera.css',
+            'wavera-motion.css'
           ];
 
           for (const file of required) {
             if (!fs.existsSync(file)) throw new Error('Missing stylesheet: ' + file);
           }
-          if (!html.includes('href="wavera.css"')) {
+          if (!html.includes('href="wavera.css"') || !html.includes('href="wavera-motion.css"')) {
             throw new Error('WAVERA theme is not linked from index.html');
           }
-          if (!sw.includes("'wavera.css'")) {
+          if (!sw.includes("'wavera.css'") || !sw.includes("'wavera-motion.css'")) {
             throw new Error('WAVERA theme is missing from the service-worker precache list');
           }
           if (!html.includes('#080B16') || !html.includes('<title>WAVERA</title>')) {
