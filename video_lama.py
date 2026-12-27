@@ -86,11 +86,7 @@ def cocok_kandidat(artis: str, judul: str, info: dict) -> tuple[bool, float, str
         title_score = max(title_score, 0.96)
     elif judul_video in target_judul:
         title_score = max(title_score, 0.94)
-    title_ok = (
-        target_judul in judul_video
-        or judul_video in target_judul
-        or title_score >= BATAS_COCOK_JUDUL
-    )
+    title_ok = target_judul in judul_video or title_score >= BATAS_COCOK_JUDUL
     if not title_ok:
         return False, title_score, f"judul tidak cukup cocok ({title_score:.2f})"
 
@@ -103,17 +99,13 @@ def cocok_kandidat(artis: str, judul: str, info: dict) -> tuple[bool, float, str
     ]
     artist_text = normalisasi(" ".join(artist_fields))
     expected_parts = bagian_artis(artis)
-    artist_ok = any(part and part in teks_video for part in expected_parts)
-
-    if not artist_ok:
-        artist_score = max((mirip(part, value) for part in expected_parts for value in artist_fields), default=0.0)
-        artist_ok = artist_score >= BATAS_COCOK_ARTIS
-    else:
-        artist_score = 1.0
+    matched_parts = [part for part in expected_parts if part and part in teks_video]
+    artist_score = len(matched_parts) / max(1, len(expected_parts))
+    artist_ok = bool(expected_parts) and len(matched_parts) == len(expected_parts)
 
     score = title_score * 0.78 + artist_score * 0.22
     if not artist_ok:
-        return False, score, "identitas artis tidak cocok"
+        return False, score, f"identitas artis tidak lengkap ({len(matched_parts)}/{len(expected_parts)})"
     return True, score, "judul dan artis cocok"
 
 
@@ -134,6 +126,7 @@ def pilih_kandidat(artis: str, judul: str, entries: list[dict]) -> tuple[dict | 
             "accepted": ok,
             "reason": reason,
             "id": str(item.get("id") or ""),
+            "url": str(item.get("webpage_url") or (f"https://www.youtube.com/watch?v={item.get('id')}" if item.get("id") else "")),
         }
         for ok, score, item, reason in dinilai[:5]
     ]
@@ -291,7 +284,8 @@ def tulis_laporan(daftar_video: list[dict], katalog: list[dict], state: dict) ->
         for candidate in entry.get("candidates", [])[:3]:
             lines.append(
                 f"    kandidat: {candidate.get('title','')} | {candidate.get('uploader','')} "
-                f"| skor {candidate.get('score','-')} | {candidate.get('reason','')}"
+                f"| skor {candidate.get('score','-')} | {candidate.get('reason','')} "
+                f"| {candidate.get('url','')}"
             )
     lines.extend(["", "RINGKASAN STATUS"])
     lines.extend(f"- {name}: {count}" for name, count in sorted(status_counts.items()))
