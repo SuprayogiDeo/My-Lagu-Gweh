@@ -3,6 +3,7 @@
 :root{
   --wv-motion-duration:240ms;
   --wv-seekbar-thumb-size:12px;
+  --wv-seekbar-thumb-mode:visibility;
   --wv-motion-ease:cubic-bezier(.22,.75,.25,1);
 }
 nav button{
@@ -76,7 +77,8 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
   border-radius:50%;
   background:var(--wv-text);
   box-shadow:0 1px 7px rgba(0,0,0,.42);
-  opacity:0;
+  opacity:1;
+  visibility:hidden;
   transform:scale(.82);
   transition:opacity 160ms ease,transform 160ms var(--wv-motion-ease);
 }
@@ -84,6 +86,7 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
 #geser:focus-visible::-webkit-slider-thumb,
 #geser:active::-webkit-slider-thumb{
   opacity:1;
+  visibility:visible;
   transform:scale(1);
 }
 #geser::-moz-range-thumb{
@@ -93,14 +96,16 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
   border-radius:50%;
   background:var(--wv-text);
   box-shadow:0 1px 7px rgba(0,0,0,.42);
-  opacity:0;
+  opacity:1;
+  visibility:hidden;
   transform:scale(.82);
-  transition:opacity 160ms ease,transform 160ms var(--wv-motion-ease);
+  transition:transform 160ms var(--wv-motion-ease);
 }
 #geser:hover::-moz-range-thumb,
 #geser:focus-visible::-moz-range-thumb,
 #geser:active::-moz-range-thumb{
   opacity:1;
+  visibility:visible;
   transform:scale(1);
 }
 #geser:focus-visible{
