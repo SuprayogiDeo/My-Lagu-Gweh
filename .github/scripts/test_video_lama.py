@@ -57,13 +57,31 @@ class VideoBackfillMatchingTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(reason, "identitas artis tidak cocok")
 
-    def test_accepts_one_member_of_multiple_artist_credit(self):
+    def test_accepts_multiple_artist_credit_across_title_and_uploader(self):
         ok, _, _ = module.cocok_kandidat(
             "Daniel Caesar, H.E.R.",
             "Best Part",
             {"title": "Best Part feat. H.E.R.", "uploader": "Daniel Caesar"},
         )
         self.assertTrue(ok)
+
+    def test_rejects_solo_version_when_song_is_credited_to_multiple_artists(self):
+        ok, _, reason = module.cocok_kandidat(
+            "Daniel Caesar, H.E.R.",
+            "Best Part",
+            {"title": "Best Part", "uploader": "H.E.R."},
+        )
+        self.assertFalse(ok)
+        self.assertIn("identitas artis tidak lengkap", reason)
+
+    def test_rejects_short_partial_title_candidate(self):
+        ok, _, reason = module.cocok_kandidat(
+            "Daniel Caesar, H.E.R.",
+            "Best Part feat. H.E.R.",
+            {"title": "Best", "uploader": "Daniel Caesar"},
+        )
+        self.assertFalse(ok)
+        self.assertIn("judul", reason)
 
     def test_candidate_selection_prefers_matching_result(self):
         entries = [
