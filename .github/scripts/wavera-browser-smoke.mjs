@@ -540,6 +540,16 @@ try {
       status:200,contentType:'text/html',
       body:'<!doctype html><html><body style="background:#101116;color:white">CuTube player test frame</body></html>'
     }));
+    await page.route('**/bank.json', route => route.fulfill({
+      status:200,contentType:'application/json',
+      body:JSON.stringify([{title:'Video Pilihan Uji',artist:'Artis Uji',url:'musik/Video Pilihan Uji.mp3'}])
+    }));
+    await page.route('**/lirik/**', route => {
+      if (route.request().url().includes('Video%20Pilihan%20Uji.txt')) {
+        return route.fulfill({status:200,contentType:'text/plain',body:'[00:00.00]Baris pertama\\n[00:02.00]Baris kedua'});
+      }
+      return route.fulfill({status:404,body:'Not found'});
+    });
 
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
@@ -631,6 +641,19 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed player load should expose a retry action');
     await page.locator('#cutubeRoot .cu-player-retry').click();
     await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
+    await page.locator('#cutubeRoot .cu-lyric-line').first().waitFor({state:'visible',timeout:10000});
+    assert.equal(await page.locator('#cutubeRoot .cu-lyric-line').count(), 2, 'CuTube should load timestamped lyrics matched from bank.json');
+    const timerButton = page.locator('#cutubeRoot .cu-clock-toggle');
+    await timerButton.click();
+    await page.waitForTimeout(250);
+    const elapsedClock = await page.locator('#cutubeRoot .cu-clock').textContent();
+    assert.notEqual(elapsedClock, '0:00.0', 'Manual lyric timer should advance after it starts');
+    await timerButton.click();
+    const pausedClock = await page.locator('#cutubeRoot .cu-clock').textContent();
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('#cutubeRoot .cu-clock').textContent(), pausedClock, 'Manual lyric timer should pause');
+    await page.locator('#cutubeRoot .cu-lyric-line').nth(1).click();
+    assert.equal(await page.locator('#cutubeRoot .cu-clock').textContent(), '0:02.0', 'Tapping a timestamped lyric should move the manual timer');
     const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('wavera-cutube-history-v1')||'[]'));
     assert.equal(savedHistory[0]?.id, 'drive-test-1', 'Opening a video should save it to watch history');
     await page.locator('#cutubeRoot .cu-back').click();
