@@ -117,16 +117,7 @@
         text('h2','','Ruang untuk video musikmu.'),
         text('p','','CuTube sudah siap. Katalog video akan muncul di sini setelah sumber video ditambahkan ke koleksi WAVERA.')
       );
-      const guide=text('details','cu-add-guide');
-      const summary=text('summary','','Bagaimana cara menambahkan video?');
-      const steps=text('ol','');
-      [
-        'Pilih lagu yang ingin memiliki versi video dari koleksi WAVERA.',
-        'Siapkan video di Google Drive, lalu atur aksesnya menjadi “Siapa saja yang memiliki link”.',
-        'Tambahkan ID file Google Drive ke properti gdrive_id pada entri lagu di bank.json.'
-      ].forEach(label=>steps.append(text('li','',label)));
-      guide.append(summary,steps);
-      copy.append(guide);
+      copy.append(text('p','cu-empty-help','Video musik akan tampil otomatis di sini setelah koleksi WAVERA selesai disiapkan.'));
       discovery.append(art,copy);
       page.append(discovery);
       const note=text('p','cu-empty-footnote','Tidak ada video contoh atau tautan fiktif yang ditampilkan.');
