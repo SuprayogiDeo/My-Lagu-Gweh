@@ -163,3 +163,22 @@ footer.penuh #volume{
   ::view-transition-old(wavera-cutube-content),
   ::view-transition-new(wavera-cutube-content){animation:none!important}
 }
+
+/* Phase 7 — synchronized playback state and restrained buffering feedback. */
+:root{--wv-playback-state:buffering-v1}
+#play.memuat::before{
+  width:22px;
+  height:22px;
+  background:transparent!important;
+  -webkit-mask:none!important;
+  mask:none!important;
+  border:2px solid currentColor;
+  border-left-color:transparent;
+  border-radius:50%;
+  animation:wv-playback-spin .72s linear infinite;
+}
+.penuh #play.memuat::before{width:28px;height:28px}
+@keyframes wv-playback-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  #play.memuat::before{animation:none!important}
+}

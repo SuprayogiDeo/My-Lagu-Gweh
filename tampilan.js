@@ -1,6 +1,30 @@
 // status tombol untuk ikon
 audio.addEventListener('play',()=>document.body.classList.add('jalan'));
 audio.addEventListener('pause',()=>document.body.classList.remove('jalan'));
+
+// Satu sumber status untuk ikon, pembaca layar, dan indikator buffering pemutar.
+const tombolPutar=$('play');
+const labelStatusPutar={
+  idle:'Putar',loading:'Memuat lagu',playing:'Jeda',paused:'Putar',
+  buffering:'Memuat lagu',error:'Coba putar lagi',ended:'Putar lagi'
+};
+function statusPutar(status){
+  tombolPutar.dataset.state=status;
+  tombolPutar.classList.toggle('memuat',status==='buffering'||status==='loading');
+  tombolPutar.setAttribute('aria-label',labelStatusPutar[status]||'Putar');
+  tombolPutar.title=labelStatusPutar[status]||'Putar';
+  tombolPutar.setAttribute('aria-pressed',String(status==='playing'||status==='buffering'||status==='loading'));
+  if(status==='buffering'||status==='loading')tombolPutar.setAttribute('aria-busy','true');
+  else tombolPutar.removeAttribute('aria-busy');
+}
+statusPutar(cur===null?'idle':audio.paused?'paused':'playing');
+audio.addEventListener('play',()=>statusPutar('loading'));
+audio.addEventListener('waiting',()=>{if(!audio.paused)statusPutar('buffering')});
+audio.addEventListener('stalled',()=>{if(!audio.paused)statusPutar('buffering')});
+audio.addEventListener('playing',()=>statusPutar('playing'));
+audio.addEventListener('pause',()=>statusPutar(cur===null?'idle':'paused'));
+audio.addEventListener('ended',()=>{if(audio.paused)statusPutar('ended')});
+audio.addEventListener('error',()=>statusPutar('error'));
 const tandaUlang=()=>$('ulang').classList.toggle('satu',$('ulang').textContent==='Ulang 1');
 new MutationObserver(tandaUlang).observe($('ulang'),{childList:true}); tandaUlang();
 for(const [id,n] of [['acak','Acak'],['ulang','Ulang'],['tbLirik','Lirik'],['tbAntre','Antrean']])$(id).setAttribute('aria-label',n);
