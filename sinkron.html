@@ -14,8 +14,11 @@ const cap=t=>{const c=Math.round(t*100),p=n=>String(n).padStart(2,'0');return `[
 const tampil=()=>{const b=baris();$('baris').textContent=b[waktu.length]?`${waktu.length+1}/${b.length}: ${b[waktu.length]}`:b.length?'Selesai, ketuk Salin hasil':''};
 async function pilih(){
   const u=daftar[$('lagu').value].url; $('audio').src=u; waktu=[]; $('teks').value='';
-  const r=await fetch('lirik/'+encodeURIComponent(u.split('/').pop().replace(/\.mp3$/i,''))+'.txt',{cache:'no-cache'}).catch(()=>null);
-  if(r&&r.ok)$('teks').value=await r.text(); tampil();
+  const nama=u.split('/').pop();
+  const alias={'Tom Rosenthal - Home.mp3':'Tom Rosenthal - Home (Cover).txt'};
+  const file=alias[nama]||nama.replace(/\.mp3$/i,'')+'.txt';
+  const r=await fetch('lirik/'+encodeURIComponent(file),{cache:'no-store'}).catch(()=>null);
+  if(r&&r.ok)$('teks').value=(await r.text()).replace(/^\uFEFF/,''); tampil();
 }
 $('lagu').onchange=pilih; $('teks').oninput=()=>{waktu=[];tampil()};
 $('tandai').onclick=()=>{if(waktu.length<baris().length){waktu.push($('audio').currentTime);tampil()}};

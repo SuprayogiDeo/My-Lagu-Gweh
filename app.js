@@ -585,25 +585,51 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 let geserAuto, lirikId=null, baris_=[], aktifIdx=-1, samakan=false, jeda=0, vLirik=null;
 const kunci=id=>'lirik:'+id, polos=t=>(t||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const berwaktu=v=>!!v&&/\[\d+:\d+/.test(v.t);
+const namaFileLirik=s=>{
+  const audio=s.url.split('/').pop();
+  const alias={
+    'Tom Rosenthal - Home.mp3':'Tom Rosenthal - Home (Cover).txt'
+  };
+  return alias[audio]||audio.replace(/\.mp3$/i,'')+'.txt';
+};
+async function lirikRepo(s){
+  if(!s?.isBank)return null;
+  const file=namaFileLirik(s);
+  const r=await fetch('lirik/'+encodeURIComponent(file),{cache:'no-store'});
+  if(!r.ok)return null;
+  const t=(await r.text()).replace(/^\uFEFF/,'').trim();
+  return t?{t,file}:null;
+}
 async function ambilLirik(s,ke){
   const ada=baca(kunci(s.id)), d=durasi[s.id]||(s.id===cur&&isFinite(audio.duration)?audio.duration:0);
-  // hasil geser otomatis (geser.json) dari komputer pemilik app
+  if(ke===undefined){
+    // Lirik yang benar-benar diedit pengguna tetap dihormati.
+    if(ada?.source==='manual')return ada;
+    // File pemilik aplikasi adalah sumber utama, sebelum cache/hasil otomatis.
+    try{
+      const lokal=await lirikRepo(s);
+      if(lokal){
+        const sama=ada?.source==='repo'&&ada.t===lokal.t;
+        const v={t:lokal.t,geser:sama&&Number.isFinite(+ada.geser)?+ada.geser:0,cocok:1,source:'repo',file:lokal.file};
+        tulis(kunci(s.id),v);return v;
+      }
+    }catch{}
+    // Kompatibilitas untuk lirik manual versi lama jika tidak ada file repo.
+    if(ada?.manual&&!ada?.source)return ada;
+    // Versi alternatif hanya bertahan setelah pengguna memilihnya secara eksplisit.
+    if(ada?.source==='lrclib-alternate')return ada;
+  }
+  // hasil geser otomatis (geser.json) hanya untuk lagu tanpa file lirik repo
   if(ke===undefined&&s.isBank&&!ada?.manual&&!(ada?.geser&&!ada.lr))try{
     geserAuto??=fetch('geser.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{});
     const g=(await geserAuto)[s.url.split('/').pop().replace(/\.mp3$/i,'')], lr=g&&g.id+':'+g.geser;
     if(g&&ada?.lr!==lr){
       const x=await (await fetch('https://lrclib.net/api/get/'+g.id,{signal:AbortSignal.timeout(10000)})).json();
-      if(x.syncedLyrics){const v={t:x.syncedLyrics,geser:g.geser,cocok:1,lr}; tulis(kunci(s.id),v); return v}
+      if(x.syncedLyrics){const v={t:x.syncedLyrics,geser:g.geser,cocok:1,lr,source:'lrclib'};tulis(kunci(s.id),v);return v}
     }else if(g)return ada;
   }catch{geserAuto=null}
-  // lirik lama yang dipilih tanpa melihat durasi dicari ulang sekali
-  if(ke===undefined&&(ada?.manual||berwaktu(ada)&&(ada.cocok||ada.geser||!d||!navigator.onLine)))return ada;
-  // file lirik milik pemilik app: lirik/<nama file lagu>.txt
-  if(s.isBank)try{
-    const r=await fetch('lirik/'+encodeURIComponent(s.url.split('/').pop().replace(/\.mp3$/i,''))+'.txt',{cache:'no-cache'});
-    const t=r.ok?(await r.text()).trim():'';
-    if(t){const v={t,geser:0,cocok:1}; tulis(kunci(s.id),v); return v}
-  }catch{}
+  // Lirik otomatis yang sudah tersimpan tetap dapat digunakan jika tidak ada file lokal.
+  if(ke===undefined&&berwaktu(ada)&&(ada.cocok||ada.geser||!d||!navigator.onLine))return ada;
   if(!s.artist)return ada;
   const judul=s.title.replace(/\(.*?\)/g,'').trim(), artis=s.artist.split(/,|&| feat| ft\./i)[0].trim();
   const beda=x=>d?Math.abs(x.duration-d):0;
@@ -619,7 +645,9 @@ async function ambilLirik(s,ke){
     const versi=[...new Map(hasil.filter(x=>x.syncedLyrics).sort((p,q)=>beda(p)-beda(q)).map(x=>[x.syncedLyrics,x])).values()];
     const x=versi[(ke||0)%versi.length]||hasil.find(x=>x.plainLyrics);
     if(!x)return ada;
-    const v={t:x.syncedLyrics||x.plainLyrics,geser:0,cocok:d?1:0}; if(ke!==undefined){v.manual=1;v.ke=ke} tulis(kunci(s.id),v); return v;
+    const v={t:x.syncedLyrics||x.plainLyrics,geser:0,cocok:d?1:0,source:ke===undefined?'lrclib':'lrclib-alternate'};
+    if(ke!==undefined)v.ke=ke;
+    tulis(kunci(s.id),v);return v;
   }catch{return ada}
 }
 let mengambil=false;
@@ -708,7 +736,7 @@ function luncur(p,tujuan){
 setInterval(()=>{if(!audio.paused&&!document.hidden&&pemutar.classList.contains('lirik'))sorot()},100);
 function tempel(s,v){
   const m=$('menu'), t=document.createElement('textarea'); t.value=v?.t||''; t.placeholder='Tempel teks lirik atau isi file .lrc';
-  m.replaceChildren(t,btn('Simpan','Simpan lirik',()=>{m.close();t.value.trim()?tulis(kunci(s.id),{t:t.value,geser:0,manual:1}):localStorage.removeItem(kunci(s.id));tampilLirik()}),btn('Batal','Batal',()=>m.close()));
+  m.replaceChildren(t,btn('Simpan','Simpan lirik',()=>{m.close();t.value.trim()?tulis(kunci(s.id),{t:t.value,geser:0,manual:1,source:'manual'}):localStorage.removeItem(kunci(s.id));tampilLirik()}),btn('Batal','Batal',()=>m.close()));
   m.className='';m.showModal();
 }
 audio.addEventListener('timeupdate',sorot);

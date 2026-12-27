@@ -76,6 +76,28 @@ for (const icon of manifest.icons || []) {
   assert.equal(height, Number(icon.sizes.split('x')[1]), 'Unexpected icon height: ' + icon.src);
 }
 
+const lyricFiles = [
+  'lirik/Aisha Retno - WHUT (Lyrics).txt',
+  'lirik/SIENNA SPIRO - Creep (Apple Music Sessions).txt',
+  'lirik/Tom Rosenthal - Home (Cover).txt',
+  'lirik/Tom Rosenthal - Lights Are On.txt'
+];
+for (const file of lyricFiles) {
+  assert(exists(file), 'Required repository lyric file is missing: ' + file);
+  assert(read(file).trim().length > 0, 'Repository lyric file is empty: ' + file);
+}
+const whut = read('lirik/Aisha Retno - WHUT (Lyrics).txt');
+assert((whut.match(/\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/g) || []).length > 0, 'WHUT should retain its existing synchronized LRC timestamps');
+assert(app.includes('Tom Rosenthal - Home (Cover).txt'), 'Home repository lyric filename mapping is missing');
+assert(app.includes("source:'repo'"), 'Repository lyrics must be marked as the primary lyric source');
+assert(app.includes("source:'manual'"), 'User-edited lyrics must be distinguished from automatic lyric results');
+assert(app.includes("source:ke===undefined?'lrclib':'lrclib-alternate'"), 'Automatic lyric results must not be mislabelled as manual');
+const lyricLoaderStart = app.indexOf('async function ambilLirik(s,ke){');
+const lyricSearchStart = app.indexOf("https://lrclib.net/api/search?", lyricLoaderStart);
+const repoLoaderStart = app.indexOf('const lokal=await lirikRepo(s);', lyricLoaderStart);
+assert(lyricLoaderStart >= 0 && repoLoaderStart > lyricLoaderStart && lyricSearchStart > repoLoaderStart, 'Repository lyric lookup must happen before LRCLIB search');
+const syncTool = read('sinkron.html');
+assert(syncTool.includes('Tom Rosenthal - Home (Cover).txt'), 'The lyric timing tool must load the existing Home repository file');
 assert(Array.isArray(bank) && bank.length > 0, 'Song bank should be a non-empty array');
 const songUrls = new Set();
 for (const [index, song] of bank.entries()) {
