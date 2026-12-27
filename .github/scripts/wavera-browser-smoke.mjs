@@ -77,7 +77,12 @@ try {
           const appMotionReady = await page.evaluate(async () => {
             try {
               const res = await fetch('app.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes('function animasiMasukHalaman');
+              if (!res.ok) return false;
+              const source = await res.text();
+              return source.includes('function buka(v){')
+                && source.includes("window.scrollTo({top:0,left:0,behavior:'instant'})")
+                && !source.includes('document.startViewTransition(')
+                && !source.includes('animasiMasukHalaman(');
             } catch { return false; }
           });
           const interactionReady = await page.evaluate(async () => {
@@ -120,7 +125,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v87'");
+              return res.ok && (await res.text()).includes("const C='wavera-v88'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
