@@ -15,6 +15,7 @@ import time
 import unicodedata
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 import yt_dlp
 import isi_bank
@@ -163,6 +164,13 @@ def parse_overrides(data) -> dict[tuple[str, str], str]:
         if not artist or not title or not url:
             raise RuntimeError(
                 f"Override nomor {number} wajib memiliki artist, title, dan youtube_url."
+            )
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").casefold()
+        allowed_hosts = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"}
+        if parsed.scheme not in {"http", "https"} or host not in allowed_hosts:
+            raise RuntimeError(
+                f"Override nomor {number} harus memakai URL YouTube (youtube.com atau youtu.be)."
             )
         key = kunci(artist, title)
         if key in overrides:
