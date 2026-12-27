@@ -2,6 +2,7 @@
    Small, compositor-friendly responses. Existing player gestures and page transitions remain untouched. */
 :root{
   --wv-motion-duration:240ms;
+  --wv-seekbar-thumb-size:12px;
   --wv-motion-ease:cubic-bezier(.22,.75,.25,1);
 }
 nav button{
@@ -68,9 +69,9 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
 }
 #geser::-webkit-slider-thumb{
   -webkit-appearance:none;
-  width:12px;
-  height:12px;
-  margin-top:calc((var(--tebal) - 12px)/2);
+  width:var(--wv-seekbar-thumb-size);
+  height:var(--wv-seekbar-thumb-size);
+  margin-top:calc((var(--tebal) - var(--wv-seekbar-thumb-size))/2);
   border:0;
   border-radius:50%;
   background:var(--wv-text);
@@ -86,8 +87,8 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
   transform:scale(1);
 }
 #geser::-moz-range-thumb{
-  width:12px;
-  height:12px;
+  width:var(--wv-seekbar-thumb-size);
+  height:var(--wv-seekbar-thumb-size);
   border:0;
   border-radius:50%;
   background:var(--wv-text);
