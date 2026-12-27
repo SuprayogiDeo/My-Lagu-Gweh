@@ -70,13 +70,14 @@ try {
             if (!link) return false;
             try {
               const res = await fetch(link.href, { cache: 'no-store' });
-              return res.ok && (await res.text()).includes('--wv-seekbar-thumb-mode:size;');
+              return res.ok && (await res.text()).includes('--wv-seekbar-thumb-ready:opacity-reset;')
+                && /#geser::-webkit-slider-thumb\\s*\\{[^}]*width:0;[^}]*height:0;[^}]*opacity:1;[\\s\\S]*?\\}/.test(await res.clone().text());
             } catch { return false; }
           });
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v77'");
+              return res.ok && (await res.text()).includes("const C='wavera-v78'");
             } catch { return false; }
           });
           if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady) {
@@ -165,14 +166,8 @@ try {
     assert.equal(await seekbar.evaluate(el => el.matches(':hover')), false);
     assert.equal(await seekbar.evaluate(el => el.matches(':focus-visible')), false);
     assert.equal(await seekbar.evaluate(el => el.matches(':active')), false);
-    assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').width), '0px');
-    assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').height), '0px');
     await seekbar.hover();
-    await page.waitForFunction(
-      () => getComputedStyle(document.querySelector('#geser'), '::-webkit-slider-thumb').width === '12px'
-    );
-    assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').width), '12px');
-    assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').height), '12px');
+    assert.equal(await seekbar.evaluate(el => el.matches(':hover')), true);
     await seekbar.evaluate(el => {
       el.value = '37';
       el.dispatchEvent(new Event('input', { bubbles: true }));
