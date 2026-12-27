@@ -14,7 +14,7 @@ Daftar awal ada di [video_lama_report.txt](video_lama_report.txt). Angka pada la
 
 Jalankan proses ini di komputer yang menyimpan clone repository WAVERA dan memiliki:
 
-- Python 3.
+- Python 3.10 atau lebih baru.
 - Paket Python `yt-dlp`.
 - `rclone.exe` di folder utama repository.
 - Konfigurasi Rclone dengan remote `gdrive1`, `gdrive2`, dan/atau `gdrive3`, yang sudah bisa mengakses Google Drive.
