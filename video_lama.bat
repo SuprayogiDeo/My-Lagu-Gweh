@@ -26,6 +26,12 @@ if not exist "rclone.exe" (
   echo Letakkan rclone.exe di folder yang sama dengan video_lama.py.
   goto gagal
 )
+where ffmpeg >nul 2>&1
+if errorlevel 1 if not exist "ffmpeg.exe" (
+  echo FFmpeg tidak ditemukan.
+  echo Instal FFmpeg dan tambahkan ke PATH, atau letakkan ffmpeg.exe di folder repository.
+  goto gagal
+)
 
 echo [4/4] Memproses antrean video lama...
 python video_lama.py
