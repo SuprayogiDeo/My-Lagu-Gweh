@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=99', { cache: 'no-store' });
+              const res = await fetch('app.js?v=100', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -126,7 +126,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v99'");
+              return res.ok && (await res.text()).includes("const C='wavera-v100'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -168,7 +168,7 @@ try {
       await page.locator('meta[name="theme-color"]').getAttribute('content'),
       '#080B16'
     );
-    await page.waitForFunction(() => document.querySelectorAll('nav button').length === 6);
+    await page.waitForFunction(() => document.querySelectorAll('nav button').length === 4);
 
     // Final responsive and accessibility structure checks on every viewport.
     const structure = await page.evaluate(() => {
@@ -193,7 +193,7 @@ try {
     });
     assert.deepEqual(structure.duplicateIds, [], 'Runtime DOM contains duplicate IDs');
     assert.deepEqual(structure.missing, [], 'A required player/navigation element is missing');
-    assert.equal(structure.navCount, 6, 'WAVERA should expose six navigation tabs');
+    assert.equal(structure.navCount, 4, 'WAVERA should expose four navigation tabs');
     assert(structure.navLabels.every(Boolean), 'Every navigation tab needs a visible label');
     assert(structure.navHeights.every(height => height >= 44), 'A navigation touch target is smaller than 44px');
     assert(structure.play.width >= 40 && structure.play.height >= 40, 'The play control is too small to tap comfortably');
@@ -210,7 +210,8 @@ try {
     // Every tab is already rendered from the app state and must appear immediately.
     const viewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
     const motionCallsBeforeTabs = await page.evaluate(() => window.__waveraMotionCalls.length);
-    await page.locator('nav button[data-tab="favorit"]').click();
+    await page.locator('nav button[data-tab="playlist"]').click();
+    await page.locator('#pustaka button[data-pustaka="favorit"]').click();
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
     assert.equal(
       await page.evaluate(() => window.__waveraViewTransitions),
@@ -238,7 +239,7 @@ try {
     const rapidBefore = await page.evaluate(() => window.__waveraViewTransitions);
     const rapidMotionBefore = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.evaluate(() => {
-      document.querySelector('nav button[data-tab="favorit"]').click();
+      document.querySelector('#pustaka button[data-pustaka="favorit"]').click();
       document.querySelector('nav button[data-tab="playlist"]').click();
       document.querySelector('nav button[data-tab="cari"]').click();
     });
@@ -252,7 +253,7 @@ try {
 
     // Browser Back returns to the library home using the same instant tab switch.
     await page.evaluate(() => history.back());
-    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Beranda');
+    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Musik');
     assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
     // Exercise playback UI state transitions deterministically without relying on a real audio file.
@@ -521,7 +522,7 @@ try {
       window.renderCuTube();
     });
     assert.equal(await page.locator('#cutubeRoot .cu-empty-copy h2').textContent(), 'Ruang untuk video musikmu.');
-    assert.equal(await page.locator('#cutubeRoot .cu-featured').count(), 0);
+    assert.equal(await page.locator('#cutubeRoot .cu-featured').count(), 1);
     assert.equal(await page.locator('#cutubeRoot .cu-history').count(), 0);
     assert.equal(await page.locator('nav button[data-tab="cutube"] .nav-label').isVisible(), false, 'CuTube tab should remain icon-only');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Empty CuTube should not create a video player');
@@ -535,7 +536,7 @@ try {
       window.renderCuTube();
     });
     assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
-    assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Video Pilihan Uji');
+    assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Temukan video musikmu.');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Featured video must not autoplay');
     const navCss = await page.locator('nav').evaluate(el => {

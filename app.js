@@ -275,9 +275,12 @@ function render(){
   if(cur!==lirikId)tampilLirik();
   gambarAntre();
   $('suka').textContent=f?'♥':'♡'; $('suka').classList.toggle('on',f);
-  $('judulTab').textContent=l?l.name:{beranda:'Beranda','':'Lagu',favorit:'Favorit',playlist:'Playlist',cari:'Cari',offline:'Tersimpan offline'}[view];
+  $('judulTab').textContent=l?l.name:{beranda:'Musik','':'Lagu',favorit:'Favorit',playlist:'Playlist',cari:'Cari',offline:'Tersimpan offline'}[view];
   $('cari').hidden=view!=='cari'; $('baru').hidden=$('hapusPl').hidden=$('ubahPl').hidden=$('tambahLagu').hidden=true; if($('versi'))$('versi').hidden=view!=='beranda';
-  const tab=l||view==='offline'?'playlist':view;
+  const pustaka=['playlist','','favorit'].includes(view);
+  const tab=l||view==='offline'||pustaka?'playlist':view;
+  $('pustaka').hidden=!!l||!pustaka;
+  document.querySelectorAll('#pustaka button').forEach(b=>{b.classList.toggle('on',b.dataset.pustaka===view);b.setAttribute('aria-pressed',b.dataset.pustaka===view)});
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const berkepala=!!l||view==='favorit'||view==='offline';
   $('status').hidden=$('infoLirik').hidden=view!=='';
@@ -473,6 +476,7 @@ function menuPlaylist(id){
 }
 $('hapusPl').onclick=async()=>{if(!confirm('Hapus playlist ini? Lagunya tetap ada.'))return;await req(store('lists','readwrite').delete(current().id));view='playlist';await load()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>buka(b.dataset.tab));
+document.querySelectorAll('#pustaka button').forEach(b=>b.onclick=()=>buka(b.dataset.pustaka));
 $('putarSemua').onclick=()=>{
   const ids=shown().filter(s=>navigator.onLine||bisa(s)).map(s=>s.id); if(!ids.length)return;
   shuffle=false; $('acak').classList.remove('on'); putar(ids,ids[0]);

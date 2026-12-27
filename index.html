@@ -192,6 +192,7 @@ footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60
 <body>
 <header><h1 id="judulTab">Lagu</h1><button id="tambah" aria-label="Tambah lagu dari HP">+</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
 <input id="cari" type="search" placeholder="Cari lagu atau artis..." hidden>
+<div id="pustaka" role="group" aria-label="Isi perpustakaan" hidden><button data-pustaka="playlist">Playlist</button><button data-pustaka="">Lagu</button><button data-pustaka="favorit">Favorit</button></div>
 <div class="aksi"><button id="putarSemua" hidden>▶&#xFE0E; Putar</button><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="tambahLagu" hidden>+ Lagu</button><button id="ubahPl" hidden>✎ Ubah</button><button id="hapusPl" hidden>Hapus</button></div>
 <p id="status" aria-live="polite"></p>
 <p id="infoLirik" style="font-size:.8rem;color:#a7a7a7;margin:0 0 8px"></p>
@@ -222,21 +223,19 @@ footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60
   </div>
 </footer>
 <nav aria-label="Navigasi utama">
-  <button data-tab="beranda" class="on" aria-label="Beranda" title="Beranda"><span class="nav-icon">⌂</span><span class="nav-label">Beranda</span></button>
-  <button data-tab="" aria-label="Lagu" title="Lagu"><span class="nav-icon">♫&#xFE0E;</span><span class="nav-label">Lagu</span></button>
-  <button data-tab="favorit" aria-label="Favorit" title="Favorit"><span class="nav-icon">♥&#xFE0E;</span><span class="nav-label">Favorit</span></button>
-  <button data-tab="playlist" aria-label="Playlist" title="Playlist"><span class="nav-icon">☰</span><span class="nav-label">Playlist</span></button>
-  <button data-tab="cari" aria-label="Cari" title="Cari"><span class="nav-icon">⌕</span><span class="nav-label">Cari</span></button>
+  <button data-tab="beranda" class="on" aria-label="Musik" title="Musik"><span class="nav-icon">♫&#xFE0E;</span><span class="nav-label">Musik</span></button>
+  <button data-tab="cari" aria-label="Jelajah" title="Jelajah"><span class="nav-icon">⌕</span><span class="nav-label">Jelajah</span></button>
   <button data-tab="cutube" aria-label="CuTube" title="CuTube"><span class="nav-icon ikon-cutube">▶</span><span class="nav-label">CuTube</span></button>
+  <button data-tab="playlist" aria-label="Perpustakaan" title="Perpustakaan"><span class="nav-icon">☰</span><span class="nav-label">Perpustakaan</span></button>
 </nav>
 <main id="cutubeRoot" hidden></main>
 <div id="pesan" role="status" hidden></div>
 <dialog id="menu"></dialog>
-<script src="app.js?v=99"></script>
+<script src="app.js?v=100"></script>
 <script src="animasi.js"></script>
 <script src="tampilan.js"></script>
 <script src="playlist.js"></script>
 <script src="jelajah.js"></script>
-<script src="cutube.js?v=99"></script>
+<script src="cutube.js?v=100"></script>
 </body>
 </html>

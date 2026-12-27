@@ -72,6 +72,7 @@ const ikonTab=(tombol,tab)=>{
 let waktuGerak;
 function ciutkan(ya){
   if(ya===document.body.classList.contains('jciut'))return;
+  if(ya&&document.body.classList.contains('cu-active'))return;
   if(ya){
     const tab=document.querySelector('nav button.on')?.dataset.tab??'beranda';ikonTab(kiri,tab);ikonTab(kanan,'cari');
     document.body.classList.toggle('jtabcari',tab==='cari'); // di tab Cari tombol cari kanan tidak perlu
