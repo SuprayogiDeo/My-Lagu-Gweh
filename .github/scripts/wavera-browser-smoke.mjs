@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=107', { cache: 'no-store' });
+              const res = await fetch('app.js?v=108', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -128,7 +128,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v107'");
+              return res.ok && (await res.text()).includes("const C='wavera-v108'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
