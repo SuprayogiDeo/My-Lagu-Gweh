@@ -528,6 +528,16 @@ try {
     assert.equal(await page.locator('nav button[data-tab="cutube"] .nav-label').isVisible(), false, 'CuTube tab should remain icon-only');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Empty CuTube should not create a video player');
 
+    // Keep image requests deterministic so the test can manually trigger both fallback errors.
+    await page.route('https://i.ytimg.com/**', route => route.fulfill({
+      status:200,contentType:'image/svg+xml',
+      body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"></svg>'
+    }));
+    await page.route('https://drive.google.com/thumbnail**', route => route.fulfill({
+      status:200,contentType:'image/svg+xml',
+      body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"></svg>'
+    }));
+
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
       window.cuTubeSetVideos([
@@ -535,6 +545,8 @@ try {
         {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true}
       ]);
     });
+    await page.locator('#cutubeRoot .cu-featured-media img').evaluate(image => image.decode());
+    await page.locator('#cutubeRoot .cu-grid .cu-thumb img').first().evaluate(image => image.decode());
     assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
     assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Temukan video musikmu.');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
