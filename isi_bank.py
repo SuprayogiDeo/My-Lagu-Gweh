@@ -3,6 +3,7 @@ import math
 import os
 import re
 import subprocess
+import shutil
 import unicodedata
 from pathlib import Path
 
@@ -240,51 +241,45 @@ def cari_video_sementara(video_id):
     return None
 
 
+def nama_file_aman(teks):
+    nama = re.sub(r'[\\/*?:"<>|]+', "", str(teks or "")).strip().rstrip(".")
+    return nama or "Video"
+
+
+def ekstrak_mp3_dari_video(file_video, info, lagu, daftar):
+    """Ekstrak MP3 dari MP4 yang sama tanpa menghapus sumber MP4."""
+    ffmpeg = shutil.which("ffmpeg") or (str(ROOT / "ffmpeg.exe") if (ROOT / "ffmpeg.exe").is_file() else None)
+    if not ffmpeg:
+        raise FileNotFoundError("FFmpeg tidak ditemukan. Pasang FFmpeg atau letakkan ffmpeg.exe di folder isi_bank.py.")
+    nama_mp3 = nama_file_aman(lagu.get("title") or info.get("title") or file_video.stem) + ".mp3"
+    tujuan = FOLDER_MUSIK / nama_mp3
+    if not tujuan.exists():
+        proses = subprocess.run([ffmpeg, "-y", "-i", str(file_video), "-vn", "-codec:a", "libmp3lame",
+            "-b:a", "192k", "-map_metadata", "0", str(tujuan)], cwd=str(ROOT), capture_output=True,
+            text=True, encoding="utf-8", errors="replace", check=False)
+        if proses.returncode != 0 or not tujuan.is_file() or tujuan.stat().st_size <= 0:
+            tujuan.unlink(missing_ok=True)
+            raise RuntimeError("Ekstraksi MP3 gagal: " + (proses.stderr or proses.stdout or "FFmpeg error")[-1800:])
+    lagu["url"] = f"musik/{nama_mp3}"
+    simpan_bank(daftar)
+    print(f"  MP3 diekstrak dari MP4 yang sama: {nama_mp3}")
+
+
 def pastikan_entri_lagu(info, daftar):
-    """Temukan lagu bank atau daftarkan MP3 yang baru saja diunduh."""
+    """Cocokkan metadata video dengan katalog atau buat entri lagu baru."""
     lagu = cari_lagu_yang_cocok(info, daftar)
     if lagu:
         return lagu
-
-    judul_video = str(info.get("track") or info.get("title") or info.get("fulltitle") or "").strip()
-    artis_video = str(
-        info.get("artist") or info.get("creator") or info.get("uploader") or info.get("channel") or ""
-    ).strip()
-    kunci = {
-        normalisasi(info.get("title")),
-        normalisasi(info.get("fulltitle")),
-        normalisasi(info.get("track")),
-    }
-    kunci.discard("")
-    if not kunci:
+    judul = str(info.get("track") or info.get("title") or info.get("fulltitle") or "").strip()
+    artis = str(info.get("artist") or info.get("creator") or info.get("uploader") or info.get("channel") or "").strip()
+    if not judul:
         return None
-
-    kandidat = []
-    for mp3 in FOLDER_MUSIK.glob("*.mp3"):
-        stem = normalisasi(mp3.stem)
-        if not stem:
-            continue
-        skor = max((100 if stem == x else 75 if x in stem or stem in x else 0) for x in kunci)
-        if skor:
-            kandidat.append((skor, mp3))
-
-    if not kandidat:
-        return None
-
-    kandidat.sort(key=lambda x: x[0], reverse=True)
-    if len(kandidat) > 1 and kandidat[0][0] == kandidat[1][0]:
-        return None
-
-    file_mp3 = kandidat[0][1]
-    lagu = {
-        "title": judul_video or file_mp3.stem,
-        "url": f"musik/{file_mp3.name}",
-    }
-    if artis_video:
-        lagu["artist"] = artis_video
-
+    nama_mp3 = nama_file_aman(judul) + ".mp3"
+    lagu = {"title": judul, "url": f"musik/{nama_mp3}"}
+    if artis:
+        lagu["artist"] = artis
     daftar.append(lagu)
-    print(f"Menambahkan entri baru ke bank.json: {lagu['title']}")
+    print(f"Menambahkan entri baru ke bank.json: {judul}")
     return lagu
 
 
@@ -323,62 +318,30 @@ def main():
 
     info_video = {}
     if links:
-        print(f"\nMengunduh audio MP3 ke folder {FOLDER_MUSIK.name}/ ...")
-        opsi_audio = {
-            "format": "bestaudio/best",
-            "noplaylist": True,
-            "ignoreerrors": True,
-            "download_archive": str(FILE_ARSIP_AUDIO),
-            "sleep_interval": 5,
-            "max_sleep_interval": 10,
-            "outtmpl": str(FOLDER_MUSIK / "%(title)s.%(ext)s"),
-            "postprocessors": [{
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "mp3",
-                "preferredquality": "192",
-            }],
-        }
-        with yt_dlp.YoutubeDL(opsi_audio) as ydl_audio:
-            ydl_audio.download(links)
-
-        print(f"\nMengunduh video MP4 maksimal 720p ke {FOLDER_VIDEO.name}/ ...")
+        print(f"\\nMengunduh video MP4 maksimal 720p ke {FOLDER_VIDEO.name}/ ...")
         opsi_info = {"quiet": True, "no_warnings": True, "noplaylist": True}
+        opsi_video = {
+            "format": FORMAT_VIDEO, "merge_output_format": "mp4", "noplaylist": True,
+            "ignoreerrors": True, "outtmpl": str(FOLDER_VIDEO / "%(id)s.%(ext)s"),
+            "sleep_interval": 2, "max_sleep_interval": 5, "retries": 5, "fragment_retries": 5,
+        }
         with yt_dlp.YoutubeDL(opsi_info) as ydl_info:
             for link in links:
                 info = ambil_info_video(ydl_info, link)
                 if not info:
                     continue
-
                 video_id = str(info.get("id") or "")
                 if not video_id:
                     print(f"Melewati {link}: ID video tidak tersedia.")
                     continue
-
                 lagu = pastikan_entri_lagu(info, daftar)
                 if lagu and lagu.get("gdrive_id"):
                     print(f"Melewati {lagu.get('title')}: sudah memiliki gdrive_id.")
                     continue
-                if not lagu:
-                    print(
-                        f"Video '{info.get('title', video_id)}' tetap diunduh. "
-                        "Pemetaan ke bank.json akan dicoba lagi sebelum upload."
-                    )
-
                 info_video[video_id] = info
                 if cari_video_sementara(video_id):
+                    print(f"MP4 sementara sudah ada; tidak mengunduh ulang: {video_id}")
                     continue
-
-                opsi_video = {
-                    "format": FORMAT_VIDEO,
-                    "merge_output_format": "mp4",
-                    "noplaylist": True,
-                    "ignoreerrors": True,
-                    "outtmpl": str(FOLDER_VIDEO / "%(id)s.%(ext)s"),
-                    "sleep_interval": 2,
-                    "max_sleep_interval": 5,
-                    "retries": 5,
-                    "fragment_retries": 5,
-                }
                 try:
                     with yt_dlp.YoutubeDL(opsi_video) as ydl_video:
                         ydl_video.download([link])
@@ -405,6 +368,12 @@ def main():
                         f"{file_video.name}"
                     )
                     continue
+                try:
+                    ekstrak_mp3_dari_video(file_video, info, lagu, daftar)
+                except Exception as e:
+                    print(f"MP4 dipertahankan; ekstraksi MP3 gagal untuk {file_video.name}: {e}")
+                    continue
+
                 if lagu.get("gdrive_id"):
                     # Entri sudah menunjuk video Drive yang berhasil direkam; buang sisa lokalnya.
                     file_video.unlink(missing_ok=True)
