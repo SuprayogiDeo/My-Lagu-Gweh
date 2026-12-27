@@ -545,7 +545,7 @@ try {
         position:getComputedStyle(el).position,
         left:rect.left,right:rect.right,bottom:rect.bottom,
         bottomOffset:parseFloat(getComputedStyle(el).bottom)||0,
-        viewportHeight:window.innerHeight,viewportWidth:window.innerWidth
+        viewportHeight:document.documentElement.clientHeight,viewportWidth:document.documentElement.clientWidth
       };
     });
     assert.equal(navCss.position, 'fixed', 'CuTube navigation should stay fixed to the viewport');
