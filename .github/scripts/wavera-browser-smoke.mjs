@@ -131,7 +131,7 @@ try {
     await shuffleButton.click();
     assert.equal(await shuffleButton.evaluate(el => el.classList.contains('on')), true);
     assert.equal(
-      await shuffleButton.evaluate(el => getComputedStyle(el, '::after').content),
+      await shuffleButton.evaluate(el => getComputedStyle(el, '::after').display),
       'none',
       'Active shuffle should not render a white status dot'
     );
@@ -140,7 +140,7 @@ try {
     await repeatButton.click();
     assert.equal(await repeatButton.evaluate(el => el.classList.contains('on')), true);
     assert.equal(
-      await repeatButton.evaluate(el => getComputedStyle(el, '::after').content),
+      await repeatButton.evaluate(el => getComputedStyle(el, '::after').display),
       'none',
       'Active repeat-all should not render a white status dot'
     );
