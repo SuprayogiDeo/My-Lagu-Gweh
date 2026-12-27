@@ -20,11 +20,11 @@
   const HISTORY_KEY='wavera-cutube-history-v1';
   let selected=null, search='';
   let chip='Semua', mode='home';
-  const isLive=s=>/\blive\b/i.test(s.title||''), isCover=s=>/\bcover\b/i.test(s.title||''), isAcoustic=s=>/akustik|acoustic/i.test(s.title||'');
+  const isCover=s=>/\bcover\b/i.test(s.title||''), isAcoustic=s=>/akustik|acoustic/i.test(s.title||'');
   const CHIPS={
     Semua:()=>true,
-    Musik:s=>!isLive(s)&&!isCover(s)&&!isAcoustic(s),
-    Live:isLive, Cover:isCover, Akustik:isAcoustic
+    Musik:s=>!isCover(s)&&!isAcoustic(s),
+    Cover:isCover, Akustik:isAcoustic
   };
 
   const text=(tag,cls,value)=>{

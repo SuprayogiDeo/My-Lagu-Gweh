@@ -330,6 +330,8 @@ body.cu-active>#pustaka{display:none!important}
 @media(min-width:900px){#pustaka{max-width:420px}}
 @media(prefers-reduced-motion:reduce){#pustaka button{transition:none}}
 
+#infoLirik{display:none}
+
 /* iOS Safari zooms the page when a focused input uses text smaller than 16px. */
 .cu-search input{font-size:16px!important}
 

@@ -126,7 +126,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v102'");
+              return res.ok && (await res.text()).includes("const C='wavera-v103'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
