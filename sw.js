@@ -1,4 +1,4 @@
-const C='wavera-v98', M='laguku-musik', F=['./','index.html','app.js?v=98','animasi.js','tampilan.js','tampilan.css','playlist.js','playlist.css','jelajah.js','jelajah.css','cutube.js?v=98','cutube.css','wavera.css','wavera-motion.css','manifest.json','bank.json','icon-192.png','icon-512.png'];
+const C='wavera-v99', M='laguku-musik', F=['./','index.html','app.js?v=99','animasi.js','tampilan.js','tampilan.css','playlist.js','playlist.css','jelajah.js','jelajah.css','cutube.js?v=99','cutube.css','wavera.css','wavera-motion.css','manifest.json','bank.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 async function musik(req){
