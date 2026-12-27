@@ -190,15 +190,22 @@ function animasiMasukHalaman(halaman){
   });
 }
 let urutTransisiHalaman=0;
+const iosWebKit=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function buka(v){
   if(v==='cutube'&&view!=='cutube')window.cuTubePreviousView=view;
+  if(v!==view){
+    const fokus=document.activeElement;
+    if(fokus&&/^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))fokus.blur();
+  }
   const nomor=++urutTransisiHalaman;
   const ubah=()=>{
     if(nomor!==urutTransisiHalaman)return;
     view=v;render();scrollTo(0,0);
   };
   const kurangi=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(kurangi||v==='cutube'||typeof document.startViewTransition!=='function'){
+  // Native View Transitions currently cause viewport snapshot jumps in iOS Safari/PWA.
+  // Keep the lighter entrance animation there to avoid shrinking/zooming the whole screen.
+  if(kurangi||v==='cutube'||iosWebKit||typeof document.startViewTransition!=='function'){
     document.documentElement.classList.remove('vt-halaman');
     ubah();animasiMasukHalaman(v);return;
   }
@@ -655,8 +662,13 @@ async function semuaLirik(){
   if(mengambil)return; mengambil=true;
   for(const s of bankSongs){if(!navigator.onLine)break;await ambilLirik(s)}
   mengambil=false;
-  const belum=bankSongs.filter(s=>!berwaktu(baca(kunci(s.id))));
-  $('infoLirik').textContent=bankSongs.length?'Lirik berjalan '+(bankSongs.length-belum.length)+'/'+bankSongs.length+(belum.length?'. Belum: '+belum.map(s=>s.title).join(', '):''):'';
+  const hasil=bankSongs.map(s=>({s,v:baca(kunci(s.id))}));
+  const tersedia=hasil.filter(x=>typeof x.v?.t==='string'&&x.v.t.trim()).length;
+  const bertimestamp=hasil.filter(x=>berwaktu(x.v)).length;
+  const belum=hasil.filter(x=>!(typeof x.v?.t==='string'&&x.v.t.trim()));
+  $('infoLirik').textContent=bankSongs.length
+    ?'Lirik tersedia '+tersedia+'/'+bankSongs.length+' · bertimestamp '+bertimestamp+'/'+bankSongs.length+(belum.length?'. Belum ditemukan: '+belum.map(x=>x.s.title).join(', '):'')
+    :'';
 }
 addEventListener('online',semuaLirik);
 function urai(t){
@@ -676,15 +688,18 @@ async function tampilLirik(){
   const v=await ambilLirik(s); if(lirikId!==s.id||cur!==s.id)return;
   vLirik=v;
   p.textContent='';
-  const baru=t=>{const e=document.createElement('p');e.textContent=t;p.append(e);return e};
+  const baru=(t,nada=false)=>{const e=document.createElement('p');e.textContent=t;if(nada)e.classList.add('nada');p.append(e);return e};
   if(v){
     baris_=urai(v.t);
-    if(baris_.length)for(const b of baris_){b.el=baru(b.isi);b.el.onclick=()=>{
+    if(baris_.length)for(const b of baris_){b.el=baru(b.isi,b.isi==='♪');b.el.onclick=()=>{
       if(samakan){v.geser=audio.currentTime-b.w;tulis(kunci(s.id),v);samakan=false;p.classList.remove('samakan')}
       else{audio.currentTime=Math.max(0,b.w+v.geser+.01);audio.play().catch(()=>{})}
       jeda=0;aktifIdx=-1;sorot();
     }}
-    else{p.className='polos';v.t.split('\n').forEach(baru)}
+    else{
+      p.className='polos';
+      v.t.split('\n').forEach(line=>{const isi=line.trim();baru(isi||'♪',!isi)});
+    }
   }else baru(navigator.onLine?'Lirik tidak ditemukan.':'Lirik belum tersimpan.');
   const o=document.createElement('div');o.className='opsi';
   const geser=d=>{v.geser+=d;tulis(kunci(s.id),v);aktifIdx=-1;sorot()};

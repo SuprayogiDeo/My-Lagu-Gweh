@@ -12,6 +12,7 @@ const sw = read('sw.js');
 const app = read('app.js');
 const player = read('tampilan.js');
 const motion = read('wavera-motion.css');
+const theme = read('wavera.css');
 const cutube = read('cutube.js');
 
 assert.equal(manifest.name, 'WAVERA', 'PWA name should match the app identity');
@@ -126,6 +127,12 @@ assert(player.includes('function statusPutar(status)') && player.includes("audio
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
 assert(cutube.includes("'Segera Hadir'") && cutube.includes('CuTube akan segera hadir.'), 'CuTube upcoming state copy is missing');
 assert(sw.includes("caches.match('index.html')"), 'Offline navigation fallback is missing');
+assert(app.includes('const iosWebKit=') && app.includes("||iosWebKit||"), 'iOS Safari should use the stable page-transition fallback');
+assert(app.includes("fokus.blur()"), 'Navigation should dismiss the focused mobile search keyboard');
+assert(app.includes("line.trim();baru(isi||'♪',!isi)"), 'Empty plain-lyric gaps should render a musical note');
+assert(app.includes("'Lirik tersedia '+tersedia"), 'Lyrics status should distinguish available text from timestamped lyrics');
+assert(theme.includes('.cu-search input{font-size:16px!important}'), 'CuTube search input must avoid iOS focus zoom');
+assert(theme.includes('#panel p.nada'), 'Musical-note lyric rows need a visible style');
 
 console.log('WAVERA final structural audit passed.');
 console.log(JSON.stringify({
