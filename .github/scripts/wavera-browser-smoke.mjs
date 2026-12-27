@@ -19,6 +19,14 @@ try {
     const page = await context.newPage();
     await page.addInitScript(() => {
       window.__waveraMotionCalls = [];
+      window.__waveraViewTransitions = 0;
+      const nativeViewTransition = Document.prototype.startViewTransition;
+      if (typeof nativeViewTransition === 'function') {
+        Document.prototype.startViewTransition = function (...args) {
+          window.__waveraViewTransitions++;
+          return nativeViewTransition.apply(this, args);
+        };
+      }
       const nativeAnimate = Element.prototype.animate;
       Element.prototype.animate = function (...args) {
         window.__waveraMotionCalls.push({
@@ -78,6 +86,7 @@ try {
               const volumeEnd = volumeStart < 0 ? -1 : source.indexOf('}', volumeStart);
               const volumeRule = volumeEnd < 0 ? '' : source.slice(volumeStart, volumeEnd + 1);
               return res.ok
+                && source.includes('--wv-page-transition:api-v1')
                 && source.includes('--wv-seekbar-thumb-ready:opacity-reset;')
                 && source.includes('--wv-volume-accent:purple;')
                 && volumeRule.includes('accent-color:var(--wv-purple);')
@@ -89,7 +98,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v79'");
+              return res.ok && (await res.text()).includes("const C='wavera-v80'");
             } catch { return false; }
           });
           if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady) {
