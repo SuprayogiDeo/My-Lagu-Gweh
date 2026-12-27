@@ -74,8 +74,13 @@ try {
               const thumbStart = source.indexOf('#geser::-webkit-slider-thumb{');
               const thumbEnd = thumbStart < 0 ? -1 : source.indexOf('}', thumbStart);
               const thumbRule = thumbEnd < 0 ? '' : source.slice(thumbStart, thumbEnd + 1);
+              const volumeStart = source.indexOf('footer.penuh #volume{');
+              const volumeEnd = volumeStart < 0 ? -1 : source.indexOf('}', volumeStart);
+              const volumeRule = volumeEnd < 0 ? '' : source.slice(volumeStart, volumeEnd + 1);
               return res.ok
                 && source.includes('--wv-seekbar-thumb-ready:opacity-reset;')
+                && source.includes('--wv-volume-accent:purple;')
+                && volumeRule.includes('accent-color:var(--wv-purple);')
                 && thumbRule.includes('width:0;')
                 && thumbRule.includes('height:0;')
                 && thumbRule.includes('opacity:1;');
@@ -84,7 +89,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v78'");
+              return res.ok && (await res.text()).includes("const C='wavera-v79'");
             } catch { return false; }
           });
           if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady) {
