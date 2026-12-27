@@ -1,231 +1,315 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17181e">
 <title>CuTube — WAVERA</title>
 <style>
-:root{color-scheme:dark;--bg:#101116;--bg2:#14161e;--surface:#191c25;--surface2:#20232d;--line:rgba(236,239,248,.09);--text:#f1f0ed;--muted:#a1a2aa;--soft:#737783;--accent:#a99aff;--accent2:#78c9ce;--radius:15px}
+:root{
+ --bg:#111216;--top:#17181e;--panel:#1b1d24;--panel-raised:#22242c;
+ --line:#30323b;--line-soft:#292b33;--text:#f1efe9;--muted:#aaa9ad;--quiet:#777982;
+ --accent:#b6aaff;--accent-soft:rgba(182,170,255,.13);--accent-ink:#211c37;
+ --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ --font-display:ui-serif,Georgia,"Times New Roman",serif;
+ --nav-h:64px;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at 78% -10%,rgba(106,93,161,.12),transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
-.topbar{height:70px;position:sticky;top:0;z-index:20;display:grid;grid-template-columns:218px minmax(240px,560px) 218px;align-items:center;justify-content:space-between;gap:24px;padding:0 30px;background:rgba(16,17,22,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
-.brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap}.brand strong{font-size:16px;letter-spacing:.17em;font-weight:800}.brand span{color:#777c88;font-size:12px;letter-spacing:.03em}
-.search{height:42px;display:flex;align-items:center;gap:11px;padding:0 14px;border:1px solid #343741;background:#1a1c24;border-radius:10px;color:#8f939e;transition:border-color .18s,background .18s}.search:focus-within{border-color:#8e83c8;background:#1d1f28}.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}.search input::placeholder{color:#777c88}
-.top-right{display:flex;justify-content:flex-end;align-items:center;gap:11px}.top-link{border:0;background:transparent;color:#b3b5be;padding:8px 0;font-size:12px}.user-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#323541;color:#e5e2ff;font-size:11px;font-weight:700;border:1px solid #494b58}
-.app{display:grid;grid-template-columns:214px minmax(0,1fr);max-width:1720px;min-height:calc(100vh - 70px);margin:auto}
-.sidebar{position:sticky;top:70px;height:calc(100vh - 70px);padding:26px 14px 90px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:rgba(18,19,25,.35)}
-.side-heading{padding:10px 11px 7px;color:#737783;text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:700}
-.side-item{height:42px;width:100%;display:flex;align-items:center;gap:13px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:#aeb0b9;text-align:left;font-size:13px;transition:background .16s,color .16s}
-.side-item:hover{background:#ffffff08;color:#f4f3f0}.side-item.active{background:#272532;color:#f0edff}.side-item.active .side-icon{color:var(--accent)}
-.side-icon{width:17px;text-align:center;color:#9296a2;font-size:16px}.side-count{margin-left:auto;color:#777b87;font-size:11px;font-variant-numeric:tabular-nums}
-.side-divider{height:1px;background:var(--line);margin:14px 8px}
-main{min-width:0;width:100%;max-width:1450px;margin:auto;padding:34px clamp(25px,4vw,60px) 112px}
-.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 23px}
-.heading h1{margin:0;font-size:29px;letter-spacing:-.045em;line-height:1.16;font-weight:680}.heading p{margin:7px 0 0;color:var(--muted);font-size:12px}
-.heading-count{color:#888c97;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hero{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(250px,.72fr);min-height:276px;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(115deg,#20222b 0%,#191b23 100%);box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)}
-.hero-media{position:relative;display:block;width:100%;min-width:0;min-height:276px;margin:0;padding:0;border:0;border-radius:0;background:#232630;color:inherit;text-align:left;overflow:hidden}
-.hero-media img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 42%;filter:saturate(.88);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
-.hero:hover .hero-media img{transform:scale(1.025)}
-.hero-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,18,.04) 45%,rgba(15,16,22,.25)),linear-gradient(0deg,rgba(8,9,13,.32),transparent 55%);pointer-events:none}
-.hero-media-label{position:absolute;z-index:2;left:20px;bottom:17px;color:rgba(255,255,255,.82);font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 8px #000}
-.hero-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:55px;height:55px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(18,19,25,.56);color:white;display:grid;place-items:center;font-size:19px;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
-.hero-play:hover{background:rgba(169,154,255,.8);transform:translate(-50%,-50%) scale(1.06)}
-.hero-copy{padding:32px 30px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
-.kicker{color:#9c9fa9;font-size:10px;text-transform:uppercase;letter-spacing:.15em;font-weight:700}
-.hero-copy h2{font-size:clamp(27px,3vw,38px);line-height:1.08;letter-spacing:-.055em;margin:12px 0 6px;font-weight:700}
-.hero-copy .artist{color:#b6b8c0;font-size:14px}
-.hero-meta{margin-top:17px;color:#858995;font-size:11px;display:flex;align-items:center;gap:8px}
-.hero-meta .dot{width:3px;height:3px;border-radius:50%;background:#6f7380}
-.hero-action{margin-top:23px;border:1px solid rgba(194,184,255,.45);background:#a99aff;color:#17151e;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:700;transition:filter .2s,transform .2s}
-.hero-action:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.filters{display:flex;align-items:center;gap:8px;margin:27px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.filter{border:1px solid transparent;background:transparent;border-radius:8px;color:#9b9ea8;padding:7px 12px;font-size:12px;white-space:nowrap;transition:background .16s,color .16s}
-.filter:hover{color:#f0eff2;background:#ffffff08}.filter.active{background:#292633;border-color:#3a354d;color:#e6e0ff}
-.filter-count{color:#747885;margin-left:5px;font-size:10px}
-.section-line{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin:0 0 17px}
-.section-line h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin:0}.section-line span{color:#777c88;font-size:11px}
-.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
-.video-card{min-width:0;cursor:pointer;animation:card-in .38s ease both}
-.thumb{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:10px;background:#252832;border:1px solid rgba(255,255,255,.07);box-shadow:0 5px 15px rgba(0,0,0,.16);isolation:isolate}
-.thumb img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .35s;filter:saturate(.88)}
-.video-card:hover .thumb img{transform:scale(1.045);filter:saturate(1.04)}
-.thumb:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.18));pointer-events:none}
-.duration{position:absolute;right:9px;bottom:8px;z-index:2;border-radius:4px;padding:2px 5px;background:rgba(10,11,15,.82);color:#f2f1ef;font-size:10px;font-variant-numeric:tabular-nums}
-.thumb-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(18,19,25,.72);border:1px solid rgba(255,255,255,.35);color:white;opacity:0;transition:opacity .18s,transform .18s}
-.video-card:hover .thumb-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.card-details{display:flex;align-items:flex-start;gap:10px;padding:10px 2px 0}
-.card-copy{min-width:0;flex:1}
-.card-copy h3{font-size:13px;line-height:1.35;font-weight:630;letter-spacing:-.01em;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#eeedf0}
-.card-copy p{margin:0;color:#8f929d;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-kind{display:inline-block;margin-top:6px;color:#9d91db;font-size:10px}
-.empty{display:none;margin:26px 0;padding:34px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#9a9da7;text-align:center;font-size:13px}
-.history-block{display:none;margin:28px 0 32px;padding:19px 0 23px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.history-block.visible{display:block}.history-title{font-size:16px;margin:0 0 15px;font-weight:650}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.topbar{height:68px;position:sticky;top:0;z-index:20;display:grid;grid-template-columns:205px minmax(220px,550px) 205px;align-items:center;justify-content:space-between;gap:26px;padding:0 28px;background:rgba(23,24,30,.96);border-bottom:1px solid var(--line-soft);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.brand strong{font-size:15px;letter-spacing:.17em;font-weight:780;color:#f4f1ec}
+.brand span{font-size:12px;color:#9b9ba3;letter-spacing:.02em}
+.search{height:40px;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #393b45;background:#202128;border-radius:9px;color:#999ba4;transition:border-color .18s,background .18s}
+.search:focus-within{border-color:#8f82c9;background:#24252d}
+.search svg{width:17px;height:17px;flex:none}
+.search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}
+.search input::placeholder{color:#888a93}
+.topbar-end{display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.private-label{font-size:11px;color:#92949c;white-space:nowrap}
+.profile-dot{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#34333f;border:1px solid #4b485b;color:#e6e0ff;font-size:10px;font-weight:750}
+.app-layout{display:grid;grid-template-columns:198px minmax(0,1fr);max-width:1720px;min-height:calc(100vh - 68px);margin:0 auto}
+.sidebar{position:sticky;top:68px;height:calc(100vh - 68px - var(--nav-h));padding:24px 13px 20px 17px;border-right:1px solid var(--line-soft);display:flex;flex-direction:column;gap:4px;background:rgba(20,21,26,.48)}
+.side-label{padding:9px 11px 7px;color:#777a84;font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:720}
+.side-button{width:100%;height:41px;display:flex;align-items:center;gap:12px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#b0b0b6;text-align:left;font-size:13px;transition:background .15s,color .15s}
+.side-button svg{width:17px;height:17px;color:#91939d}
+.side-button:hover{background:#ffffff08;color:#f1efe9}
+.side-button.active{background:#2a2832;color:#f2efff}
+.side-button.active svg{color:var(--accent)}
+.side-count{margin-left:auto;color:#777a84;font-size:10px;font-variant-numeric:tabular-nums}
+.side-rule{height:1px;background:var(--line-soft);margin:12px 8px}
+main{min-width:0;width:100%;max-width:1460px;margin:0 auto;padding:31px clamp(24px,3.6vw,54px) calc(var(--nav-h) + 30px)}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}
+.page-heading h1{margin:0;font-size:29px;line-height:1.15;letter-spacing:-.045em;font-weight:680}
+.page-heading p{margin:6px 0 0;color:var(--muted);font-size:12px}
+.collection-count{color:#92939b;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;padding-bottom:2px}
+.featured{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.75fr);min-height:270px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#1a1b22;box-shadow:0 14px 34px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.025)}
+.featured-media{display:block;position:relative;min-width:0;min-height:270px;margin:0;padding:0;border:0;border-radius:0;background:#24252c;text-align:left;overflow:hidden}
+.featured-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:saturate(.86);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.featured-media:hover img{transform:scale(1.025)}
+.featured-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,16,20,.03),rgba(15,16,20,.24)),linear-gradient(0deg,rgba(8,9,12,.44),transparent 48%);pointer-events:none}
+.featured-caption{position:absolute;z-index:2;left:18px;bottom:15px;color:rgba(255,255,255,.82);font-size:10px;letter-spacing:.11em;text-transform:uppercase;text-shadow:0 1px 7px #000}
+.featured-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(22,23,29,.65);color:#fff;backdrop-filter:blur(7px);transition:transform .18s,background .18s}
+.featured-play svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.featured-media:hover .featured-play{transform:translate(-50%,-50%) scale(1.06);background:rgba(95,82,145,.8)}
+.featured-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:30px 29px;min-width:0}
+.eyebrow{color:#a29da9;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.featured-copy h2{margin:10px 0 3px;font-family:var(--font-display);font-size:clamp(31px,3.5vw,43px);line-height:1.04;font-weight:400;letter-spacing:-.035em}
+.featured-artist{color:#b6b4bc;font-size:13px}
+.featured-meta{display:flex;align-items:center;gap:9px;margin-top:17px;color:#858791;font-size:10px}
+.meta-dot{width:3px;height:3px;border-radius:50%;background:#777985}
+.featured-action{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 13px;border:1px solid rgba(182,170,255,.48);border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;transition:filter .15s,transform .15s}
+.featured-action:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.filters{display:flex;align-items:center;gap:6px;min-width:0;margin:26px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.filter{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid transparent;border-radius:7px;background:transparent;color:#a2a1a8;font-size:11px;white-space:nowrap;transition:background .15s,color .15s}
+.filter:hover:not(:disabled){background:#ffffff08;color:#f1efe9}
+.filter.active{background:#2b2935;border-color:#413c50;color:#e7e0ff}
+.filter:disabled{opacity:.42;cursor:default}
+.filter-count{color:#777a84;font-size:10px;font-variant-numeric:tabular-nums}
+.history-section{display:none;margin:25px 0 29px;padding:18px 0 21px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.history-section.visible{display:block}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+.section-heading h2{margin:0;font-size:16px;letter-spacing:-.025em;font-weight:660}
+.section-heading span{color:#777a84;font-size:10px}
 .history-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-.history-track .thumb{aspect-ratio:16/9}
-.history-track .card-details{padding-top:8px}
-.watch{display:none}.watch.visible{display:block;animation:watch-in .24s ease both}.catalog.hidden{display:none}
-.watch-head{display:flex;align-items:center;gap:12px;margin:1px 0 19px}.back{border:0;background:transparent;color:#c4c2cd;font-size:12px;padding:7px 0}.back:hover{color:var(--accent)}
-.crumb{color:#777c88;font-size:11px}
-.watch-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.68fr);gap:24px;align-items:start}
-.player{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#090a0e;border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 38px rgba(0,0,0,.28)}
-.player img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;filter:brightness(.58) saturate(.82)}
-.player-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.76),transparent 34%),radial-gradient(ellipse at 50% 50%,transparent,rgba(0,0,0,.17))}
-.player-main{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(17,18,23,.72);color:white;font-size:21px;display:grid;place-items:center;backdrop-filter:blur(7px)}
-.player-bar{position:absolute;left:18px;right:18px;bottom:14px;display:flex;align-items:center;gap:11px;color:#f0edf2;font-size:10px;text-shadow:0 1px 5px #000}.progress{height:3px;flex:1;background:#ffffff65;border-radius:8px;overflow:hidden}.progress i{display:block;width:26%;height:100%;background:#c4baff}
-.watch-title{font-size:23px;line-height:1.2;letter-spacing:-.035em;margin:16px 0 4px;font-weight:680}.watch-artist{color:#999ca6;font-size:13px;margin:0}
-.watch-actions{display:flex;gap:9px;margin-top:15px}.watch-actions button{border:1px solid #363944;background:#1b1d26;border-radius:8px;padding:8px 11px;color:#bdbfca;font-size:11px}
-.queue{border:1px solid var(--line);border-radius:12px;background:#171920;padding:15px}
-.queue h3{font-size:14px;margin:0 0 9px;font-weight:650}
-.queue-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
-.queue-thumb{width:112px;aspect-ratio:16/9;flex:none;overflow:hidden;border-radius:6px;background:#272a34}.queue-thumb img{width:100%;height:100%;object-fit:cover}
-.queue-copy{min-width:0}.queue-copy b{font-size:11px;display:block;line-height:1.35;font-weight:620}.queue-copy small{color:#858995;font-size:10px;display:block;margin-top:4px}
-.bottom-nav{position:fixed;z-index:25;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:5px 7px;background:rgba(24,26,34,.94);border:1px solid rgba(255,255,255,.1);border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.4);backdrop-filter:blur(16px)}
-.bottom-nav button{width:43px;height:38px;border:0;border-radius:10px;background:transparent;color:#a1a3ad;font-size:17px}.bottom-nav button.active{background:#302c3d;color:#d9d0ff}
-@keyframes card-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes watch-in{from{opacity:0}to{opacity:1}}
-@media(max-width:1180px){.topbar{grid-template-columns:190px minmax(220px,1fr) 125px;padding:0 20px}.app{grid-template-columns:185px minmax(0,1fr)}.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1.25fr) minmax(230px,.8fr)}.history-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:880px){.topbar{grid-template-columns:1fr auto;height:64px;padding:0 17px}.topbar .search{display:none}.app{display:block}.sidebar{display:none}main{padding:25px 22px 105px}.hero{grid-template-columns:1.2fr .8fr;min-height:230px}.hero-media{min-height:230px}.hero-copy{padding:23px}.watch-layout{grid-template-columns:1fr}.queue{margin-top:4px}}
-@media(max-width:560px){
- .topbar{height:104px;grid-template-columns:1fr auto;grid-template-rows:52px 40px;gap:0 12px;padding:0 14px}
- .brand strong{font-size:14px}.brand span{font-size:11px}
- .top-right{gap:7px}.top-link{font-size:11px}.user-dot{width:28px;height:28px}
- .topbar .search{display:flex;grid-column:1/-1;grid-row:2;height:36px;padding:0 11px;border-radius:9px}
- main{padding:20px 14px 92px}
- .heading{margin-bottom:16px;align-items:flex-end}.heading h1{font-size:25px}.heading p{font-size:11px}
- .hero{display:block;border-radius:13px;min-height:0}
- .hero-media{min-height:0;aspect-ratio:16/9}.hero-copy{padding:16px 16px 17px}
- .hero-copy h2{font-size:26px;margin:8px 0 4px}.hero-meta{margin-top:10px}.hero-action{margin-top:15px;padding:9px 13px}
- .filters{margin:20px 0 17px;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}.filters::-webkit-scrollbar{display:none}
- .filter{padding:7px 10px;font-size:11px}
- .section-line{margin-bottom:12px}.section-line h2{font-size:16px}
- .video-grid{grid-template-columns:minmax(0,1fr);gap:22px}
- .thumb{border-radius:9px}.card-details{padding-top:9px}.card-copy h3{font-size:14px}.card-copy p{font-size:12px}
- .history-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- .watch-head{margin-bottom:12px}.crumb{font-size:10px}
- .watch-layout{gap:15px}.player{border-radius:9px}.watch-title{font-size:20px;margin-top:12px}
- .queue{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:15px 0}
- .queue-thumb{width:116px}
- .bottom-nav{gap:3px;padding:4px 5px;border-radius:13px;bottom:max(8px,env(safe-area-inset-bottom))}
- .bottom-nav button{width:41px;height:36px}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+.video-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:27px 18px}
+.video-card{min-width:0;cursor:pointer;animation:enter .28s ease both}
+.thumb{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#262830;border:1px solid rgba(255,255,255,.065);box-shadow:0 5px 14px rgba(0,0,0,.19);isolation:isolate}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.86);transition:transform .38s cubic-bezier(.2,.7,.2,1),filter .25s}
+.video-card:hover .thumb img{transform:scale(1.035);filter:saturate(1)}
+.thumb:after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.2));pointer-events:none}
+.duration{position:absolute;z-index:2;right:7px;bottom:7px;padding:2px 5px;border-radius:4px;background:rgba(8,9,12,.82);color:#f6f4ef;font-size:9px;font-variant-numeric:tabular-nums}
+.thumb-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) scale(.93);width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(14,15,20,.68);color:white;opacity:0;transition:opacity .16s,transform .16s}
+.thumb-play svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.video-card:hover .thumb-play,.video-card:focus-within .thumb-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.video-details{display:flex;gap:9px;padding:9px 1px 0}
+.video-copy{min-width:0;flex:1}
+.video-copy h3{margin:0 0 4px;color:#eceae5;font-size:12px;line-height:1.35;font-weight:650;letter-spacing:-.012em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video-copy p{margin:0;color:#92939b;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-tag{display:inline-block;margin-top:5px;color:#aaa1d6;font-size:9px}
+.empty-state{display:none;padding:34px 10px;margin:22px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);text-align:center;color:#a3a2aa;font-size:12px}
+.watch-view{display:none}.watch-view.visible{display:block;animation:fade-in .2s ease}.catalog-view.hidden{display:none}
+.watch-top{display:flex;align-items:center;gap:10px;margin:1px 0 18px}
+.back-button{display:inline-flex;align-items:center;gap:7px;padding:6px 0;border:0;background:transparent;color:#bcbac3;font-size:12px}
+.back-button:hover{color:var(--accent)}
+.back-button svg{width:17px;height:17px}
+.watch-crumb{color:#777a84;font-size:10px}
+.watch-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.7fr);gap:22px;align-items:start}
+.player{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:#090a0d;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.player>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.58) saturate(.84)}
+.player-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 34%),radial-gradient(ellipse at center,transparent,rgba(0,0,0,.16))}
+.player-button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(15,16,21,.7);color:white;backdrop-filter:blur(7px)}
+.player-button svg{fill:currentColor;stroke:none;width:20px;height:20px}
+.player-controls{position:absolute;left:17px;right:17px;bottom:12px;display:flex;align-items:center;gap:9px;color:#eeeae8;font-size:9px;text-shadow:0 1px 5px #000}
+.player-progress{height:3px;flex:1;overflow:hidden;border-radius:10px;background:#ffffff65}
+.player-progress i{display:block;width:24%;height:100%;background:#d1c8ff}
+.player-title{margin:14px 0 3px;font-size:22px;line-height:1.2;letter-spacing:-.035em;font-weight:680}
+.player-artist{margin:0;color:#a0a0a7;font-size:12px}
+.watch-actions{display:flex;gap:8px;margin-top:14px}
+.watch-actions button{padding:8px 11px;border:1px solid #393b44;border-radius:7px;background:#202128;color:#c2c0c7;font-size:10px}
+.watch-actions button:hover{border-color:#6d6685;color:#eee8ff}
+.up-next{padding:14px;border:1px solid var(--line);border-radius:10px;background:#191a21;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.up-next h2{margin:0 0 9px;font-size:13px;font-weight:660}
+.queue-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line-soft);cursor:pointer}
+.queue-thumb{width:106px;aspect-ratio:16/9;flex:none;overflow:hidden;border-radius:6px;background:#262830}
+.queue-thumb img{width:100%;height:100%;object-fit:cover}
+.queue-copy{min-width:0;padding-top:1px}
+.queue-copy strong{display:block;font-size:11px;line-height:1.35;font-weight:620}
+.queue-copy span{display:block;margin-top:4px;color:#8c8e98;font-size:9px}
+.empty-history{padding:22px 4px;color:#a0a0a8;font-size:12px}
+.bottom-nav{position:fixed;z-index:30;left:0;right:0;bottom:0;height:var(--nav-h);display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,70px);padding:5px 18px max(5px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.075);background:rgba(23,24,30,.97);backdrop-filter:blur(17px)}
+.bottom-nav button{width:48px;height:42px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#9d9ea6;transition:background .15s,color .15s}
+.bottom-nav button:hover{background:#ffffff09;color:#eae8e2}
+.bottom-nav button.active{color:#ddd5ff;background:rgba(182,170,255,.1)}
+.bottom-nav svg{width:20px;height:20px}
+@keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@media(max-width:1260px){.video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.featured{grid-template-columns:minmax(0,1.3fr) minmax(240px,.8fr)}.history-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:970px){.topbar{grid-template-columns:175px minmax(180px,1fr) 150px;padding:0 18px;gap:16px}.app-layout{grid-template-columns:175px minmax(0,1fr)}main{padding:26px 22px calc(var(--nav-h) + 25px)}.featured{grid-template-columns:1.15fr .85fr}.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.watch-layout{grid-template-columns:minmax(0,1fr) 235px}.queue-thumb{width:82px}}
+@media(max-width:760px){.app-layout{display:block}.sidebar{display:none}.topbar{grid-template-columns:1fr auto;height:104px;grid-template-rows:52px 40px;gap:0 12px;padding:0 14px}.topbar .search{grid-column:1/-1;grid-row:2}.topbar-end{grid-column:2;grid-row:1}.private-label{display:none}main{padding:20px 15px calc(var(--nav-h) + 20px)}.featured{display:block}.featured-media{min-height:0;aspect-ratio:16/9}.featured-copy{padding:16px 16px 18px}.featured-copy h2{font-size:34px}.featured-meta{margin-top:10px}.featured-action{margin-top:14px}.watch-layout{display:block}.up-next{margin-top:17px}}
+@media(max-width:560px){.page-heading h1{font-size:26px}.video-grid{grid-template-columns:minmax(0,1fr);gap:22px}.video-copy h3{font-size:14px}.video-copy p{font-size:11px}.history-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.filters{overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filter{padding:7px 9px}.watch-layout{display:block}.queue-thumb{width:112px}.up-next{padding:13px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body class="">
+<body>
+<div class="app-shell">
 <header class="topbar">
  <div class="brand"><strong>WAVERA</strong><span>/ CuTube</span></div>
- <label class="search" aria-label="Cari video"><span aria-hidden="true">⌕</span><input id="search" placeholder="Cari judul atau artis…" autocomplete="off"></label>
- <div class="top-right"><button class="top-link" id="clearSearch" hidden>Hapus pencarian</button><span class="user-dot" aria-label="Profil">W</span></div>
+ <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="Cari video atau artis" autocomplete="off" aria-label="Cari video atau artis"></label>
+ <div class="topbar-end"><span class="private-label">Koleksi pribadi</span><span class="profile-dot" aria-label="Profil">W</span></div>
 </header>
-<div class="app">
+<div class="app-layout">
  <aside class="sidebar" aria-label="Navigasi CuTube">
-  <div class="side-heading">Perpustakaan</div>
-  <button class="side-item active" data-nav="home"><span class="side-icon">⌂</span>Beranda</button>
-  <button class="side-item" data-nav="collection"><span class="side-icon">▦</span>Semua video<span class="side-count">160</span></button>
-  <button class="side-item" data-nav="history"><span class="side-icon">◷</span>Riwayat</button>
-  <div class="side-divider"></div>
-  <div class="side-heading">Kategori</div>
-  <button class="side-item" data-filter="Musik"><span class="side-icon">♫</span>Musik<span class="side-count">159</span></button>
-  <button class="side-item" data-filter="Cover"><span class="side-icon">◉</span>Cover<span class="side-count">1</span></button>
-  <button class="side-item" data-filter="Akustik"><span class="side-icon">♪</span>Akustik<span class="side-count">0</span></button>
+  <div class="side-label">Perpustakaan</div>
+  <button class="side-button active" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5z"/><path d="M9 21v-7h6v7"/></svg><span>Beranda</span></button>
+  <button class="side-button" data-nav="collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M9 9v11"/></svg><span>Semua video</span><span class="side-count">172</span></button>
+  <button class="side-button" data-nav="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>Riwayat</span></button>
+  <div class="side-rule"></div>
+  <div class="side-label">Kategori</div>
+  <button class="side-button" data-category="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Musik</span><span class="side-count">171</span></button>
+  <button class="side-button" data-category="Cover"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M9 9v11"/></svg><span>Cover</span><span class="side-count">1</span></button>
+  <button class="side-button" data-category="Akustik" disabled aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Akustik</span><span class="side-count">0</span></button>
  </aside>
  <main>
-  <section class="catalog" id="catalog">
-   <header class="heading"><div><h1>Koleksi video</h1><p>Semua yang tersimpan di CuTube.</p></div><span class="heading-count">160 video</span></header>
-   <section class="hero" id="hero">
-    <button class="hero-media" id="heroOpen" aria-label="Tonton 505">
-     <img class="thumb-img" data-video="CKI8iQTgZKU" data-drive="1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4" src="https://i.ytimg.com/vi/CKI8iQTgZKU/hqdefault.jpg" alt="">
-     <span class="hero-play" aria-hidden="true">▶</span>
-     <span class="hero-media-label">Dari koleksi video</span>
+  <section class="catalog-view" id="catalogView">
+   <header class="page-heading"><div><h1>Perpustakaan video</h1><p>Video yang tersimpan di CuTube.</p></div><span class="collection-count">172 video</span></header>
+   <section class="featured" aria-label="Video pilihan">
+    <button class="featured-media" id="featuredOpen" aria-label="Tonton You&#39;ll Be in My Heart">
+     <img data-thumb-id="r27t3H36jmU" data-drive-id="1o2OTrG-EDHuh9L08Zupb-5_xT-WUAFEf" src="https://i.ytimg.com/vi/r27t3H36jmU/hqdefault.jpg" alt="" fetchpriority="high">
+     <span class="featured-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg></span><span class="featured-caption">Dari koleksi kamu</span>
     </button>
-    <div class="hero-copy"><span class="kicker">Video pilihan</span><h2>505</h2><span class="artist">Arctic Monkeys</span><div class="hero-meta">4:12<span class="dot"></span>Video musik</div><button class="hero-action" id="heroWatch">Tonton video&nbsp; ↗</button></div>
-   </section>
-   <nav class="filters" id="filters" aria-label="Filter kategori">
-    <button class="filter active" data-filter="Semua">Semua <span class="filter-count">160</span></button>
-    <button class="filter" data-filter="Musik">Musik <span class="filter-count">159</span></button>
-    <button class="filter" data-filter="Cover">Cover <span class="filter-count">1</span></button>
-    <button class="filter" data-filter="Akustik">Akustik <span class="filter-count">0</span></button>
-   </nav>
-   <section class="history-block" id="historyBlock"><h2 class="history-title">Lanjutkan menonton</h2><div class="history-track" id="historyTrack"></div></section>
-   <div class="section-line"><h2 id="sectionTitle">Semua video</h2><span id="resultCount">160 video</span></div>
-   <section class="video-grid" id="videoGrid"></section>
-   <div class="empty" id="empty">Tidak ada video pada pilihan ini.</div>
-  </section>
-  <section class="watch" id="watch">
-   <div class="watch-head"><button class="back" id="back">← Semua video</button><span class="crumb">CuTube&nbsp; / &nbsp;Sedang diputar</span></div>
-   <div class="watch-layout">
-    <div>
-     <div class="player" id="player"><img id="playerImage" alt=""><div class="player-shade"></div><button class="player-main" id="playToggle" aria-label="Putar atau jeda">▶</button><div class="player-bar"><span>00:00</span><div class="progress"><i></i></div><span id="playerDuration">00:00</span><span>⚙</span><span>⛶</span></div></div>
-     <h2 class="watch-title" id="watchTitle"></h2><p class="watch-artist" id="watchArtist"></p>
-     <div class="watch-actions"><button>♡&nbsp; Simpan</button><button>▣&nbsp; Mode audio</button></div>
+    <div class="featured-copy">
+     <span class="eyebrow">Pilihan dari koleksi</span>
+     <h2>You&#39;ll Be in My Heart</h2><span class="featured-artist">NIKI</span>
+     <div class="featured-meta"><span>4:02</span><i class="meta-dot"></i><span>Video musik</span></div>
+     <button class="featured-action" id="featuredWatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg><span>Tonton video</span></button>
     </div>
-    <aside class="queue"><h3>Berikutnya dalam koleksi</h3><div id="queueItems"></div></aside>
+   </section>
+   <nav class="filters" aria-label="Filter video">
+    <button class="filter active" data-filter="Semua">Semua <span class="filter-count">172</span></button>
+    <button class="filter" data-filter="Musik">Musik <span class="filter-count">171</span></button>
+    <button class="filter" data-filter="Cover">Cover <span class="filter-count">1</span></button>
+    <button class="filter" disabled aria-disabled="true" data-filter="Akustik">Akustik <span class="filter-count">0</span></button>
+   </nav>
+   <section class="history-section" id="historySection"><div class="section-heading"><h2>Lanjutkan menonton</h2><span>Baru diputar</span></div><div class="history-track" id="historyTrack"></div></section>
+   <div class="section-heading"><h2 id="gridHeading">Semua video</h2><span id="resultCount">172 video</span></div>
+   <section class="video-grid" id="videoGrid" aria-live="polite"></section>
+   <div class="empty-state" id="emptyState">Tidak ada video yang cocok.</div>
+  </section>
+  <section class="watch-view" id="watchView">
+   <div class="watch-top"><button class="back-button" id="backButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7M8 12h12"/></svg><span>Kembali</span></button><span class="watch-crumb">CuTube / Sedang diputar</span></div>
+   <div class="watch-layout">
+    <div class="watch-primary">
+     <div class="player" id="player">
+      <img id="playerImage" alt="">
+      <div class="player-shade"></div>
+      <button class="player-button" id="playButton" aria-label="Putar pratinjau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg></button>
+      <div class="player-controls"><span>00:00</span><div class="player-progress"><i></i></div><span id="playerDuration">00:00</span><span>⛶</span></div>
+     </div>
+     <h2 class="player-title" id="playerTitle"></h2><p class="player-artist" id="playerArtist"></p>
+     <div class="watch-actions"><button id="saveButton">♡&nbsp; Simpan</button><button id="audioButton">▣&nbsp; Mode audio</button></div>
+    </div>
+    <aside class="up-next"><h2>Berikutnya dalam koleksi</h2><div id="queueList"></div></aside>
    </div>
   </section>
  </main>
 </div>
-<nav class="bottom-nav" aria-label="Navigasi WAVERA"><button title="Musik">♫</button><button title="Playlist">▤</button><button title="Cari">⌕</button><button class="active" title="CuTube">▷</button></nav>
+<nav class="bottom-nav" aria-label="Navigasi utama">
+ <button title="Musik" aria-label="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+ <button title="Playlist" aria-label="Playlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16M4 12h16M4 18.5h16"/></svg></button>
+ <button title="Cari" aria-label="Cari" id="navSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button>
+ <button class="active" title="CuTube" aria-label="CuTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg></button>
+</nav>
+</div>
 <script>
-const catalog=[{"title":"505","artist":"Arctic Monkeys","id":"CKI8iQTgZKU","driveId":"1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4","duration":252},{"title":"A Sky Full of Stars","artist":"Coldplay","id":"VPRjCeoBqrI","driveId":"1rz-P8yqimrtkVmxu5axyvCvPqSE2fgJs","duration":254},{"title":"About You","artist":"The 1975","id":"tGv7CUutzqU","driveId":"1tsHcrd2KR59irrWZxH7i7FU4LYluYV17","duration":327},{"title":"After Last Night (with Thundercat & Bootsy Collins)","artist":"Bruno Mars, Anderson .Paak, Silk Sonic, Thundercat, Bootsy Collins","id":"-cy_tDQPXHk","driveId":"1hgGTsMcWwzLKk1l8Po_GDQpBc4_k-U8s","duration":250},{"title":"Akad","artist":"Payung Teduh","id":"viW0M5R2BLo","driveId":"10JxGJb7RDhJjBuC5FJyTqcG3dyr4808h","duration":256},{"title":"All I Ask","artist":"Adele","id":"uFeVU_V7sZ4","driveId":"1hXGAOTScGtHkL9Hio4EKSPdrbietw1d2","duration":270},{"title":"All Too Well (Taylor's Version)","artist":"Taylor Swift","id":"sRxrwjOtIag","driveId":"1PhDl9Oj53nS8Comv5FNkNCpCo1mCLRqT","duration":612},{"title":"Always","artist":"Daniel Caesar","id":"aXZ2AJifjFI","driveId":"1I89e-ZpMzmV7MFwHUKoH7KcP25izFcGz","duration":220},{"title":"AMAZING","artist":"Rex Orange County","id":"nr2CsEtXxmI","driveId":"1W7fLH_2BKCwdx2lTAA27yQwmL7Ng7gmO","duration":260},{"title":"Amin Paling Serius","artist":"Sal Priadi & Nadin Amizah","id":"ZRMDxjRdJV8","driveId":"1gr3WeHm34wR4Sbs0kE_CfbmAqm4rkpFk","duration":306},{"title":"Angels Like You","artist":"Miley Cyrus","id":"Y0ORhLyJWuc","driveId":"1ql7tSJRH1joQikMB1Lf33w7vCxZ79ALg","duration":245},{"title":"Anything You Want","artist":"Reality Club","id":"FKijnRja8is","driveId":"1C5gcePFkiTlzdkWDoirAROCKldfUMK7o","duration":237},{"title":"Apocalypse","artist":"Cigarettes After Sex","id":"sElE_BfQ67s","driveId":"1jtzPNjYVydxfy_4YzNcHqdLIsF8TOr5R","duration":290},{"title":"APT.","artist":"ROSÉ, Bruno Mars","id":"ekr2nIex040","driveId":"18i072r1C0K5lZR0IvvZRly5Dpqr87Mk9","duration":173},{"title":"ART","artist":"Tyla","id":"mGyN2NMuS4A","driveId":"1UFFpysC0ETfnZbI81N2yoTbfpuDjD00p","duration":166},{"title":"Arteri","artist":".Feast","id":"HLCLMuxV0bI","driveId":"1K8m5hiU79xgd90PcXei9jJ05O-4VnCwI","duration":275},{"title":"august","artist":"Taylor Swift","id":"nn_0zPAfyo8","driveId":"1g9i1kLoqZLlgKUPtBlo5FJAbT6A1B27s","duration":264},{"title":"back to friends","artist":"sombr","id":"c8zq4kAn_O0","driveId":"1sFSjRGKmPs-sK19JLyNEcfmK3cC0sGhL","duration":202},{"title":"Backburner","artist":"NIKI","id":"h9viOGCwYZU","driveId":"1Pe73xm2ZaWBu33jNkuYU27ZYNXytttOW","duration":234},{"title":"bad","artist":"wave to earth","id":"6Q5xqNkCk7w","driveId":"1Bbb61i_-zUTowTTMypuP1K6eQoYS5Nry","duration":263},{"title":"Bertaut","artist":"Nadin Amizah","id":"HyhLsy6b0XI","driveId":"1W_Wgvf4AUiYuRHLTiZqg4P5614w9YTq2","duration":320},{"title":"Besok Mungkin Kita Sampai","artist":"Hindia","id":"R3rN3xIQzy4","driveId":"18qgmj0JQpzeoGl3-b8O0xyhW4sFBFghx","duration":241},{"title":"Best Part","artist":"H.E.R.","id":"75-Com9Bo_s","driveId":"1sE5D04iza_j6WR3zAXGfwKgQhH9rxOzP","duration":210},{"title":"BIRDS OF A FEATHER","artist":"Billie Eilish","id":"V9PVRfjEBTI","driveId":"1WAw-P52dtK0PrBwW-e9QWr7eE4J7IeXO","duration":231},{"title":"blue","artist":"yung kai","id":"IpFX2vq8HKw","driveId":"19NRdxvf-2kzfkIT4RJYyMWkBvG-oTpdb","duration":221},{"title":"Bunga Abadi","artist":"Rio Clappy","id":"fPMB2H450iI","driveId":"1apwcnB2whwR-n9rwG79gSVAV_VPQoyBa","duration":283},{"title":"Bunga Maaf","artist":"The Lantis","id":"wn05Kgt73HA","driveId":"1JjlM_uRrwdkDyZ5nCy3gzsAOhvoKh-lq","duration":256},{"title":"Cancer","artist":"My Chemical Romance","id":"wc2s9skF_58","driveId":"1CajQo_Kbyej0TcsQEjW90dxDh6zCk-5v","duration":143},{"title":"Champagne Supernova","artist":"Oasis","id":"tI-5uv4wryI","driveId":"1XzgMqdzM9Hj2qeKiyMNssrqsEv_SqxId","duration":449},{"title":"Chandelier","artist":"Sia","id":"2vjPBrBU-TM","driveId":"1B2hNRRa8W6zWu9uNVLh5yMhWI9Bcs78l","duration":231},{"title":"Chasing Pavements","artist":"Adele","id":"08DjMT-qR9g","driveId":"1S7iYBJxOXxuSTdnVqocOPavRq9ySXAA3","duration":221},{"title":"Cincin","artist":"Hindia","id":"S0Kez6MERGE","driveId":"1eKZlINIyRrlSyJuRitzBrzDktkV00Z2r","duration":267},{"title":"Cinnamon Girl","artist":"Lana Del Rey","id":"UMMZWMbdv2w","driveId":"1J9snjM1GPCPY6uee7-V2sN-CLZIzlbjy","duration":296},{"title":"Collide (feat. Tyga)","artist":"Justine Skye, Tyga","id":"-AgYGrXxEIg","driveId":"17jCU_AhQ9iXu06MoqouFNaTExh_uhltJ","duration":265},{"title":"Creep","artist":"Radiohead","id":"XFkzRNyygfk","driveId":"1eyrF14Mu-46WfVBCbmOEbYusmJDor7df","duration":237},{"title":"Creep (Apple Music Sessions)","artist":"SIENNA SPIRO","id":"4Vbf3zJ0nMg","driveId":"10Kue8TzlVF9OEpldu6aNLCQnOrbnX_ds","duration":220},{"title":"Cry","artist":"Cigarettes After Sex","id":"3XqqkrJENB4","driveId":"1AqKwOVOshgy_HI-gqnh7994jJ4T4wMQs","duration":257},{"title":"Cupid","artist":"FIFTY FIFTY","id":"Qc7_zRjH808","driveId":"1CbKTMbxKTQ3gEjTHX6CoPl1qMViAem3c","duration":203},{"title":"Daylight","artist":"Taylor Swift","id":"HkAB1Gavw1Y","driveId":"1V9Yuo5Sg5FrW4Prg6Th6WooFmvxMOvBL","duration":290},{"title":"December","artist":"Neck Deep","id":"8NnQs3EtoqU","driveId":"1TrwID57PnidB8JX4lmkeYVhmKxBpp8vt","duration":219},{"title":"Deja Vu","artist":"Olivia Rodrigo","id":"cii6ruuycQA","driveId":"1ib4QJwVQyAmTaU2RzBnGoyhB0UCKKiCd","duration":232},{"title":"Die For You","artist":"Joji","id":"kIEWJ1ljEro","driveId":"1a_6NgNzu5HSHemOYTnP7BWVCzfSnLqrb","duration":212},{"title":"Die For You","artist":"The Weeknd","id":"YQ-qToZUybM","driveId":"1Je9NvBKGQhJo75ssm1t1OL73PJwnoYk6","duration":233},{"title":"Die On This Hill","artist":"SIENNA SPIRO","id":"5RNy_1odv20","driveId":"170UkqEPdVpwvFpX7Lb-VVf9jyi4q6SFk","duration":241},{"title":"Die With A Smile","artist":"Lady Gaga & Bruno Mars","id":"kPa7bsKwL-c","driveId":"1_JvrLOsGJepZVc7cB0jCRQiEiB08r9OG","duration":252},{"title":"Don't Look Back in Anger","artist":"Oasis","id":"cmpRLQZkTb8","driveId":"1xXlF23fglA6txI5EdPC0Vh2pa98AUILz","duration":288},{"title":"Don't You Remember","artist":"Adele","id":"tQw1_sX9ipc","driveId":"1ZGFcZN0foevm0pGocPe0S_20pzb4fF2S","duration":243},{"title":"End of Beginning","artist":"Djo","id":"B3Z4XGAxJB0","driveId":"1YyydW3yRBzsrXq6iD-NYFSHmOwvlcabu","duration":160},{"title":"Evakuasi","artist":"Hindia","id":"-9qV_tSpS9c","driveId":"1t-QHQdSvCV4gzSYFxkxWhww4OJbf1Blv","duration":218},{"title":"everything u are","artist":"Hindia","id":"lB8ASupNtlw","driveId":"1OEgt3gNxE9LD_7vdexeYD0N4eRaOMQQw","duration":236},{"title":"Fake Plastic Trees","artist":"Radiohead","id":"n5h0qHwNrHk","driveId":"1vLJ0rfVFaZY4-AEK2MsJy-S2ukOG2Uzw","duration":292},{"title":"Famous Last Words","artist":"My Chemical Romance","id":"8bbTtPL1jRs","driveId":"1cQ6gmF26h-iyGThHLT892jlgOBd_yE-7","duration":262},{"title":"Fana Merah Jambu","artist":"Fourtwnty","id":"0vbe_kIAHxI","driveId":"1MyV95MO2kaZIYqKrxsjTaUTqxn-Rjz3E","duration":359},{"title":"Fantasize","artist":"Underground","id":"Q2hHmuCLW3Y","driveId":"1K-zEDBU8_s0XUw24vYFEQFmScz6vDJMp","duration":197},{"title":"Gala bunga matahari","artist":"Sal Priadi","id":"AQpEIZ8dNcU","driveId":"1K60yb709wfwWE42lmX5s--6lwUlfPY-4","duration":327},{"title":"Get You (feat. Kali Uchis)","artist":"Daniel Caesar, Kali Uchis","id":"QGlC-9OELAo","driveId":"1L_gTh_w7hUQVXyySNCZJHBdFUiqipiNX","duration":277},{"title":"Glimpse of Us","artist":"Joji","id":"FvOpPeKSf_4","driveId":"1inTV7P17LnoFdR7NDPibg68RJaT57INY","duration":234},{"title":"Good Looking","artist":"Suki Waterhouse","id":"rexeYSFj6Fg","driveId":"1h21KKS_41nRFwtRuaOTrA6uH4FDK_NY6","duration":216},{"title":"Great Expectation","artist":"SIENNA SPIRO","id":"B452TVVco2Q","driveId":"1NLWRRnBXDdp7mHtlsiOj6RA69-dMQjZ0","duration":172},{"title":"Hal Terindah","artist":"Seventeen","id":"Q6zGaB1f344","driveId":"1dCdQF_9ZNder5oPBIIkYCJxWJpNBx2Gq","duration":252},{"title":"happier","artist":"Olivia Rodrigo","id":"8kX6LwuhKLs","driveId":"1AeyR8eOjX3xgfzEspHF_F0J1wJxyk729","duration":176},{"title":"Happier Than Ever","artist":"Billie Eilish","id":"5GJWxDKyk3A","driveId":"1rtbw7WhLAc8TOqCbiQo84O7V1uJnDtfi","duration":315},{"title":"Hapus Aku","artist":"Nidji","id":"s1J6kVH188I","driveId":"1pHP0JBYfKptT2nSKbNtDckSXRgOBSHvl","duration":254},{"title":"hate that i made you love me","artist":"Ariana Grande","id":"0-_mwfriGjM","driveId":"1XGAZF1yBVXtI5aqtAIu1UraGfxyrJU-W","duration":198},{"title":"Heartbreak Anniversary","artist":"GIVĒON","id":"uWRlisQu4fo","driveId":"1pmJYXOIf30wSgC2T8e1_W4GPKPRB2WCE","duration":248},{"title":"Helena","artist":"My Chemical Romance","id":"UCCyoocDxBA","driveId":"1_80XaTW0p2Q1ZOLdS37SVGLQw8KhmUvU","duration":210},{"title":"Hilang Harapan","artist":"Stand Here Alone","id":"NJmiLcBg-3c","driveId":"1EoqHpc7ktyn25DfUMncdX8T1CUGen_C-","duration":310},{"title":"Hold Me Down","artist":"Daniel Caesar","id":"yn4eDLtH-NA","driveId":"1dbWOPIq1_cOHtoO4rfyZZZP6GMNulNOz","duration":231},{"title":"hold me tight","artist":"Skyline","id":"vyNK0ATFiS4","driveId":"1nPYJ0OIHmgqCdChHj14-VivUgbW-HS-B","duration":191},{"title":"Home (Cover)","artist":"Tom Rosenthal","id":"A0j06l8H1os","driveId":"10GY1Dys7AGVc0fuoaPUc4_4ZIllfVeyd","duration":212},{"title":"I Dont Love You","artist":"My Chemical Romance","id":"pyi0ZfuIIvo","driveId":"1hduFjxnzD-LA2T7miBijsUiCl8UWpMdo","duration":238},{"title":"I Love You, I'm Sorry","artist":"Gracie Abrams","id":"82_CsoY1AgE","driveId":"1pRc-LgJSclE7wry77j30DC8SUkkJhHd6","duration":157},{"title":"I Thought I Saw Your Face Today","artist":"She & Him","id":"pyGU-UudvrM","driveId":"1M8FGaJQoGu9wbNb9_NK5z3W-qPNvtMpc","duration":170},{"title":"I Wanna Be Yours","artist":"Arctic Monkeys","id":"nyuo9-OjNNg","driveId":"1Xkn7S-JBGdXesicXhnzs7hnXpfdXaGW3","duration":184},{"title":"if u could see me cryin' in my room","artist":"Arash Buana & Raissa Anggiani","id":"3JmoxL6wC7U","driveId":"1BMAK12DsaP_zUncDxZIgJexhH-YGBsR0","duration":396},{"title":"intro (end of the world)","artist":"Ariana Grande","id":"ztotaQ79eek","driveId":"1vCHK6G1HeJoicAfZ-dRQns5a8rU-b8YW","duration":161},{"title":"Jangan Paksa Rindu (Beda)","artist":"Ifan Seventeen","id":"fxHrWj5kSck","driveId":"14mc-0ZHQ2ZlOZr1hG8eItuboy4KdkUx1","duration":245},{"title":"Just Give Me a Reason (feat. Nate Ruess)","artist":"P!nk, Nate Ruess","id":"6L3vwAO9qNo","driveId":"1RCMZrjNDh9qEp1vmQzf1DTaET0pMiZiv","duration":243},{"title":"Just the Way You Are","artist":"Bruno Mars","id":"LjhCEhWiKXk","driveId":"1s8ba_DmppiC2t7ZnJuO_8_c0lzJ4_QhL","duration":237},{"title":"K.","artist":"Cigarettes After Sex","id":"L4sbDxR22z4","driveId":"1vJyKSswPdSWbksO0V36B90XoXAD-lzor","duration":317},{"title":"Kata Mereka Ini Berlebihan","artist":"Bernadya","id":"9hjMIOIysng","driveId":"1h8gpwAyYN1MLTaNH-q6_GOCGQQ2rGIxy","duration":191},{"title":"Kau Masih Kekasihku","artist":"Naff","id":"L29MaxP9PfM","driveId":"1KPG-PMwC7qlg2ObFNMWWKzBEZNk1UtFg","duration":283},{"title":"Kembali Pulang","artist":"Suara Kayu & Feby Putri","id":"xmo7lAVLYWk","driveId":"1j3LmlStm7rTkLg0QyfXTzSWwhwYdZzon","duration":208},{"title":"kids","artist":"Hindia","id":"DOjeW4CUGeA","driveId":"1piYJ25YGSM_HhAAoW05xbrZRZno46Bbx","duration":181},{"title":"Kill Bill","artist":"SZA","id":"MSRcC626prw","driveId":"1nPuj2xT1G4DL_wt1PnYiDjO2BJCc41_h","duration":276},{"title":"Kita Ke Sana","artist":"Hindia","id":"DrulgpXAGCA","driveId":"17lVjPkkKM9kLT4nKlaCcvP05778KQiYA","duration":283},{"title":"Kita usahakan rumah itu","artist":"Sal Priadi","id":"7SqNVv98e8Q","driveId":"1dgniYUUbWeQbORKMR9KrsJ93ZvM0b_8S","duration":211},{"title":"kota ini tak sama tanpamu","artist":"Nadhif Basalamah","id":"grp6FCnioMM","driveId":"1bKPQ954xTQmv7bfiELug9jI1uTU70FG5","duration":272},{"title":"Let Down","artist":"Radiohead","id":"ZVgHPSyEIqk","driveId":"1N5YPuWch3AKfEalk74sR_PDDutR415SN","duration":299},{"title":"Lift Me Up - From Black Panther: Wakanda Forever - Music From and Inspired By","artist":"Rihanna","id":"wYfWVN_UClE","driveId":"1Fg-1jGOC2ZlOFskzdc2Cvy2vzY2xCHCU","duration":197},{"title":"Lights Are On","artist":"Tom Rosenthal","id":"1R7utXKO9uA","driveId":"1rHTQBZ6SPkZ9znEi_kZme_u_Q5ENxSQ_","duration":209},{"title":"Lihat Kebunku (Taman Bunga)","artist":"Aku Jeje","id":"im99Picx79Q","driveId":"1OrhkCHlNoeKaPW_1rP1O4AlAQiEViqlG","duration":221},{"title":"LIMBO","artist":"keshi","id":"1i8WJ8cRWsE","driveId":"1wgEYRo0LcOOM6gRJgeMy4VfTwPCgC2tj","duration":214},{"title":"Linger","artist":"the cranberries","id":"G6Kspj3OO0s","driveId":"1ZpYDNQGlZOtHZynJS2VNll4wHNOsfqTV","duration":274},{"title":"LOVE","artist":"Keyshia Cole","id":"YKuHdOxj46I","driveId":"18Toh27KqbiIYFVCqjLFYMRFtHzkdX26n","duration":258},{"title":"Love in the Dark","artist":"Adele","id":"L4wxMngrHis","driveId":"15ORMDtI6Qh4Ei9jzUb5gSoIlapovLVPQ","duration":309},{"title":"Love Me Not","artist":"Ravyn Lenae","id":"cswfR85D7jM","driveId":"1sxr-GqI9WIexS9ujjL0EcqjAu7Nctre6","duration":219},{"title":"Manchild","artist":"Sabrina Carpenter","id":"aSugSGCC12I","driveId":"1ZuZ8YG8NpQ6F-rZcKBBKFy_5nby_p3Zs","duration":236},{"title":"Margaret (feat. Bleachers)","artist":"Lana Del Rey","id":"2xtKhqbNBoY","driveId":"1wIrL4OnCE3faobzyt90zHEK8jIzB8fCZ","duration":340},{"title":"Married With Children","artist":"Oasis","id":"EOoidN2s5qY","driveId":"1PnO19E_1ulJ4XM_J9-49yQHRcNiO2cDx","duration":196},{"title":"Material Lover","artist":"SIENNA SPIRO","id":"EZOiy1-cnxM","driveId":"1eTRBCUB8GJwSIfPPPDsdI8Uw3UIK3Wt1","duration":182},{"title":"MAYBE.","artist":"SIENNA SPIRO","id":"5Ybpw22iAb8","driveId":"1sow08Os2Ho1hCgiPu0SR5qOQX8XnALRt","duration":236},{"title":"Merry Christmas, Please Don’t Call","artist":"Bleachers","id":"_obJevWiweA","driveId":"1wn8AOzoegSX8FQMTBA9GIPaF_kEsV8kw","duration":200},{"title":"Mind Over Matter","artist":"Young the Giant","id":"KWWRGmWKkfI","driveId":"1mDgUk0FaWpUl3fz8MigReirNLdBhrnpL","duration":245},{"title":"Mr Loverman","artist":"Ricky Montgomery","id":"MxXM3H2VGy4","driveId":"1MHZc833gD3owgrJcx3lYhBP_veMkGhoM","duration":217},{"title":"Munajat Cinta","artist":"The Rock","id":"-fVInEPe_Uk","driveId":"141yaR-BIBilvasvKpX2G756_qMT0eFYX","duration":221},{"title":"My Everything","artist":"Ariana Grande","id":"TG7sUuXkCag","driveId":"1wWN-S2nu1Cyuwgohydgrmx0tU9nNXWF9","duration":169},{"title":"My Love Mine All Mine","artist":"Mitski","id":"CwGbMYLjIpQ","driveId":"15FnpXMpyamJGs5WDBr8TaQfAerf-_1Nk","duration":138},{"title":"Nanti Kita Seperti Ini","artist":"Batas Senja","id":"s6H6ffS6zJI","driveId":"1xHPRDlo1YWZZKDFpIwZqZjYyOA1Zi5eP","duration":240},{"title":"Nina","artist":".Feast","id":"iQo-8wx0l0Y","driveId":"1WyoewIXj5cKtZx1XQBAgPyiBAvdfIedV","duration":283},{"title":"No One Noticed","artist":"The Marías","id":"Qn8F_u0vBNI","driveId":"1tZ7ClZCL0IDR8zOg23A1V5azqT7_-Vaz","duration":235},{"title":"No Surprises","artist":"Radiohead","id":"u5CVsCnxyXg","driveId":"1aFA66VgZRxFRryyGf_SwlRSy0faliZtV","duration":227},{"title":"No. 1 Party Anthem","artist":"Arctic Monkeys","id":"zjZD-ibfhnU","driveId":"17uKyQyVrp2U1MWVFD-ZgfOij0NhUSQpj","duration":243},{"title":"Nobody Gets Me","artist":"SZA","id":"NNd_ufPG3x4","driveId":"1LOZ9VgQB58o1MXA-UJxVNYMXhdhDy8RE","duration":183},{"title":"ocean eyes","artist":"Billie Eilish","id":"BEcCTlN8c6U","driveId":"1VuVlYYy-popkFW_ZVLZTDI9V2P2DhS7b","duration":201},{"title":"Old Love","artist":"yuji, putri dahlia","id":"SctrVF37GAQ","driveId":"1xBiV8iEWjzK0eniJhQDQh3PwXGuKduxR","duration":249},{"title":"One Of The Girls (with JENNIE, Lily Rose Depp)","artist":"The Weeknd, JENNIE, Lily-Rose Depp","id":"Mx92lTYxrJQ","driveId":"1_WXv7FbRY1xpuOxE6wpNgSpyg96v8KOx","duration":258},{"title":"ONLY","artist":"LEEHI","id":"KmOVNVZEP9o","driveId":"1HeNdRU3F55dsrfdLr-n2qfj2fblBJQPr","duration":330},{"title":"ours to keep","artist":"Kendis, Adis","id":"hv-tflI7pM4","driveId":"1VQ8z4lTeqeI4n2Q56dtTlI8h2RUd-1sB","duration":206},{"title":"Pegang Tanganku","artist":"Nosstress","id":"-aEfexBB34o","driveId":"1ouS_51NqdlrARVqmyd_w-vRu2prM5Qgr","duration":308},{"title":"perayaan mati rasa","artist":"Umay Shahab & Natania Karin","id":"Jn6nDAR0RZM","driveId":"1NO7-rJgfQssWaek0FidZJgtRcrxLc8mF","duration":285},{"title":"Pergilah Kau","artist":"Sherina","id":"a0sVBoYGBE4","driveId":"1Q-jaLu9DqyMgF5VcmuY87q-SRw9QpFko","duration":237},{"title":"Please Please Please","artist":"Sabrina Carpenter","id":"cF1Na4AIecM","driveId":"19xOAXE8sTEixM8Ual98axQz9elpdJQF_","duration":263},{"title":"Pure","artist":"SIENNA SPIRO","id":"Q7TnjCMopAQ","driveId":"1YI0Ui7Xav916DfLVFbXkjfxYM6fYtkuY","duration":220},{"title":"Rahasia Hati","artist":"Nidji","id":"ABs7uaqojsY","driveId":"15o9gy6N8aLCBmfvJLbNOZP9CqD60s5iw","duration":250},{"title":"Raindance (feat. Tems)","artist":"Dave, Tems","id":"SOJpE1KMUbo","driveId":"1VM06Is0qmklhYuQe6IYxHjg7TDCwj_gv","duration":221},{"title":"Roman Picisan","artist":"Dewa 19","id":"JatwGCBZoI0","driveId":"1WUFLlLWQprOpVtyBKAN_TcQ8xOCULRkX","duration":294},{"title":"Rumah Ke Rumah","artist":"Hindia","id":"pjhOjHDX0A8","driveId":"1f3tv5RE5b6J1nmUBrl9RuJjCclnEFxEi","duration":278},{"title":"Sailor Song","artist":"Gigi Perez","id":"KZGWfHdfWQs","driveId":"11iXM1WcBffEL0SJk5OVBiQCZ3iMJ3-io","duration":210},{"title":"Saturn","artist":"SZA","id":"V2G8ESoDXm8","driveId":"1aFdG_quFfIuYcld_GyUverfHTFFv1paf","duration":188},{"title":"seasons","artist":"wave to earth","id":"aMX2JOzKoDY","driveId":"12gpf5USoS7yo8ygiC1p4AnHLce9lVCRG","duration":256},{"title":"semua lagu cinta terdengar sama","artist":"Hindia","id":"Jr0393tzwN8","driveId":"12pJZyklwY6bolKaBOlh2yXXUNcCVMnXJ","duration":239},{"title":"Siapkah Kau 'Tuk Jatuh Cinta Lagi","artist":"HIVI!","id":"kX1O93X77d4","driveId":"14y5kJwCd_pX99QiQpTXa0syHzm1t9QuJ","duration":279},{"title":"Side To Side","artist":"Ariana Grande, Nicki Minaj","id":"SXiSVQZLje8","driveId":"1omDTPeru-L730vlTHqJ5SUC1yCk7B_39","duration":238},{"title":"Sofia","artist":"Clairo","id":"q-L4svkSj9s","driveId":"1AaLGmD2-JTm-ymsQJrFF_mHcFWcpQqd7","duration":190},{"title":"Someone to Stay","artist":"Vancouver Sleep Clinic","id":"rAu6y6uBqPc","driveId":"1x3ElAwgU_8rVfDPj2uf0BHk3_beBTlxK","duration":252},{"title":"Somewhere Only We Know","artist":"Keane","id":"Oextk-If8HQ","driveId":"1b70fzTEGSRzRe6b7aVKnXUV8-D3jXc_r","duration":237},{"title":"Sparks","artist":"Coldplay","id":"xno6lesVMJc","driveId":"1LAvxCvluaAIUd3GN0CDtkND8adUCPmO0","duration":226},{"title":"Stand By Me","artist":"Oasis","id":"maTP315XZCQ","driveId":"1x5m4W-UXtP_smZn4f1LgBMhgSKmVuGQP","duration":357},{"title":"Staying","artist":"Lizzy McAlpine","id":"1CR4veWuylk","driveId":"1VcytIZwaXR6CfhN527x8GUtGD2d_8v-M","duration":152},{"title":"Summertime Sadness","artist":"Lana Del Rey","id":"TdrL3QxjyVw","driveId":"1Sr1TmwxpMLx9QJYfCVb2Z4qoyASo2kZg","duration":265},{"title":"Sunsetz","artist":"Cigarettes After Sex","id":"5-rbSNzU_b8","driveId":"1ln9URyafv8zQPGBliGdVReOWQyKo8bZS","duration":215},{"title":"Superpowers","artist":"Daniel Caesar","id":"HYjQuBmnjE4","driveId":"1eKaDu-ZMb78IhWFLr-370K_7Vsg8UFsx","duration":175},{"title":"Sweet","artist":"Cigarettes After Sex","id":"pZ31pyTZdh0","driveId":"1NQK8G29GjQaxS3dBqnZNdxe30kP7bBxz","duration":292},{"title":"Take A Chance With Me","artist":"NIKI","id":"iygXgP2nOF4","driveId":"1m3mhR5ngs1oceCfF-S27JoI0qIPg_WRe","duration":304},{"title":"Tarot","artist":".Feast","id":"w8pjAV8u2OE","driveId":"146_wlpMzp7a5f7cUNOTVGenusHQh_UZn","duration":307},{"title":"Teenagers","artist":"My Chemical Romance","id":"k6EQAOmJrbw","driveId":"1wUxe-EReMvw-0U6fc8WYgsf82Q5JTcbF","duration":172},{"title":"Tek It","artist":"Cafuné","id":"7RWbq-lbBlk","driveId":"1yBSPe5Y2mvY3bbOLKsPUvZd6Vr2XClR9","duration":193},{"title":"Television / so Far so Good","artist":"Rex Orange County","id":"NZc__Hhi4L8","driveId":"1UHOl9XyC0ApIiG52YJpKnYXMPO69vw6l","duration":263},{"title":"THANK YOU 4 LOVIN' ME","artist":"Paul Partohap","id":"Ul5IgSzGbWs","driveId":"1vvYfNrAh3qnVifxMQFK04gFlWc-DUX3H","duration":269},{"title":"The Man Who Can't Be Moved","artist":"The Script","id":"gS9o1FAszdk","driveId":"1VseRAT-_3hszREuF6drAYMhP91gljLgk","duration":239},{"title":"The Scientist","artist":"Coldplay","id":"c5HMYlSlLgA","driveId":"1MNhkMn8DhHRC-1GhHZdKUhZg-g1iA3VR","duration":310},{"title":"The Visitor","artist":"SIENNA SPIRO","id":"5Wq1iDyEjF8","driveId":"1R89f9LtT3fK_k4DbiG3we1ObITowditY","duration":229},{"title":"The World Is Ugly","artist":"My Chemical Romance","id":"Sfmzkj5QSto","driveId":"19JsCjzFuAwFZg8V9Nzs86VG3DfXW4cmr","duration":301},{"title":"There Is a Light That Never Goes Out","artist":"The Smiths","id":"siO6dkqidc4","driveId":"1g5ihv0Co2UFQNNjZ2zpwTsNKfevC_v_m","duration":245},{"title":"Traitor","artist":"Olivia Rodrigo","id":"DCcAtJ1PuEU","driveId":"1A-qnEoL8j0CoUgLSHRiuwOpzNDJxl4m8","duration":230},{"title":"UNDERSTAND","artist":"keshi","id":"501ce44f4oA","driveId":"1fKgPOJel4M-FRpk5vgJduGVrRcxGR7Lu","duration":151},{"title":"Untuk Apa / Untuk Apa?","artist":"Hindia","id":"wCwBwLmPqdY","driveId":"1zqg1k7DJ2JGfT61VmBXtv9AwV0jKtoQV","duration":379},{"title":"Untungnya, Hidup Harus Tetap Berjalan","artist":"Bernadya","id":"HB8vftGxsIc","driveId":"1zGAX_U1oZyhctlXvBVDvqL96pTrnH_Pf","duration":184},{"title":"Water","artist":"Tyla","id":"XoiOOiuH8iI","driveId":"1RoVzxMp4W_H-Pa-tBaVhWvdd29DteqhB","duration":219}];
+const catalog=[{"title":"You'll Be in My Heart","artist":"NIKI","youtubeId":"r27t3H36jmU","driveId":"1o2OTrG-EDHuh9L08Zupb-5_xT-WUAFEf","duration":242},{"title":"You Stole The Show","artist":"SIENNA SPIRO","youtubeId":"4Eu-DN5u1XU","driveId":"1IEYHTgnlj-QHsjKo79zVwGpI6R7hYfln","duration":207},{"title":"Yellow","artist":"Coldplay","youtubeId":"ejgHw50M_Ck","driveId":"1x-swdokHqm5aGU1bktfvWkaJqT6itv1S","duration":267},{"title":"Wonderwall","artist":"Oasis","youtubeId":"bx1Bh8ZvH84","driveId":"1ffxDTxWHXhhNvYd2rTlbuzLFINEBJsqd","duration":278},{"title":"WILDFLOWER","artist":"Billie Eilish","youtubeId":"l08Zw-RY__Q","driveId":"1k1_bhxI-3WMoDZl-VrE8r1_h-bLAEG7P","duration":261},{"title":"Who Knows","artist":"Daniel Caesar","youtubeId":"glscfhJyZHo","driveId":"1gdsAmaGsCU9sb6PBcVxAQPcamzNWrobI","duration":226},{"title":"Where'd All the Time Go?","artist":"Dr. Dog","youtubeId":"diw5PVWw5_E","driveId":"1N8lh_uuHrOSJzfdNeohLrimj6ePgAlZx","duration":139},{"title":"When We Were Young","artist":"Adele","youtubeId":"dOIkbsXihfc","driveId":"1AIQ6qwQiPoeQq7IcvHP_2ZnNvZmhydFE","duration":290},{"title":"What Was I Made For?","artist":"Billie Eilish","youtubeId":"cW8VLC9nnTo","driveId":"1myVLe8UWA25vMst7NcU8XTephONon_DB","duration":249},{"title":"What If I Call","artist":"Alex Crichton","youtubeId":"tnTgbyKw9vM","driveId":"1KZDLNFbttzLSp1ZmfoPkHK5DCPbeVjSn","duration":160},{"title":"We Don't Talk Anymore (feat. Selena Gomez)","artist":"Charlie Puth, Selena Gomez","youtubeId":"i_yLpCLMaKk","driveId":"1Q2frKNt0nnf47J9-Ls3XcjuK5k7DMLXG","duration":184},{"title":"we can't be friends (wait for your love)","artist":"Ariana Grande","youtubeId":"KNtJGQkC-WI","driveId":"16tezD3lZjPJiqCHPNw0SjQaWtsZkmXzp","duration":283},{"title":"Water","artist":"Tyla","youtubeId":"XoiOOiuH8iI","driveId":"1RoVzxMp4W_H-Pa-tBaVhWvdd29DteqhB","duration":219},{"title":"Untungnya, Hidup Harus Tetap Berjalan","artist":"Bernadya","youtubeId":"HB8vftGxsIc","driveId":"1zGAX_U1oZyhctlXvBVDvqL96pTrnH_Pf","duration":184},{"title":"Untuk Apa / Untuk Apa?","artist":"Hindia","youtubeId":"wCwBwLmPqdY","driveId":"1zqg1k7DJ2JGfT61VmBXtv9AwV0jKtoQV","duration":379},{"title":"UNDERSTAND","artist":"keshi","youtubeId":"501ce44f4oA","driveId":"1fKgPOJel4M-FRpk5vgJduGVrRcxGR7Lu","duration":151},{"title":"Traitor","artist":"Olivia Rodrigo","youtubeId":"DCcAtJ1PuEU","driveId":"1A-qnEoL8j0CoUgLSHRiuwOpzNDJxl4m8","duration":230},{"title":"There Is a Light That Never Goes Out","artist":"The Smiths","youtubeId":"siO6dkqidc4","driveId":"1g5ihv0Co2UFQNNjZ2zpwTsNKfevC_v_m","duration":245},{"title":"The World Is Ugly","artist":"My Chemical Romance","youtubeId":"Sfmzkj5QSto","driveId":"19JsCjzFuAwFZg8V9Nzs86VG3DfXW4cmr","duration":301},{"title":"The Visitor","artist":"SIENNA SPIRO","youtubeId":"5Wq1iDyEjF8","driveId":"1R89f9LtT3fK_k4DbiG3we1ObITowditY","duration":229},{"title":"The Scientist","artist":"Coldplay","youtubeId":"c5HMYlSlLgA","driveId":"1MNhkMn8DhHRC-1GhHZdKUhZg-g1iA3VR","duration":310},{"title":"The Man Who Can't Be Moved","artist":"The Script","youtubeId":"gS9o1FAszdk","driveId":"1VseRAT-_3hszREuF6drAYMhP91gljLgk","duration":239},{"title":"THANK YOU 4 LOVIN' ME","artist":"Paul Partohap","youtubeId":"Ul5IgSzGbWs","driveId":"1vvYfNrAh3qnVifxMQFK04gFlWc-DUX3H","duration":269},{"title":"Television / so Far so Good","artist":"Rex Orange County","youtubeId":"NZc__Hhi4L8","driveId":"1UHOl9XyC0ApIiG52YJpKnYXMPO69vw6l","duration":263},{"title":"Tek It","artist":"Cafuné","youtubeId":"7RWbq-lbBlk","driveId":"1yBSPe5Y2mvY3bbOLKsPUvZd6Vr2XClR9","duration":193},{"title":"Teenagers","artist":"My Chemical Romance","youtubeId":"k6EQAOmJrbw","driveId":"1wUxe-EReMvw-0U6fc8WYgsf82Q5JTcbF","duration":172},{"title":"Tarot","artist":".Feast","youtubeId":"w8pjAV8u2OE","driveId":"146_wlpMzp7a5f7cUNOTVGenusHQh_UZn","duration":307},{"title":"Take A Chance With Me","artist":"NIKI","youtubeId":"iygXgP2nOF4","driveId":"1m3mhR5ngs1oceCfF-S27JoI0qIPg_WRe","duration":304},{"title":"Sweet","artist":"Cigarettes After Sex","youtubeId":"pZ31pyTZdh0","driveId":"1NQK8G29GjQaxS3dBqnZNdxe30kP7bBxz","duration":292},{"title":"Superpowers","artist":"Daniel Caesar","youtubeId":"HYjQuBmnjE4","driveId":"1eKaDu-ZMb78IhWFLr-370K_7Vsg8UFsx","duration":175},{"title":"Sunsetz","artist":"Cigarettes After Sex","youtubeId":"5-rbSNzU_b8","driveId":"1ln9URyafv8zQPGBliGdVReOWQyKo8bZS","duration":215},{"title":"Summertime Sadness","artist":"Lana Del Rey","youtubeId":"TdrL3QxjyVw","driveId":"1Sr1TmwxpMLx9QJYfCVb2Z4qoyASo2kZg","duration":265},{"title":"Staying","artist":"Lizzy McAlpine","youtubeId":"1CR4veWuylk","driveId":"1VcytIZwaXR6CfhN527x8GUtGD2d_8v-M","duration":152},{"title":"Stand By Me","artist":"Oasis","youtubeId":"maTP315XZCQ","driveId":"1x5m4W-UXtP_smZn4f1LgBMhgSKmVuGQP","duration":357},{"title":"Sparks","artist":"Coldplay","youtubeId":"xno6lesVMJc","driveId":"1LAvxCvluaAIUd3GN0CDtkND8adUCPmO0","duration":226},{"title":"Somewhere Only We Know","artist":"Keane","youtubeId":"Oextk-If8HQ","driveId":"1b70fzTEGSRzRe6b7aVKnXUV8-D3jXc_r","duration":237},{"title":"Someone to Stay","artist":"Vancouver Sleep Clinic","youtubeId":"rAu6y6uBqPc","driveId":"1x3ElAwgU_8rVfDPj2uf0BHk3_beBTlxK","duration":252},{"title":"Sofia","artist":"Clairo","youtubeId":"q-L4svkSj9s","driveId":"1AaLGmD2-JTm-ymsQJrFF_mHcFWcpQqd7","duration":190},{"title":"Side To Side","artist":"Ariana Grande, Nicki Minaj","youtubeId":"SXiSVQZLje8","driveId":"1omDTPeru-L730vlTHqJ5SUC1yCk7B_39","duration":238},{"title":"Siapkah Kau 'Tuk Jatuh Cinta Lagi","artist":"HIVI!","youtubeId":"kX1O93X77d4","driveId":"14y5kJwCd_pX99QiQpTXa0syHzm1t9QuJ","duration":279},{"title":"semua lagu cinta terdengar sama","artist":"Hindia","youtubeId":"Jr0393tzwN8","driveId":"12pJZyklwY6bolKaBOlh2yXXUNcCVMnXJ","duration":239},{"title":"seasons","artist":"wave to earth","youtubeId":"aMX2JOzKoDY","driveId":"12gpf5USoS7yo8ygiC1p4AnHLce9lVCRG","duration":256},{"title":"Saturn","artist":"SZA","youtubeId":"V2G8ESoDXm8","driveId":"1aFdG_quFfIuYcld_GyUverfHTFFv1paf","duration":188},{"title":"Sailor Song","artist":"Gigi Perez","youtubeId":"KZGWfHdfWQs","driveId":"11iXM1WcBffEL0SJk5OVBiQCZ3iMJ3-io","duration":210},{"title":"Rumah Ke Rumah","artist":"Hindia","youtubeId":"pjhOjHDX0A8","driveId":"1f3tv5RE5b6J1nmUBrl9RuJjCclnEFxEi","duration":278},{"title":"Roman Picisan","artist":"Dewa 19","youtubeId":"JatwGCBZoI0","driveId":"1WUFLlLWQprOpVtyBKAN_TcQ8xOCULRkX","duration":294},{"title":"Raindance (feat. Tems)","artist":"Dave, Tems","youtubeId":"SOJpE1KMUbo","driveId":"1VM06Is0qmklhYuQe6IYxHjg7TDCwj_gv","duration":221},{"title":"Rahasia Hati","artist":"Nidji","youtubeId":"ABs7uaqojsY","driveId":"15o9gy6N8aLCBmfvJLbNOZP9CqD60s5iw","duration":250},{"title":"Pure","artist":"SIENNA SPIRO","youtubeId":"Q7TnjCMopAQ","driveId":"1YI0Ui7Xav916DfLVFbXkjfxYM6fYtkuY","duration":220},{"title":"Please Please Please","artist":"Sabrina Carpenter","youtubeId":"cF1Na4AIecM","driveId":"19xOAXE8sTEixM8Ual98axQz9elpdJQF_","duration":263},{"title":"Pergilah Kau","artist":"Sherina","youtubeId":"a0sVBoYGBE4","driveId":"1Q-jaLu9DqyMgF5VcmuY87q-SRw9QpFko","duration":237},{"title":"perayaan mati rasa","artist":"Umay Shahab \u0026 Natania Karin","youtubeId":"Jn6nDAR0RZM","driveId":"1NO7-rJgfQssWaek0FidZJgtRcrxLc8mF","duration":285},{"title":"Pegang Tanganku","artist":"Nosstress","youtubeId":"-aEfexBB34o","driveId":"1ouS_51NqdlrARVqmyd_w-vRu2prM5Qgr","duration":308},{"title":"ours to keep","artist":"Kendis, Adis","youtubeId":"hv-tflI7pM4","driveId":"1VQ8z4lTeqeI4n2Q56dtTlI8h2RUd-1sB","duration":206},{"title":"ONLY","artist":"LEEHI","youtubeId":"KmOVNVZEP9o","driveId":"1HeNdRU3F55dsrfdLr-n2qfj2fblBJQPr","duration":330},{"title":"One Of The Girls (with JENNIE, Lily Rose Depp)","artist":"The Weeknd, JENNIE, Lily-Rose Depp","youtubeId":"Mx92lTYxrJQ","driveId":"1_WXv7FbRY1xpuOxE6wpNgSpyg96v8KOx","duration":258},{"title":"Old Love","artist":"yuji, putri dahlia","youtubeId":"SctrVF37GAQ","driveId":"1xBiV8iEWjzK0eniJhQDQh3PwXGuKduxR","duration":249},{"title":"ocean eyes","artist":"Billie Eilish","youtubeId":"BEcCTlN8c6U","driveId":"1VuVlYYy-popkFW_ZVLZTDI9V2P2DhS7b","duration":201},{"title":"Nobody Gets Me","artist":"SZA","youtubeId":"NNd_ufPG3x4","driveId":"1LOZ9VgQB58o1MXA-UJxVNYMXhdhDy8RE","duration":183},{"title":"No. 1 Party Anthem","artist":"Arctic Monkeys","youtubeId":"zjZD-ibfhnU","driveId":"17uKyQyVrp2U1MWVFD-ZgfOij0NhUSQpj","duration":243},{"title":"No Surprises","artist":"Radiohead","youtubeId":"u5CVsCnxyXg","driveId":"1aFA66VgZRxFRryyGf_SwlRSy0faliZtV","duration":227},{"title":"No One Noticed","artist":"The Marías","youtubeId":"Qn8F_u0vBNI","driveId":"1tZ7ClZCL0IDR8zOg23A1V5azqT7_-Vaz","duration":235},{"title":"Nina","artist":".Feast","youtubeId":"iQo-8wx0l0Y","driveId":"1WyoewIXj5cKtZx1XQBAgPyiBAvdfIedV","duration":283},{"title":"Nanti Kita Seperti Ini","artist":"Batas Senja","youtubeId":"s6H6ffS6zJI","driveId":"1xHPRDlo1YWZZKDFpIwZqZjYyOA1Zi5eP","duration":240},{"title":"My Love Mine All Mine","artist":"Mitski","youtubeId":"CwGbMYLjIpQ","driveId":"15FnpXMpyamJGs5WDBr8TaQfAerf-_1Nk","duration":138},{"title":"My Everything","artist":"Ariana Grande","youtubeId":"TG7sUuXkCag","driveId":"1wWN-S2nu1Cyuwgohydgrmx0tU9nNXWF9","duration":169},{"title":"Munajat Cinta","artist":"The Rock","youtubeId":"-fVInEPe_Uk","driveId":"141yaR-BIBilvasvKpX2G756_qMT0eFYX","duration":221},{"title":"Mr Loverman","artist":"Ricky Montgomery","youtubeId":"MxXM3H2VGy4","driveId":"1MHZc833gD3owgrJcx3lYhBP_veMkGhoM","duration":217},{"title":"Mind Over Matter","artist":"Young the Giant","youtubeId":"KWWRGmWKkfI","driveId":"1mDgUk0FaWpUl3fz8MigReirNLdBhrnpL","duration":245},{"title":"Merry Christmas, Please Don’t Call","artist":"Bleachers","youtubeId":"_obJevWiweA","driveId":"1wn8AOzoegSX8FQMTBA9GIPaF_kEsV8kw","duration":200},{"title":"MAYBE.","artist":"SIENNA SPIRO","youtubeId":"5Ybpw22iAb8","driveId":"1sow08Os2Ho1hCgiPu0SR5qOQX8XnALRt","duration":236},{"title":"Material Lover","artist":"SIENNA SPIRO","youtubeId":"EZOiy1-cnxM","driveId":"1eTRBCUB8GJwSIfPPPDsdI8Uw3UIK3Wt1","duration":182},{"title":"Married With Children","artist":"Oasis","youtubeId":"EOoidN2s5qY","driveId":"1PnO19E_1ulJ4XM_J9-49yQHRcNiO2cDx","duration":196},{"title":"Margaret (feat. Bleachers)","artist":"Lana Del Rey","youtubeId":"2xtKhqbNBoY","driveId":"1wIrL4OnCE3faobzyt90zHEK8jIzB8fCZ","duration":340},{"title":"Manchild","artist":"Sabrina Carpenter","youtubeId":"aSugSGCC12I","driveId":"1ZuZ8YG8NpQ6F-rZcKBBKFy_5nby_p3Zs","duration":236},{"title":"Love Me Not","artist":"Ravyn Lenae","youtubeId":"cswfR85D7jM","driveId":"1sxr-GqI9WIexS9ujjL0EcqjAu7Nctre6","duration":219},{"title":"Love in the Dark","artist":"Adele","youtubeId":"L4wxMngrHis","driveId":"15ORMDtI6Qh4Ei9jzUb5gSoIlapovLVPQ","duration":309},{"title":"LOVE","artist":"Keyshia Cole","youtubeId":"YKuHdOxj46I","driveId":"18Toh27KqbiIYFVCqjLFYMRFtHzkdX26n","duration":258},{"title":"Linger","artist":"the cranberries","youtubeId":"G6Kspj3OO0s","driveId":"1ZpYDNQGlZOtHZynJS2VNll4wHNOsfqTV","duration":274},{"title":"LIMBO","artist":"keshi","youtubeId":"1i8WJ8cRWsE","driveId":"1wgEYRo0LcOOM6gRJgeMy4VfTwPCgC2tj","duration":214},{"title":"Lihat Kebunku (Taman Bunga)","artist":"Aku Jeje","youtubeId":"im99Picx79Q","driveId":"1OrhkCHlNoeKaPW_1rP1O4AlAQiEViqlG","duration":221},{"title":"Lights Are On","artist":"Tom Rosenthal","youtubeId":"1R7utXKO9uA","driveId":"1rHTQBZ6SPkZ9znEi_kZme_u_Q5ENxSQ_","duration":209},{"title":"Lift Me Up - From Black Panther: Wakanda Forever - Music From and Inspired By","artist":"Rihanna","youtubeId":"wYfWVN_UClE","driveId":"1Fg-1jGOC2ZlOFskzdc2Cvy2vzY2xCHCU","duration":197},{"title":"Let Down","artist":"Radiohead","youtubeId":"ZVgHPSyEIqk","driveId":"1N5YPuWch3AKfEalk74sR_PDDutR415SN","duration":299},{"title":"kota ini tak sama tanpamu","artist":"Nadhif Basalamah","youtubeId":"grp6FCnioMM","driveId":"1bKPQ954xTQmv7bfiELug9jI1uTU70FG5","duration":272},{"title":"Kita usahakan rumah itu","artist":"Sal Priadi","youtubeId":"7SqNVv98e8Q","driveId":"1dgniYUUbWeQbORKMR9KrsJ93ZvM0b_8S","duration":211},{"title":"Kita Ke Sana","artist":"Hindia","youtubeId":"DrulgpXAGCA","driveId":"17lVjPkkKM9kLT4nKlaCcvP05778KQiYA","duration":283},{"title":"Kill Bill","artist":"SZA","youtubeId":"MSRcC626prw","driveId":"1nPuj2xT1G4DL_wt1PnYiDjO2BJCc41_h","duration":276},{"title":"kids","artist":"Hindia","youtubeId":"DOjeW4CUGeA","driveId":"1piYJ25YGSM_HhAAoW05xbrZRZno46Bbx","duration":181},{"title":"Kembali Pulang","artist":"Suara Kayu \u0026 Feby Putri","youtubeId":"xmo7lAVLYWk","driveId":"1j3LmlStm7rTkLg0QyfXTzSWwhwYdZzon","duration":208},{"title":"Kau Masih Kekasihku","artist":"Naff","youtubeId":"L29MaxP9PfM","driveId":"1KPG-PMwC7qlg2ObFNMWWKzBEZNk1UtFg","duration":283},{"title":"Kata Mereka Ini Berlebihan","artist":"Bernadya","youtubeId":"9hjMIOIysng","driveId":"1h8gpwAyYN1MLTaNH-q6_GOCGQQ2rGIxy","duration":191},{"title":"K.","artist":"Cigarettes After Sex","youtubeId":"L4sbDxR22z4","driveId":"1vJyKSswPdSWbksO0V36B90XoXAD-lzor","duration":317},{"title":"Just the Way You Are","artist":"Bruno Mars","youtubeId":"LjhCEhWiKXk","driveId":"1s8ba_DmppiC2t7ZnJuO_8_c0lzJ4_QhL","duration":237},{"title":"Just Give Me a Reason (feat. Nate Ruess)","artist":"P!nk, Nate Ruess","youtubeId":"6L3vwAO9qNo","driveId":"1RCMZrjNDh9qEp1vmQzf1DTaET0pMiZiv","duration":243},{"title":"Jangan Paksa Rindu (Beda)","artist":"Ifan Seventeen","youtubeId":"fxHrWj5kSck","driveId":"14mc-0ZHQ2ZlOZr1hG8eItuboy4KdkUx1","duration":245},{"title":"intro (end of the world)","artist":"Ariana Grande","youtubeId":"ztotaQ79eek","driveId":"1vCHK6G1HeJoicAfZ-dRQns5a8rU-b8YW","duration":161},{"title":"if u could see me cryin' in my room","artist":"Arash Buana \u0026 Raissa Anggiani","youtubeId":"3JmoxL6wC7U","driveId":"1BMAK12DsaP_zUncDxZIgJexhH-YGBsR0","duration":396},{"title":"I Wanna Be Yours","artist":"Arctic Monkeys","youtubeId":"nyuo9-OjNNg","driveId":"1Xkn7S-JBGdXesicXhnzs7hnXpfdXaGW3","duration":184},{"title":"I Thought I Saw Your Face Today","artist":"She \u0026 Him","youtubeId":"pyGU-UudvrM","driveId":"1M8FGaJQoGu9wbNb9_NK5z3W-qPNvtMpc","duration":170},{"title":"I Love You, I'm Sorry","artist":"Gracie Abrams","youtubeId":"82_CsoY1AgE","driveId":"1pRc-LgJSclE7wry77j30DC8SUkkJhHd6","duration":157},{"title":"I Dont Love You","artist":"My Chemical Romance","youtubeId":"pyi0ZfuIIvo","driveId":"1hduFjxnzD-LA2T7miBijsUiCl8UWpMdo","duration":238},{"title":"Home (Cover)","artist":"Tom Rosenthal","youtubeId":"A0j06l8H1os","driveId":"10GY1Dys7AGVc0fuoaPUc4_4ZIllfVeyd","duration":212},{"title":"hold me tight","artist":"Skyline","youtubeId":"vyNK0ATFiS4","driveId":"1nPYJ0OIHmgqCdChHj14-VivUgbW-HS-B","duration":191},{"title":"Hold Me Down","artist":"Daniel Caesar","youtubeId":"yn4eDLtH-NA","driveId":"1dbWOPIq1_cOHtoO4rfyZZZP6GMNulNOz","duration":231},{"title":"Hilang Harapan","artist":"Stand Here Alone","youtubeId":"NJmiLcBg-3c","driveId":"1EoqHpc7ktyn25DfUMncdX8T1CUGen_C-","duration":310},{"title":"Helena","artist":"My Chemical Romance","youtubeId":"UCCyoocDxBA","driveId":"1_80XaTW0p2Q1ZOLdS37SVGLQw8KhmUvU","duration":210},{"title":"Heartbreak Anniversary","artist":"GIVĒON","youtubeId":"uWRlisQu4fo","driveId":"1pmJYXOIf30wSgC2T8e1_W4GPKPRB2WCE","duration":248},{"title":"hate that i made you love me","artist":"Ariana Grande","youtubeId":"0-_mwfriGjM","driveId":"1XGAZF1yBVXtI5aqtAIu1UraGfxyrJU-W","duration":198},{"title":"Hapus Aku","artist":"Nidji","youtubeId":"s1J6kVH188I","driveId":"1pHP0JBYfKptT2nSKbNtDckSXRgOBSHvl","duration":254},{"title":"Happier Than Ever","artist":"Billie Eilish","youtubeId":"5GJWxDKyk3A","driveId":"1rtbw7WhLAc8TOqCbiQo84O7V1uJnDtfi","duration":315},{"title":"happier","artist":"Olivia Rodrigo","youtubeId":"8kX6LwuhKLs","driveId":"1AeyR8eOjX3xgfzEspHF_F0J1wJxyk729","duration":176},{"title":"Hal Terindah","artist":"Seventeen","youtubeId":"Q6zGaB1f344","driveId":"1dCdQF_9ZNder5oPBIIkYCJxWJpNBx2Gq","duration":252},{"title":"Great Expectation","artist":"SIENNA SPIRO","youtubeId":"B452TVVco2Q","driveId":"1NLWRRnBXDdp7mHtlsiOj6RA69-dMQjZ0","duration":172},{"title":"Good Looking","artist":"Suki Waterhouse","youtubeId":"rexeYSFj6Fg","driveId":"1h21KKS_41nRFwtRuaOTrA6uH4FDK_NY6","duration":216},{"title":"Glimpse of Us","artist":"Joji","youtubeId":"FvOpPeKSf_4","driveId":"1inTV7P17LnoFdR7NDPibg68RJaT57INY","duration":234},{"title":"Get You (feat. Kali Uchis)","artist":"Daniel Caesar, Kali Uchis","youtubeId":"QGlC-9OELAo","driveId":"1L_gTh_w7hUQVXyySNCZJHBdFUiqipiNX","duration":277},{"title":"Gala bunga matahari","artist":"Sal Priadi","youtubeId":"AQpEIZ8dNcU","driveId":"1K60yb709wfwWE42lmX5s--6lwUlfPY-4","duration":327},{"title":"Fantasize","artist":"Underground","youtubeId":"Q2hHmuCLW3Y","driveId":"1K-zEDBU8_s0XUw24vYFEQFmScz6vDJMp","duration":197},{"title":"Fana Merah Jambu","artist":"Fourtwnty","youtubeId":"0vbe_kIAHxI","driveId":"1MyV95MO2kaZIYqKrxsjTaUTqxn-Rjz3E","duration":359},{"title":"Famous Last Words","artist":"My Chemical Romance","youtubeId":"8bbTtPL1jRs","driveId":"1cQ6gmF26h-iyGThHLT892jlgOBd_yE-7","duration":262},{"title":"Fake Plastic Trees","artist":"Radiohead","youtubeId":"n5h0qHwNrHk","driveId":"1vLJ0rfVFaZY4-AEK2MsJy-S2ukOG2Uzw","duration":292},{"title":"everything u are","artist":"Hindia","youtubeId":"lB8ASupNtlw","driveId":"1OEgt3gNxE9LD_7vdexeYD0N4eRaOMQQw","duration":236},{"title":"Evakuasi","artist":"Hindia","youtubeId":"-9qV_tSpS9c","driveId":"1t-QHQdSvCV4gzSYFxkxWhww4OJbf1Blv","duration":218},{"title":"End of Beginning","artist":"Djo","youtubeId":"B3Z4XGAxJB0","driveId":"1YyydW3yRBzsrXq6iD-NYFSHmOwvlcabu","duration":160},{"title":"Don't You Remember","artist":"Adele","youtubeId":"tQw1_sX9ipc","driveId":"1ZGFcZN0foevm0pGocPe0S_20pzb4fF2S","duration":243},{"title":"Don't Look Back in Anger","artist":"Oasis","youtubeId":"cmpRLQZkTb8","driveId":"1xXlF23fglA6txI5EdPC0Vh2pa98AUILz","duration":288},{"title":"Die With A Smile","artist":"Lady Gaga \u0026 Bruno Mars","youtubeId":"kPa7bsKwL-c","driveId":"1_JvrLOsGJepZVc7cB0jCRQiEiB08r9OG","duration":252},{"title":"Die On This Hill","artist":"SIENNA SPIRO","youtubeId":"5RNy_1odv20","driveId":"170UkqEPdVpwvFpX7Lb-VVf9jyi4q6SFk","duration":241},{"title":"Die For You","artist":"The Weeknd","youtubeId":"YQ-qToZUybM","driveId":"1Je9NvBKGQhJo75ssm1t1OL73PJwnoYk6","duration":233},{"title":"Die For You","artist":"Joji","youtubeId":"kIEWJ1ljEro","driveId":"1a_6NgNzu5HSHemOYTnP7BWVCzfSnLqrb","duration":212},{"title":"Deja Vu","artist":"Olivia Rodrigo","youtubeId":"cii6ruuycQA","driveId":"1ib4QJwVQyAmTaU2RzBnGoyhB0UCKKiCd","duration":232},{"title":"December","artist":"Neck Deep","youtubeId":"8NnQs3EtoqU","driveId":"1TrwID57PnidB8JX4lmkeYVhmKxBpp8vt","duration":219},{"title":"Daylight","artist":"Taylor Swift","youtubeId":"HkAB1Gavw1Y","driveId":"1V9Yuo5Sg5FrW4Prg6Th6WooFmvxMOvBL","duration":290},{"title":"Cupid","artist":"FIFTY FIFTY","youtubeId":"Qc7_zRjH808","driveId":"1CbKTMbxKTQ3gEjTHX6CoPl1qMViAem3c","duration":203},{"title":"Cry","artist":"Cigarettes After Sex","youtubeId":"3XqqkrJENB4","driveId":"1AqKwOVOshgy_HI-gqnh7994jJ4T4wMQs","duration":257},{"title":"Creep (Apple Music Sessions)","artist":"SIENNA SPIRO","youtubeId":"4Vbf3zJ0nMg","driveId":"10Kue8TzlVF9OEpldu6aNLCQnOrbnX_ds","duration":220},{"title":"Creep","artist":"Radiohead","youtubeId":"XFkzRNyygfk","driveId":"1eyrF14Mu-46WfVBCbmOEbYusmJDor7df","duration":237},{"title":"Collide (feat. Tyga)","artist":"Justine Skye, Tyga","youtubeId":"-AgYGrXxEIg","driveId":"17jCU_AhQ9iXu06MoqouFNaTExh_uhltJ","duration":265},{"title":"Cinnamon Girl","artist":"Lana Del Rey","youtubeId":"UMMZWMbdv2w","driveId":"1J9snjM1GPCPY6uee7-V2sN-CLZIzlbjy","duration":296},{"title":"Cincin","artist":"Hindia","youtubeId":"S0Kez6MERGE","driveId":"1eKZlINIyRrlSyJuRitzBrzDktkV00Z2r","duration":267},{"title":"Chasing Pavements","artist":"Adele","youtubeId":"08DjMT-qR9g","driveId":"1S7iYBJxOXxuSTdnVqocOPavRq9ySXAA3","duration":221},{"title":"Chandelier","artist":"Sia","youtubeId":"2vjPBrBU-TM","driveId":"1B2hNRRa8W6zWu9uNVLh5yMhWI9Bcs78l","duration":231},{"title":"Champagne Supernova","artist":"Oasis","youtubeId":"tI-5uv4wryI","driveId":"1XzgMqdzM9Hj2qeKiyMNssrqsEv_SqxId","duration":449},{"title":"Cancer","artist":"My Chemical Romance","youtubeId":"wc2s9skF_58","driveId":"1CajQo_Kbyej0TcsQEjW90dxDh6zCk-5v","duration":143},{"title":"Bunga Maaf","artist":"The Lantis","youtubeId":"wn05Kgt73HA","driveId":"1JjlM_uRrwdkDyZ5nCy3gzsAOhvoKh-lq","duration":256},{"title":"Bunga Abadi","artist":"Rio Clappy","youtubeId":"fPMB2H450iI","driveId":"1apwcnB2whwR-n9rwG79gSVAV_VPQoyBa","duration":283},{"title":"blue","artist":"yung kai","youtubeId":"IpFX2vq8HKw","driveId":"19NRdxvf-2kzfkIT4RJYyMWkBvG-oTpdb","duration":221},{"title":"BIRDS OF A FEATHER","artist":"Billie Eilish","youtubeId":"V9PVRfjEBTI","driveId":"1WAw-P52dtK0PrBwW-e9QWr7eE4J7IeXO","duration":231},{"title":"Best Part","artist":"H.E.R.","youtubeId":"75-Com9Bo_s","driveId":"1sE5D04iza_j6WR3zAXGfwKgQhH9rxOzP","duration":210},{"title":"Besok Mungkin Kita Sampai","artist":"Hindia","youtubeId":"R3rN3xIQzy4","driveId":"18qgmj0JQpzeoGl3-b8O0xyhW4sFBFghx","duration":241},{"title":"Bertaut","artist":"Nadin Amizah","youtubeId":"HyhLsy6b0XI","driveId":"1W_Wgvf4AUiYuRHLTiZqg4P5614w9YTq2","duration":320},{"title":"bad","artist":"wave to earth","youtubeId":"6Q5xqNkCk7w","driveId":"1Bbb61i_-zUTowTTMypuP1K6eQoYS5Nry","duration":263},{"title":"Backburner","artist":"NIKI","youtubeId":"h9viOGCwYZU","driveId":"1Pe73xm2ZaWBu33jNkuYU27ZYNXytttOW","duration":234},{"title":"back to friends","artist":"sombr","youtubeId":"c8zq4kAn_O0","driveId":"1sFSjRGKmPs-sK19JLyNEcfmK3cC0sGhL","duration":202},{"title":"august","artist":"Taylor Swift","youtubeId":"nn_0zPAfyo8","driveId":"1g9i1kLoqZLlgKUPtBlo5FJAbT6A1B27s","duration":264},{"title":"Arteri","artist":".Feast","youtubeId":"HLCLMuxV0bI","driveId":"1K8m5hiU79xgd90PcXei9jJ05O-4VnCwI","duration":275},{"title":"ART","artist":"Tyla","youtubeId":"mGyN2NMuS4A","driveId":"1UFFpysC0ETfnZbI81N2yoTbfpuDjD00p","duration":166},{"title":"APT.","artist":"ROSÉ, Bruno Mars","youtubeId":"ekr2nIex040","driveId":"18i072r1C0K5lZR0IvvZRly5Dpqr87Mk9","duration":173},{"title":"Apocalypse","artist":"Cigarettes After Sex","youtubeId":"sElE_BfQ67s","driveId":"1jtzPNjYVydxfy_4YzNcHqdLIsF8TOr5R","duration":290},{"title":"Anything You Want","artist":"Reality Club","youtubeId":"FKijnRja8is","driveId":"1C5gcePFkiTlzdkWDoirAROCKldfUMK7o","duration":237},{"title":"Angels Like You","artist":"Miley Cyrus","youtubeId":"Y0ORhLyJWuc","driveId":"1ql7tSJRH1joQikMB1Lf33w7vCxZ79ALg","duration":245},{"title":"Amin Paling Serius","artist":"Sal Priadi \u0026 Nadin Amizah","youtubeId":"ZRMDxjRdJV8","driveId":"1gr3WeHm34wR4Sbs0kE_CfbmAqm4rkpFk","duration":306},{"title":"AMAZING","artist":"Rex Orange County","youtubeId":"nr2CsEtXxmI","driveId":"1W7fLH_2BKCwdx2lTAA27yQwmL7Ng7gmO","duration":260},{"title":"Always","artist":"Daniel Caesar","youtubeId":"aXZ2AJifjFI","driveId":"1I89e-ZpMzmV7MFwHUKoH7KcP25izFcGz","duration":220},{"title":"All Too Well (Taylor's Version)","artist":"Taylor Swift","youtubeId":"sRxrwjOtIag","driveId":"1PhDl9Oj53nS8Comv5FNkNCpCo1mCLRqT","duration":612},{"title":"All I Ask","artist":"Adele","youtubeId":"uFeVU_V7sZ4","driveId":"1hXGAOTScGtHkL9Hio4EKSPdrbietw1d2","duration":270},{"title":"Akad","artist":"Payung Teduh","youtubeId":"viW0M5R2BLo","driveId":"10JxGJb7RDhJjBuC5FJyTqcG3dyr4808h","duration":256},{"title":"After Last Night (with Thundercat \u0026 Bootsy Collins)","artist":"Bruno Mars, Anderson .Paak, Silk Sonic, Thundercat, Bootsy Collins","youtubeId":"-cy_tDQPXHk","driveId":"1hgGTsMcWwzLKk1l8Po_GDQpBc4_k-U8s","duration":250},{"title":"About You","artist":"The 1975","youtubeId":"tGv7CUutzqU","driveId":"1tsHcrd2KR59irrWZxH7i7FU4LYluYV17","duration":327},{"title":"A Sky Full of Stars","artist":"Coldplay","youtubeId":"VPRjCeoBqrI","driveId":"1rz-P8yqimrtkVmxu5axyvCvPqSE2fgJs","duration":254},{"title":"505","artist":"Arctic Monkeys","youtubeId":"CKI8iQTgZKU","driveId":"1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4","duration":252}];
 const $=id=>document.getElementById(id);
-const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-const cover=v=>(v.title||'').toLowerCase().includes('cover');
-const acoustic=v=>/akustik|acoustic/i.test(v.title||'');
-let activeFilter='Semua',current=null,history=[];
-try{history=JSON.parse(localStorage.getItem('wavera-cutube-wireframe-history')||'[]')}catch{}
-const thumb=(id,cls='')=>{const v=catalog.find(x=>x.id===id);return '<img class="'+cls+'" data-video="'+id+'" data-drive="'+(v?.driveId||'')+'" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="" loading="lazy">'};
-function attachFallbacks(root=document){
- root.querySelectorAll('img[data-video]').forEach(img=>{if(img.dataset.fallbackBound)return;img.dataset.fallbackBound='1';img.addEventListener('error',()=>{if(img.dataset.fallback!=='drive'&&img.dataset.drive){img.dataset.fallback='drive';img.src='https://drive.google.com/thumbnail?id='+encodeURIComponent(img.dataset.drive)+'&sz=w640'}else{img.style.opacity='0'}},{once:false})});
+const formatDuration=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const isCover=v=>/\\bcover\\b/i.test(v.title||'');
+const isAcoustic=v=>/akustik|acoustic/i.test(v.title||'');
+let filter='Semua',page='home',current=null,history=[];
+try{const stored=JSON.parse(localStorage.getItem('wavera-cutube-wireframe-history')||'[]');if(Array.isArray(stored))history=stored.filter(id=>catalog.some(v=>v.youtubeId===id)).slice(0,16)}catch{}
+const escText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function thumbnailMarkup(v,extra=''){return '<img '+extra+' data-thumb-id="'+escText(v.youtubeId)+'" data-drive-id="'+escText(v.driveId)+'" src="https://i.ytimg.com/vi/'+escText(v.youtubeId)+'/hqdefault.jpg" alt="" loading="lazy">'}
+function bindThumbnails(root=document){
+ root.querySelectorAll('img[data-thumb-id]').forEach(img=>{
+  if(img.dataset.bound==='1')return;
+  img.dataset.bound='1';
+  img.addEventListener('error',()=>{
+   if(img.dataset.fallback!=='drive'&&img.dataset.driveId){img.dataset.fallback='drive';img.src='https://drive.google.com/thumbnail?id='+encodeURIComponent(img.dataset.driveId)+'&sz=w640'}
+   else{img.classList.add('thumb-unavailable')}
+  });
+ });
 }
 function card(v){
- const el=document.createElement('article');el.className='video-card';el.dataset.title=v.title;el.dataset.artist=v.artist;el.dataset.kind=cover(v)?'Cover':acoustic(v)?'Akustik':'Musik';
- el.innerHTML='<div class="thumb">'+thumb(v.id)+'<span class="thumb-play">▶</span><span class="duration">'+fmt(v.duration)+'</span></div><div class="card-details"><div class="card-copy"><h3></h3><p></p></div></div>';
- el.querySelector('h3').textContent=v.title;el.querySelector('p').textContent=v.artist;
- el.addEventListener('click',()=>openWatch(v));return el;
+ const node=document.createElement('article');node.className='video-card';node.tabIndex=0;node.setAttribute('role','button');node.setAttribute('aria-label','Tonton '+v.title+' oleh '+v.artist);
+ const tag=isCover(v)?'Cover':isAcoustic(v)?'Akustik':'';
+ node.innerHTML='<div class="thumb">'+thumbnailMarkup(v)+'<span class="thumb-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg></span><span class="duration">'+formatDuration(v.duration)+'</span></div><div class="video-details"><div class="video-copy"><h3></h3><p></p>'+(tag?'<span class="video-tag">'+tag+'</span>':'')+'</div></div>';
+ node.querySelector('h3').textContent=v.title;node.querySelector('p').textContent=v.artist;
+ node.addEventListener('click',()=>openVideo(v));
+ node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVideo(v)}});
+ return node;
 }
-const grid=$('videoGrid'),search=$('search');
-function filtered(){
- const q=search.value.trim().toLocaleLowerCase('id');
- return catalog.filter(v=>(activeFilter==='Semua'||(activeFilter==='Cover'?cover(v):activeFilter==='Akustik'?acoustic(v):!cover(v)&&!acoustic(v)))&&((v.title+' '+v.artist).toLocaleLowerCase('id').includes(q)));
+function visibleVideos(){
+ const q=$('search').value.trim().toLocaleLowerCase('id');
+ return catalog.filter(v=>{
+  const matches=filter==='Semua'||(filter==='Cover'?isCover(v):filter==='Akustik'?isAcoustic(v):!isCover(v)&&!isAcoustic(v));
+  return matches&&(v.title+' '+v.artist).toLocaleLowerCase('id').includes(q);
+ });
 }
-function render(){
- const list=filtered();grid.replaceChildren();list.forEach(v=>grid.append(card(v)));
- $('resultCount').textContent=list.length+' video';$('empty').style.display=list.length?'none':'block';
- $('sectionTitle').textContent=search.value.trim()?'Hasil pencarian':activeFilter==='Semua'?'Semua video':activeFilter;
- $('clearSearch').hidden=!search.value;
- attachFallbacks(grid);
+function renderGrid(){
+ const list=visibleVideos(),grid=$('videoGrid');grid.replaceChildren();list.forEach(v=>grid.append(card(v)));
+ $('resultCount').textContent=list.length+' video';
+ $('emptyState').style.display=list.length?'none':'block';
+ $('gridHeading').textContent=$('search').value.trim()?'Hasil pencarian':filter==='Semua'?'Semua video':filter;
+ bindThumbnails(grid);renderHistory();
 }
 function renderHistory(){
- const entries=history.map(id=>catalog.find(v=>v.id===id)).filter(Boolean).slice(0,4);
- $('historyBlock').classList.toggle('visible',entries.length>0);
- $('historyTrack').replaceChildren();entries.forEach(v=>$('historyTrack').append(card(v)));
- attachFallbacks($('historyTrack'));
+ const list=history.map(id=>catalog.find(v=>v.youtubeId===id)).filter(Boolean).slice(0,4);
+ $('historySection').classList.toggle('visible',list.length>0);
+ $('historyTrack').replaceChildren();list.forEach(v=>$('historyTrack').append(card(v)));
+ bindThumbnails($('historyTrack'));
 }
-function setFilter(f){
- activeFilter=f;
- document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));
- render();
+function setFilter(value){
+ filter=value;
+ document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===value));
+ document.querySelectorAll('.side-button[data-category]').forEach(b=>b.classList.toggle('active',b.dataset.category===value));
+ renderGrid();
 }
-function openWatch(v){
- current=v;history=[v.id,...history.filter(id=>id!==v.id)].slice(0,12);
+function selectPage(value){
+ page=value;filter='Semua';
+ document.querySelectorAll('.side-button[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===value));
+ document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter==='Semua'));
+ $('watchView').classList.remove('visible');$('catalogView').classList.remove('hidden');
+ if(value==='history'){
+  $('gridHeading').textContent='Riwayat menonton';
+  const list=history.map(id=>catalog.find(v=>v.youtubeId===id)).filter(Boolean);
+  $('videoGrid').replaceChildren();list.forEach(v=>$('videoGrid').append(card(v)));
+  $('resultCount').textContent=list.length+' video';
+  $('emptyState').style.display=list.length?'none':'block';
+  $('emptyState').textContent=list.length?'':'Belum ada riwayat tontonan.';
+  bindThumbnails($('videoGrid'));
+ }else{renderGrid()}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openVideo(video){
+ current=video;history=[video.youtubeId,...history.filter(id=>id!==video.youtubeId)].slice(0,16);
  try{localStorage.setItem('wavera-cutube-wireframe-history',JSON.stringify(history))}catch{}
- $('catalog').classList.add('hidden');$('watch').classList.add('visible');
- $('watchTitle').textContent=v.title;$('watchArtist').textContent=v.artist;$('playerDuration').textContent=fmt(v.duration);
- $('playerImage').dataset.video=v.id;$('playerImage').dataset.drive=v.driveId||'';$('playerImage').src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';
- const q=catalog.filter(x=>x.id!==v.id).slice(0,5);$('queueItems').replaceChildren();
- q.forEach(x=>{const row=document.createElement('div');row.className='queue-item';row.innerHTML='<div class="queue-thumb">'+thumb(x.id)+'</div><div class="queue-copy"><b></b><small></small></div>';row.querySelector('b').textContent=x.title;row.querySelector('small').textContent=x.artist+' · '+fmt(x.duration);row.addEventListener('click',()=>openWatch(x));$('queueItems').append(row)});
- attachFallbacks($('queueItems'));attachFallbacks($('player'));renderHistory();window.scrollTo({top:0,behavior:'smooth'});
+ $('catalogView').classList.add('hidden');$('watchView').classList.add('visible');
+ $('playerTitle').textContent=video.title;$('playerArtist').textContent=video.artist;$('playerDuration').textContent=formatDuration(video.duration);
+ const image=$('playerImage');image.dataset.thumbId=video.youtubeId;image.dataset.driveId=video.driveId;image.dataset.bound='';
+ image.src='https://i.ytimg.com/vi/'+encodeURIComponent(video.youtubeId)+'/hqdefault.jpg';
+ bindThumbnails($('player'));
+ $('playButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg>';$('playButton').setAttribute('aria-label','Putar pratinjau');
+ $('audioButton').setAttribute('aria-pressed','false');
+ const index=catalog.findIndex(v=>v.youtubeId===video.youtubeId);
+ const next=[...catalog.slice(index+1),...catalog.slice(0,index)].slice(0,5);
+ $('queueList').replaceChildren();
+ next.forEach(v=>{
+  const row=document.createElement('div');row.className='queue-item';row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Putar '+v.title);
+  row.innerHTML='<div class="queue-thumb">'+thumbnailMarkup(v)+'</div><div class="queue-copy"><strong></strong><span></span></div>';
+  row.querySelector('strong').textContent=v.title;row.querySelector('span').textContent=v.artist+' · '+formatDuration(v.duration);
+  row.addEventListener('click',()=>openVideo(v));row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openVideo(v)}});
+  $('queueList').append(row);
+ });
+ bindThumbnails($('queueList'));window.scrollTo({top:0,behavior:'smooth'});
 }
-function closeWatch(){$('watch').classList.remove('visible');$('catalog').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function closeVideo(){selectPage(page==='history'?'history':filter!=='Semua'?'home':'collection')}
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
-document.querySelectorAll('[data-filter]').forEach(b=>{if(!b.classList.contains('filter'))b.addEventListener('click',()=>{setFilter(b.dataset.filter);document.querySelectorAll('.side-item').forEach(x=>x.classList.remove('active'));b.classList.add('active')})});
-document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.side-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');closeWatch();if(b.dataset.nav==='history'){const ids=history;activeFilter='Semua';render();$('sectionTitle').textContent='Riwayat';const items=ids.map(id=>catalog.find(v=>v.id===id)).filter(Boolean);grid.replaceChildren();items.forEach(v=>grid.append(card(v)));$('resultCount').textContent=items.length+' video'}else{activeFilter='Semua';setFilter('Semua');if(b.dataset.nav==='home')window.scrollTo({top:0,behavior:'smooth'})}}));
-$('heroOpen').addEventListener('click',()=>openWatch(catalog[0]));$('heroWatch').addEventListener('click',()=>openWatch(catalog[0]));
-$('back').addEventListener('click',closeWatch);
-$('playToggle').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='▶'?'Ⅱ':'▶'});
-search.addEventListener('input',render);$('clearSearch').addEventListener('click',()=>{search.value='';render();search.focus()});
-render();renderHistory();attachFallbacks(document);
+document.querySelectorAll('.side-button[data-category]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled){page='home';document.querySelectorAll('.side-button[data-nav]').forEach(x=>x.classList.remove('active'));setFilter(b.dataset.category)}}));
+document.querySelectorAll('.side-button[data-nav]').forEach(b=>b.addEventListener('click',()=>selectPage(b.dataset.nav)));
+$('featuredOpen').addEventListener('click',()=>openVideo(catalog[0]));
+$('featuredWatch').addEventListener('click',()=>openVideo(catalog[0]));
+$('backButton').addEventListener('click',closeVideo);
+$('search').addEventListener('input',()=>{if(page==='history')page='home';renderGrid()});
+$('navSearch').addEventListener('click',()=>{$('search').focus();window.scrollTo({top:0,behavior:'smooth'})});
+$('playButton').addEventListener('click',e=>{const playing=e.currentTarget.dataset.playing==='1';e.currentTarget.dataset.playing=playing?'0':'1';e.currentTarget.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg>':'Ⅱ';e.currentTarget.setAttribute('aria-label',playing?'Putar pratinjau':'Jeda pratinjau')});
+$('audioButton').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')==='true';e.currentTarget.setAttribute('aria-pressed',String(!on));e.currentTarget.textContent=on?'▣  Mode audio':'▣  Mode video'});
+renderGrid();bindThumbnails(document);
 </script>
 </body></html>
