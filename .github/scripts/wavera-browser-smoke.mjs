@@ -152,8 +152,16 @@ try {
     );
     // Seekbar thumb is subtle at rest, visible on hover/focus, and keeps its played fill in sync.
     const seekbar = page.locator('#geser');
+    await page.mouse.move(2, 2);
+    await seekbar.evaluate(el => el.blur());
+    await page.waitForTimeout(180);
+    assert.equal(await seekbar.evaluate(el => el.matches(':hover')), false);
+    assert.equal(await seekbar.evaluate(el => el.matches(':focus-visible')), false);
     assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').opacity), '0');
     await seekbar.hover();
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('#geser'), '::-webkit-slider-thumb').opacity === '1'
+    );
     assert.equal(await seekbar.evaluate(el => getComputedStyle(el, '::-webkit-slider-thumb').opacity), '1');
     await seekbar.evaluate(el => {
       el.value = '37';
