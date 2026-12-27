@@ -3,6 +3,16 @@ let db, songs=[], bankSongs=[], lists=[], view='beranda', queue=[], order=[], ge
 const baca=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const favorit=new Set(baca('favorit',[])), durasi=baca('durasi',{});
+const BATAS_DURASI_AUDIO={'musik/eńau & Ari Lesmana - Sesi Potret.mp3':266};
+const durasiLagu=s=>{
+  const aktual=Number(durasi[s?.id]), batas=BATAS_DURASI_AUDIO[s?.url];
+  if(Number.isFinite(batas))return Number.isFinite(aktual)&&aktual>0?Math.min(aktual,batas):batas;
+  return Number.isFinite(aktual)&&aktual>0?aktual:0;
+};
+function durasiEfektif(){
+  const s=allSongs().find(x=>x.id===cur), batas=BATAS_DURASI_AUDIO[s?.url];
+  return Number.isFinite(batas)&&Number.isFinite(audio.duration)?Math.min(audio.duration,batas):audio.duration;
+}
 let lanjut=baca('lanjut',true); // setelah antrean habis, terus putar lagu acak
 const jam=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -298,7 +308,7 @@ function render(){
   }else{
     const items=shown(); $('acakSemua').hidden=!items.length;
     isi=items.map(s=>{
-      const info=[s.artist||'Lagu dari HP',durasi[s.id]?jam(durasi[s.id]):'',bisa(s)?'↓':''].filter(Boolean).join(' · ');
+      const durasiTampil=durasiLagu(s), info=[s.artist||'Lagu dari HP',durasiTampil?jam(durasiTampil):'',bisa(s)?'↓':''].filter(Boolean).join(' · ');
       const li=baris(sampul(s),s.title,info,()=>{queue=shown().map(x=>x.id);cur=s.id;tandaiSumber();susun();play(s.id)});
       li.dataset.k=s.id; if(s.id===cur)li.className='aktif';
       if(!navigator.onLine&&!bisa(s))li.classList.add('redup');
@@ -308,7 +318,7 @@ function render(){
     });
   }
   if(l||berkepala&&isi.length){
-    const items=shown(), menit=Math.round(items.reduce((n,s)=>n+(durasi[s.id]||0),0)/60);
+    const items=shown(), menit=Math.round(items.reduce((n,s)=>n+durasiLagu(s),0)/60);
     const li=elemen('li','bagian kepala');
     li.dataset.k=view; li.append(kolase(items,l?.foto),elemen('small','',items.length+' lagu'+(menit?' · '+menit+' menit':'')));
     if(l){}
@@ -495,11 +505,14 @@ audio.onerror=pulihkan;
 audio.onwaiting=()=>{clearTimeout(tunggu);tunggu=setTimeout(()=>{if(!audio.paused&&(!navigator.onLine||bisa(allSongs().find(x=>x.id===cur))))pulihkan()},8000)};
 audio.onplaying=()=>{clearTimeout(tunggu);pramuat().catch(()=>{})};
 audio.addEventListener('error',()=>catat('error '+audio.error?.code));
-audio.onloadedmetadata=()=>{if(posisiUlang){audio.currentTime=posisiUlang;posisiUlang=0}};
+audio.onloadedmetadata=()=>{if(posisiUlang){audio.currentTime=Math.min(posisiUlang,durasiEfektif());posisiUlang=0}};
 audio.onplay=()=>$('play').textContent='⏸\uFE0E';
 audio.onpause=()=>$('play').textContent='▶\uFE0E';
-audio.onended=()=>{
-  if(repeat===2)return audio.play();
+function setelahLaguSelesai(dipotong=false){
+  if(repeat===2){
+    if(dipotong)audio.currentTime=0;
+    return audio.play();
+  }
   // antrean habis: dengan ∞ Lanjut, teruskan dengan lagu acak dari koleksi
   if(!repeat&&!antre.length&&order.indexOf(jangkar)>=order.length-1){
     if(!lanjut)return;
@@ -514,13 +527,18 @@ audio.onended=()=>{
     sumber='Lagu acak dari koleksi';
   }
   step(1);
-};
+}
+audio.onended=()=>setelahLaguSelesai(false);
 audio.ontimeupdate=()=>{
-  if(!geserAktif){$('geser').value=audio.currentTime/audio.duration*100||0;$('lewat').textContent=jam(audio.currentTime)}
+  const d=durasiEfektif();
+  if(Number.isFinite(d)&&d>0&&Number.isFinite(audio.duration)&&d<audio.duration-.05&&audio.currentTime>=d-.03){
+    audio.pause(); audio.currentTime=d; setelahLaguSelesai(true); return;
+  }
+  if(!geserAktif){$('geser').value=d>0?Math.min(audio.currentTime,d)/d*100:0;$('lewat').textContent=jam(Math.min(audio.currentTime,d))}
   if(!audio.paused&&Date.now()-terakhirSimpan>3000)ingat();
-  if(!terhitung&&cur!==null&&audio.currentTime>Math.min(30,audio.duration/2)){terhitung=true;hitung[cur]=(hitung[cur]||0)+1;tulis('hitung',hitung)}
+  if(!terhitung&&cur!==null&&audio.currentTime>Math.min(30,d/2)){terhitung=true;hitung[cur]=(hitung[cur]||0)+1;tulis('hitung',hitung)}
 };
-audio.ondurationchange=()=>$('total').textContent=jam(audio.duration);
+audio.ondurationchange=()=>$('total').textContent=jam(durasiEfektif());
 audio.addEventListener('pause',()=>{if(audio.currentTime)ingat()});
 addEventListener('pagehide',ingat);
 const pemutar=document.querySelector('footer');
@@ -549,8 +567,8 @@ $('menu').addEventListener('click',e=>{const m=$('menu');if(e.target===m&&e.clie
 audio.addEventListener('play',()=>pemutar.classList.add('main'));
 audio.addEventListener('pause',()=>pemutar.classList.remove('main'));
 $('suka').onclick=()=>suka(cur);
-$('geser').oninput=e=>{geserAktif=true;$('lewat').textContent=jam(e.target.value/100*audio.duration)};
-$('geser').onchange=e=>{geserAktif=false;if(audio.duration)audio.currentTime=e.target.value/100*audio.duration};
+$('geser').oninput=e=>{geserAktif=true;$('lewat').textContent=jam(e.target.value/100*durasiEfektif())};
+$('geser').onchange=e=>{geserAktif=false;const d=durasiEfektif();if(d)audio.currentTime=Math.min(e.target.value/100*d,d)};
 if('mediaSession' in navigator){
   const m=navigator.mediaSession;
   m.setActionHandler('play',toggle);m.setActionHandler('pause',toggle);
@@ -577,7 +595,7 @@ async function lirikRepo(s){
   return t?{t,file}:null;
 }
 async function ambilLirik(s,ke){
-  const ada=baca(kunci(s.id)), d=durasi[s.id]||(s.id===cur&&isFinite(audio.duration)?audio.duration:0);
+  const ada=baca(kunci(s.id)), d=durasiLagu(s)||(s.id===cur&&isFinite(audio.duration)?durasiEfektif():0);
   if(ke===undefined){
     // File pemilik aplikasi menjadi sumber utama, termasuk di atas cache manual lama.
     try{
@@ -866,11 +884,11 @@ if('mediaSession' in navigator){
   const m=navigator.mediaSession;
   const posisi=()=>{
     m.playbackState=audio.paused?'paused':'playing';
-    const d=audio.duration;
+    const d=durasiEfektif();
     if(m.setPositionState&&isFinite(d)&&d>0)try{m.setPositionState({duration:d,position:Math.min(audio.currentTime,d),playbackRate:audio.playbackRate||1})}catch{}
   };
   for(const t of ['loadedmetadata','playing','pause','seeked','ratechange','durationchange'])audio.addEventListener(t,posisi);
-  try{m.setActionHandler('seekto',e=>{audio.currentTime=e.seekTime;posisi()})}catch{}
+  try{m.setActionHandler('seekto',e=>{audio.currentTime=Math.min(e.seekTime,durasiEfektif());posisi()})}catch{}
 }
 // ---- tombol muat ulang saat versi baru sudah terpasang ----
 if('serviceWorker' in navigator){
