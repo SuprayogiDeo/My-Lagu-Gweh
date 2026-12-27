@@ -70,10 +70,16 @@ try {
             if (!link) return false;
             try {
               const res = await fetch(link.href, { cache: 'no-store' });
-              return res.ok && (await res.text()).includes('--wv-motion-duration:240ms');
+              return res.ok && (await res.text()).includes('--wv-seekbar-thumb-size:12px;');
             } catch { return false; }
           });
-          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && appMotionReady) {
+          const serviceWorkerReady = await page.evaluate(async () => {
+            try {
+              const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
+              return res.ok && (await res.text()).includes("const C='wavera-v75'");
+            } catch { return false; }
+          });
+          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady) {
             published = true;
             break;
           }
