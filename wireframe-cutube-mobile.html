@@ -1,153 +1,231 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CuTube — WAVERA Mobile Wireframe</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CuTube — WAVERA Mobile</title>
 <style>
-:root{color-scheme:dark;--bg:#080b16;--panel:#10172a;--panel2:#151e35;--line:#263452;--text:#f4f6ff;--muted:#98a6c4;--purple:#8b72ff;--blue:#5488ff;--cyan:#42d9e8;--ease:cubic-bezier(.22,.72,.18,1)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#26305a55,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-.top{height:76px;position:sticky;top:0;z-index:10;display:grid;grid-template-columns:230px minmax(260px,620px) 230px;align-items:center;justify-content:space-between;gap:28px;padding:0 34px;background:#090e1beF;border-bottom:1px solid #ffffff0c;backdrop-filter:blur(22px)}
-.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.14em}.mark{width:28px;height:26px;display:flex;align-items:end;gap:3px}.mark i{display:block;width:5px;border-radius:3px;background:linear-gradient(180deg,var(--purple),var(--blue),var(--cyan))}.mark i:nth-child(1),.mark i:nth-child(5){height:11px}.mark i:nth-child(2),.mark i:nth-child(4){height:19px}.mark i:nth-child(3){height:26px}
-.search{height:44px;display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid #2a3858;background:#111a30;border-radius:15px;color:var(--muted);transition:.25s var(--ease)}.search:focus-within{border-color:#8b72ff99;box-shadow:0 0 0 4px #8b72ff16}.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text)}.search kbd{font-size:11px;border:1px solid #3a4864;border-radius:6px;padding:2px 6px;color:#8391af}
-.top-actions{display:flex;justify-content:flex-end;align-items:center;gap:13px}.round{width:40px;height:40px;border-radius:50%;border:1px solid #293654;background:#121b30;color:#c7d0e7;display:grid;place-items:center}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b72ff,#42d9e8);font-weight:800;color:#07101c}
-.shell{display:grid;grid-template-columns:208px minmax(0,1fr);max-width:1680px;margin:auto;min-height:calc(100vh - 76px)}
-.rail{padding:28px 18px;border-right:1px solid #ffffff0a;display:flex;flex-direction:column;gap:8px}.rail-label{padding:14px 12px 7px;color:#697895;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.rail button{height:44px;border:0;border-radius:12px;background:transparent;color:#9eabc7;text-align:left;padding:0 13px;display:flex;align-items:center;gap:13px;transition:.2s}.rail button:hover,.rail button.active{background:#8b72ff19;color:#e6e3ff}.rail button.active{box-shadow:inset 2px 0 var(--purple)}.rail .ico{width:19px;text-align:center;font-size:17px}.rail-note{margin-top:auto;padding:16px;border:1px solid #263552;border-radius:15px;background:linear-gradient(145deg,#161d36,#101a2c);color:#aeb9d1;font-size:12px}.rail-note b{display:block;color:#f2f4ff;margin-bottom:5px}
-main{min-width:0;padding:30px clamp(24px,4vw,62px) 118px;animation:appear .55s var(--ease) both}
-.page-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:2px 0 25px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.18em;color:#9ba9c8;text-transform:uppercase}.page-head h1{font-size:34px;line-height:1.1;letter-spacing:-.045em;margin:7px 0 0}.page-head p{margin:8px 0 0;color:var(--muted)}.head-action{border:1px solid #344363;background:#131d34;border-radius:12px;padding:10px 15px;color:#dce4fa}
-.feature{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.78fr);gap:28px;align-items:center;padding:20px;border:1px solid #344264;border-radius:23px;background:radial-gradient(ellipse at 10% 5%,#806aff35,transparent 45%),linear-gradient(120deg,#18213c,#111b30 65%,#102333);box-shadow:0 22px 60px #02061166;overflow:hidden;position:relative}
-.poster{position:relative;aspect-ratio:16/8.8;min-height:210px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#28305a,#7253a5 46%,#e2a5a0);isolation:isolate}.poster:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 28%,#f3c6d7aa,transparent 23%),linear-gradient(0deg,#090d1ddd,transparent 65%)}.poster:after{content:"";position:absolute;width:45%;height:120%;right:8%;top:-10%;border-radius:50%;background:linear-gradient(135deg,#f3c3c5aa,#352b5b99);filter:blur(1px);transform:rotate(24deg);opacity:.8}.poster-art{position:absolute;z-index:1;left:7%;bottom:10%;font-size:clamp(25px,4vw,58px);font-weight:900;letter-spacing:-.07em;line-height:.95;text-shadow:0 5px 25px #080b16aa}.poster-art small{display:block;font-size:11px;letter-spacing:.2em;margin-top:12px;color:#ffffffc9}.play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border:1px solid #ffffff85;border-radius:50%;background:#10172ac9;display:grid;place-items:center;font-size:22px;box-shadow:0 8px 30px #0006;transition:.25s var(--ease)}.poster:hover .play{transform:translate(-50%,-50%) scale(1.09);background:#8b72ff}
-.feature-copy{padding:8px 8px 8px 0}.tag{display:inline-flex;align-items:center;gap:7px;color:#c9c1ff;background:#8b72ff20;border:1px solid #8b72ff3d;padding:6px 10px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.feature-copy h2{font-size:clamp(24px,2.7vw,38px);line-height:1.08;letter-spacing:-.05em;margin:16px 0 8px}.feature-copy .artist{color:#aab6d2;font-size:14px}.feature-copy p{max-width:390px;color:#a3b0cb;line-height:1.65;margin:16px 0 22px}.primary{border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(110deg,#8b72ff,#527fff);font-weight:750;box-shadow:0 8px 24px #6d5be744;transition:.25s var(--ease)}.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px #6d5be766}.secondary{border:1px solid #425174;border-radius:12px;padding:11px 16px;background:#ffffff08;color:#e0e7fa;margin-left:8px}
-.chips{display:flex;gap:9px;flex-wrap:wrap;margin:30px 0 24px}.chip{border:1px solid #293856;background:#111a2d;color:#9eabc7;padding:8px 15px;border-radius:99px;font-size:12px;transition:.2s}.chip:hover{border-color:#7d6ae8;color:#fff}.chip.active{background:#e9e5ff;color:#17132e;border-color:transparent;font-weight:750}
-.section-row{display:flex;align-items:center;justify-content:space-between;margin:0 0 17px}.section-row h2{font-size:17px;letter-spacing:-.02em;margin:0}.section-row span{color:#8593b1;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 19px}.video-card{min-width:0;cursor:pointer;animation:rise .6s var(--ease) both}.video-card:nth-child(2){animation-delay:.04s}.video-card:nth-child(3){animation-delay:.08s}.video-card:nth-child(4){animation-delay:.12s}.video-card:nth-child(5){animation-delay:.16s}.video-card:nth-child(6){animation-delay:.2s}.video-card:nth-child(7){animation-delay:.24s}.video-card:nth-child(8){animation-delay:.28s}
-.thumb{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#202c4c,#64539a);box-shadow:0 7px 22px #0003;transition:transform .35s var(--ease),box-shadow .35s}.video-card:hover .thumb{transform:translateY(-4px);box-shadow:0 14px 32px #0006}.thumb:before{content:"";position:absolute;inset:0;background:var(--art,linear-gradient(130deg,#303a63,#9468a6));}.thumb:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#070b18aa)}.thumb .shape{position:absolute;z-index:1;width:38%;aspect-ratio:1;border-radius:50%;right:13%;top:13%;background:#ffffff38;filter:blur(1px);box-shadow:0 0 50px #ffffff25}.thumb strong{position:absolute;z-index:2;left:14px;bottom:12px;font-size:clamp(13px,1.25vw,19px);letter-spacing:-.04em;text-shadow:0 2px 10px #0008}.duration{position:absolute;z-index:3;right:9px;bottom:8px;padding:3px 6px;border-radius:5px;background:#070b18d9;color:#f3f5ff;font-size:10px;font-variant-numeric:tabular-nums}.meta{display:flex;gap:11px;padding:12px 2px 0}.mini-mark{flex:none;width:31px;height:31px;border-radius:10px;background:linear-gradient(135deg,#8b72ff,#42d9e8);display:grid;place-items:center;color:#09101d;font-weight:900;font-size:11px}.meta-copy{min-width:0;flex:1}.meta h3{font-size:13px;line-height:1.35;margin:0 0 5px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.meta p{font-size:11px;color:#8795b2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.more{color:#8997b4;background:none;border:0;padding:0 4px;align-self:flex-start}
-.bottom-nav{position:fixed;z-index:12;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #ffffff1a;border-radius:22px;background:#11182bd9;backdrop-filter:blur(22px);box-shadow:0 12px 38px #0008}.bottom-nav button{width:48px;height:42px;border:0;border-radius:14px;background:transparent;color:#8f9cb8;font-size:18px}.bottom-nav button.active{color:#d8d0ff;background:#8b72ff25}
-.watch{display:none}.watch.visible{display:block;animation:appear .35s var(--ease)}.catalog.hidden{display:none}.watch-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}.back{border:1px solid #334260;background:#121c32;color:#d8e0f5;border-radius:11px;padding:9px 13px}.watch-head span{color:#8e9cb9;font-size:12px}.watch-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,.75fr);gap:25px;align-items:start}.player{aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 42%,#25335a,#080d1b 70%);border:1px solid #293958;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden}.player:before{content:"";position:absolute;width:34%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#8b72ff66,#42d9e833);filter:blur(32px);animation:breathe 4s ease-in-out infinite}.player-center{position:relative;z-index:1;text-align:center;color:#aebbd5}.player-center button{width:66px;height:66px;border:1px solid #ffffff55;border-radius:50%;background:#8b72ff;color:white;font-size:24px;box-shadow:0 0 0 12px #8b72ff15}.player-center small{display:block;margin-top:16px;letter-spacing:.12em;font-size:10px}.player-controls{position:absolute;left:18px;right:18px;bottom:14px;display:flex;align-items:center;gap:12px;color:#aebbd5;font-size:11px}.progress{height:3px;background:#ffffff30;border-radius:9px;flex:1;overflow:hidden}.progress i{display:block;width:36%;height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));animation:progress 12s linear infinite}.watch-title{font-size:23px;letter-spacing:-.04em;margin:18px 0 4px}.watch-artist{color:#98a6c4;margin:0}.watch-actions{display:flex;gap:8px;margin-top:16px}.watch-actions button{border:1px solid #2c3b59;background:#131d33;border-radius:11px;padding:9px 13px;color:#cbd5ec}.queue{border:1px solid #283755;border-radius:17px;background:#0e1527;padding:17px}.queue h3{font-size:15px;margin:0 0 14px}.queue-item{display:flex;gap:11px;padding:10px 0;border-top:1px solid #ffffff0b;cursor:pointer}.queue-thumb{width:104px;aspect-ratio:16/9;flex:none;border-radius:8px;background:var(--art);position:relative;overflow:hidden}.queue-thumb:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#0008)}.queue-copy{min-width:0}.queue-copy b{font-size:12px;display:block;line-height:1.35}.queue-copy small{color:#8d9bb7;font-size:10px;display:block;margin-top:5px}
-.empty-search{display:none;padding:48px;text-align:center;color:#9eabc7;border:1px dashed #344361;border-radius:18px}
-@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes breathe{50%{transform:scale(1.2);opacity:.55}}@keyframes progress{from{width:8%}to{width:92%}}
-@media(max-width:99999px){.top{grid-template-columns:180px minmax(220px,1fr) 130px;padding:0 22px}.shell{grid-template-columns:176px minmax(0,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.feature{grid-template-columns:1.2fr .9fr}.watch-layout{grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr)}}
-@media(max-width:99999px){.top{grid-template-columns:1fr auto;height:66px;padding:0 16px}.search{display:none}.shell{display:block}.rail{display:none}main{padding:25px 17px 110px}.page-head h1{font-size:29px}.feature{grid-template-columns:1fr;padding:13px;gap:12px}.poster{min-height:180px}.feature-copy{padding:8px 5px 12px}.feature-copy h2{font-size:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px}.meta{gap:8px}.mini-mark{width:27px;height:27px}.bottom-nav{bottom:10px}.watch-layout{grid-template-columns:1fr}.queue{margin-top:6px}}
-
-@media(max-width:99999px){
-  .top{height:108px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:56px 42px;gap:0 10px;padding:0 14px}
-  .brand{grid-column:1;grid-row:1;font-size:13px;gap:8px;letter-spacing:.1em}
-  .top-actions{grid-column:2;grid-row:1;gap:7px}
-  .top-actions .round{width:33px;height:33px}
-  .top-actions .round:nth-child(2){display:none}
-  .avatar{width:30px;height:30px}
-  .search{display:flex;grid-column:1/-1;grid-row:2;height:38px;border-radius:12px;padding:0 12px}
-  .search kbd{display:none}
-  .shell{min-height:calc(100vh - 108px)}
-  main{padding:20px 14px 100px}
-  .page-head{align-items:flex-start;margin-bottom:17px}
-  .page-head h1{font-size:25px;max-width:340px}
-  .page-head p{font-size:12px;max-width:300px}
-  .head-action{font-size:0;padding:9px 11px;white-space:nowrap}
-  .head-action:first-letter{font-size:16px}
-  .feature{padding:10px;border-radius:17px;gap:8px}
-  .poster{aspect-ratio:16/9;min-height:0;border-radius:12px}
-  .poster-art{font-size:34px}
-  .feature-copy{padding:8px 5px 9px}
-  .feature-copy h2{font-size:23px;margin:10px 0 3px}
-  .feature-copy p{font-size:12px;line-height:1.5;margin:9px 0 13px}
-  .feature-copy .secondary{display:none}
-  .primary{padding:10px 14px;font-size:12px}
-  .chips{flex-wrap:nowrap;overflow-x:auto;margin:20px -14px 20px;padding:0 14px 4px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;padding:8px 14px}
-  .section-row{margin-bottom:13px}
-  .section-row h2{font-size:16px}
-  .grid{grid-template-columns:minmax(0,1fr);gap:21px;max-width:680px;margin:0 auto}
-  .video-card{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-  .thumb{border-radius:13px;aspect-ratio:16/9}
-  .thumb strong{font-size:20px}
-  .meta{padding:10px 2px 0;gap:10px}
-  .mini-mark{width:34px;height:34px;border-radius:11px}
-  .meta h3{font-size:14px}
-  .meta p{font-size:12px}
-  .bottom-nav{bottom:max(9px,env(safe-area-inset-bottom));gap:5px;padding:6px 8px;border-radius:19px}
-  .bottom-nav button{width:43px;height:40px}
-  .watch-head{margin-bottom:12px;flex-wrap:wrap}
-  .watch-head span{font-size:11px}
-  .watch-layout{gap:17px}
-  .player{border-radius:13px}
-  .watch-title{font-size:20px;margin-top:13px}
-  .watch-actions{flex-wrap:wrap}
-  .watch-actions button{font-size:11px;padding:8px 10px}
-  .queue{padding:13px;border-radius:14px}
-  .queue-thumb{width:112px}
+:root{color-scheme:dark;--bg:#101116;--bg2:#14161e;--surface:#191c25;--surface2:#20232d;--line:rgba(236,239,248,.09);--text:#f1f0ed;--muted:#a1a2aa;--soft:#737783;--accent:#a99aff;--accent2:#78c9ce;--radius:15px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 78% -10%,rgba(106,93,161,.12),transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+.topbar{height:70px;position:sticky;top:0;z-index:20;display:grid;grid-template-columns:218px minmax(240px,560px) 218px;align-items:center;justify-content:space-between;gap:24px;padding:0 30px;background:rgba(16,17,22,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap}.brand strong{font-size:16px;letter-spacing:.17em;font-weight:800}.brand span{color:#777c88;font-size:12px;letter-spacing:.03em}
+.search{height:42px;display:flex;align-items:center;gap:11px;padding:0 14px;border:1px solid #343741;background:#1a1c24;border-radius:10px;color:#8f939e;transition:border-color .18s,background .18s}.search:focus-within{border-color:#8e83c8;background:#1d1f28}.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}.search input::placeholder{color:#777c88}
+.top-right{display:flex;justify-content:flex-end;align-items:center;gap:11px}.top-link{border:0;background:transparent;color:#b3b5be;padding:8px 0;font-size:12px}.user-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#323541;color:#e5e2ff;font-size:11px;font-weight:700;border:1px solid #494b58}
+.app{display:grid;grid-template-columns:214px minmax(0,1fr);max-width:1720px;min-height:calc(100vh - 70px);margin:auto}
+.sidebar{position:sticky;top:70px;height:calc(100vh - 70px);padding:26px 14px 90px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:rgba(18,19,25,.35)}
+.side-heading{padding:10px 11px 7px;color:#737783;text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:700}
+.side-item{height:42px;width:100%;display:flex;align-items:center;gap:13px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:#aeb0b9;text-align:left;font-size:13px;transition:background .16s,color .16s}
+.side-item:hover{background:#ffffff08;color:#f4f3f0}.side-item.active{background:#272532;color:#f0edff}.side-item.active .side-icon{color:var(--accent)}
+.side-icon{width:17px;text-align:center;color:#9296a2;font-size:16px}.side-count{margin-left:auto;color:#777b87;font-size:11px;font-variant-numeric:tabular-nums}
+.side-divider{height:1px;background:var(--line);margin:14px 8px}
+main{min-width:0;width:100%;max-width:1450px;margin:auto;padding:34px clamp(25px,4vw,60px) 112px}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 23px}
+.heading h1{margin:0;font-size:29px;letter-spacing:-.045em;line-height:1.16;font-weight:680}.heading p{margin:7px 0 0;color:var(--muted);font-size:12px}
+.heading-count{color:#888c97;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(250px,.72fr);min-height:276px;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(115deg,#20222b 0%,#191b23 100%);box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)}
+.hero-media{position:relative;min-height:276px;background:#232630;overflow:hidden}
+.hero-media img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 42%;filter:saturate(.88);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.hero:hover .hero-media img{transform:scale(1.025)}
+.hero-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,18,.04) 45%,rgba(15,16,22,.25)),linear-gradient(0deg,rgba(8,9,13,.32),transparent 55%);pointer-events:none}
+.hero-media-label{position:absolute;z-index:2;left:20px;bottom:17px;color:rgba(255,255,255,.82);font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 8px #000}
+.hero-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:55px;height:55px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(18,19,25,.56);color:white;display:grid;place-items:center;font-size:19px;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.hero-play:hover{background:rgba(169,154,255,.8);transform:translate(-50%,-50%) scale(1.06)}
+.hero-copy{padding:32px 30px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+.kicker{color:#9c9fa9;font-size:10px;text-transform:uppercase;letter-spacing:.15em;font-weight:700}
+.hero-copy h2{font-size:clamp(27px,3vw,38px);line-height:1.08;letter-spacing:-.055em;margin:12px 0 6px;font-weight:700}
+.hero-copy .artist{color:#b6b8c0;font-size:14px}
+.hero-meta{margin-top:17px;color:#858995;font-size:11px;display:flex;align-items:center;gap:8px}
+.hero-meta .dot{width:3px;height:3px;border-radius:50%;background:#6f7380}
+.hero-action{margin-top:23px;border:1px solid rgba(194,184,255,.45);background:#a99aff;color:#17151e;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:700;transition:filter .2s,transform .2s}
+.hero-action:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.filters{display:flex;align-items:center;gap:8px;margin:27px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.filter{border:1px solid transparent;background:transparent;border-radius:8px;color:#9b9ea8;padding:7px 12px;font-size:12px;white-space:nowrap;transition:background .16s,color .16s}
+.filter:hover{color:#f0eff2;background:#ffffff08}.filter.active{background:#292633;border-color:#3a354d;color:#e6e0ff}
+.filter-count{color:#747885;margin-left:5px;font-size:10px}
+.section-line{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin:0 0 17px}
+.section-line h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin:0}.section-line span{color:#777c88;font-size:11px}
+.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
+.video-card{min-width:0;cursor:pointer;animation:card-in .38s ease both}
+.thumb{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:10px;background:#252832;border:1px solid rgba(255,255,255,.07);box-shadow:0 5px 15px rgba(0,0,0,.16);isolation:isolate}
+.thumb img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .35s;filter:saturate(.88)}
+.video-card:hover .thumb img{transform:scale(1.045);filter:saturate(1.04)}
+.thumb:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.18));pointer-events:none}
+.duration{position:absolute;right:9px;bottom:8px;z-index:2;border-radius:4px;padding:2px 5px;background:rgba(10,11,15,.82);color:#f2f1ef;font-size:10px;font-variant-numeric:tabular-nums}
+.thumb-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(18,19,25,.72);border:1px solid rgba(255,255,255,.35);color:white;opacity:0;transition:opacity .18s,transform .18s}
+.video-card:hover .thumb-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.card-details{display:flex;align-items:flex-start;gap:10px;padding:10px 2px 0}
+.card-copy{min-width:0;flex:1}
+.card-copy h3{font-size:13px;line-height:1.35;font-weight:630;letter-spacing:-.01em;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#eeedf0}
+.card-copy p{margin:0;color:#8f929d;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-kind{display:inline-block;margin-top:6px;color:#9d91db;font-size:10px}
+.empty{display:none;margin:26px 0;padding:34px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#9a9da7;text-align:center;font-size:13px}
+.history-block{display:none;margin:28px 0 32px;padding:19px 0 23px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.history-block.visible{display:block}.history-title{font-size:16px;margin:0 0 15px;font-weight:650}
+.history-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.history-track .thumb{aspect-ratio:16/9}
+.history-track .card-details{padding-top:8px}
+.watch{display:none}.watch.visible{display:block;animation:watch-in .24s ease both}.catalog.hidden{display:none}
+.watch-head{display:flex;align-items:center;gap:12px;margin:1px 0 19px}.back{border:0;background:transparent;color:#c4c2cd;font-size:12px;padding:7px 0}.back:hover{color:var(--accent)}
+.crumb{color:#777c88;font-size:11px}
+.watch-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.68fr);gap:24px;align-items:start}
+.player{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#090a0e;border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 38px rgba(0,0,0,.28)}
+.player img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;filter:brightness(.58) saturate(.82)}
+.player-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.76),transparent 34%),radial-gradient(ellipse at 50% 50%,transparent,rgba(0,0,0,.17))}
+.player-main{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(17,18,23,.72);color:white;font-size:21px;display:grid;place-items:center;backdrop-filter:blur(7px)}
+.player-bar{position:absolute;left:18px;right:18px;bottom:14px;display:flex;align-items:center;gap:11px;color:#f0edf2;font-size:10px;text-shadow:0 1px 5px #000}.progress{height:3px;flex:1;background:#ffffff65;border-radius:8px;overflow:hidden}.progress i{display:block;width:26%;height:100%;background:#c4baff}
+.watch-title{font-size:23px;line-height:1.2;letter-spacing:-.035em;margin:16px 0 4px;font-weight:680}.watch-artist{color:#999ca6;font-size:13px;margin:0}
+.watch-actions{display:flex;gap:9px;margin-top:15px}.watch-actions button{border:1px solid #363944;background:#1b1d26;border-radius:8px;padding:8px 11px;color:#bdbfca;font-size:11px}
+.queue{border:1px solid var(--line);border-radius:12px;background:#171920;padding:15px}
+.queue h3{font-size:14px;margin:0 0 9px;font-weight:650}
+.queue-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.queue-thumb{width:112px;aspect-ratio:16/9;flex:none;overflow:hidden;border-radius:6px;background:#272a34}.queue-thumb img{width:100%;height:100%;object-fit:cover}
+.queue-copy{min-width:0}.queue-copy b{font-size:11px;display:block;line-height:1.35;font-weight:620}.queue-copy small{color:#858995;font-size:10px;display:block;margin-top:4px}
+.bottom-nav{position:fixed;z-index:25;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:5px 7px;background:rgba(24,26,34,.94);border:1px solid rgba(255,255,255,.1);border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.4);backdrop-filter:blur(16px)}
+.bottom-nav button{width:43px;height:38px;border:0;border-radius:10px;background:transparent;color:#a1a3ad;font-size:17px}.bottom-nav button.active{background:#302c3d;color:#d9d0ff}
+@keyframes card-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes watch-in{from{opacity:0}to{opacity:1}}
+@media(max-width:1180px){.topbar{grid-template-columns:190px minmax(220px,1fr) 125px;padding:0 20px}.app{grid-template-columns:185px minmax(0,1fr)}.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1.25fr) minmax(230px,.8fr)}.history-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:880px){.topbar{grid-template-columns:1fr auto;height:64px;padding:0 17px}.topbar .search{display:none}.app{display:block}.sidebar{display:none}main{padding:25px 22px 105px}.hero{grid-template-columns:1.2fr .8fr;min-height:230px}.hero-media{min-height:230px}.hero-copy{padding:23px}.watch-layout{grid-template-columns:1fr}.queue{margin-top:4px}}
+@media(max-width:560px){
+ .topbar{height:104px;grid-template-columns:1fr auto;grid-template-rows:52px 40px;gap:0 12px;padding:0 14px}
+ .brand strong{font-size:14px}.brand span{font-size:11px}
+ .top-right{gap:7px}.top-link{font-size:11px}.user-dot{width:28px;height:28px}
+ .topbar .search{display:flex;grid-column:1/-1;grid-row:2;height:36px;padding:0 11px;border-radius:9px}
+ main{padding:20px 14px 92px}
+ .heading{margin-bottom:16px;align-items:flex-end}.heading h1{font-size:25px}.heading p{font-size:11px}
+ .hero{display:block;border-radius:13px;min-height:0}
+ .hero-media{min-height:0;aspect-ratio:16/9}.hero-copy{padding:16px 16px 17px}
+ .hero-copy h2{font-size:26px;margin:8px 0 4px}.hero-meta{margin-top:10px}.hero-action{margin-top:15px;padding:9px 13px}
+ .filters{margin:20px 0 17px;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}.filters::-webkit-scrollbar{display:none}
+ .filter{padding:7px 10px;font-size:11px}
+ .section-line{margin-bottom:12px}.section-line h2{font-size:16px}
+ .video-grid{grid-template-columns:minmax(0,1fr);gap:22px}
+ .thumb{border-radius:9px}.card-details{padding-top:9px}.card-copy h3{font-size:14px}.card-copy p{font-size:12px}
+ .history-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .watch-head{margin-bottom:12px}.crumb{font-size:10px}
+ .watch-layout{gap:15px}.player{border-radius:9px}.watch-title{font-size:20px;margin-top:12px}
+ .queue{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:15px 0}
+ .queue-thumb{width:116px}
+ .bottom-nav{gap:3px;padding:4px 5px;border-radius:13px;bottom:max(8px,env(safe-area-inset-bottom))}
+ .bottom-nav button{width:41px;height:36px}
 }
-\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
-</style>
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+.mobile-preview .topbar{height:104px;grid-template-columns:1fr auto;grid-template-rows:52px 40px;gap:0 12px;padding:0 14px}.mobile-preview .brand strong{font-size:14px}.mobile-preview .brand span{font-size:11px}.mobile-preview .top-right{gap:7px}.mobile-preview .topbar .search{display:flex;grid-column:1/-1;grid-row:2;height:36px;padding:0 11px;border-radius:9px}.mobile-preview .app{display:block}.mobile-preview .sidebar{display:none}.mobile-preview main{padding:20px 14px 92px}.mobile-preview .heading{margin-bottom:16px;align-items:flex-end}.mobile-preview .heading h1{font-size:25px}.mobile-preview .hero{display:block;border-radius:13px;min-height:0}.mobile-preview .hero-media{min-height:0;aspect-ratio:16/9}.mobile-preview .hero-copy{padding:16px 16px 17px}.mobile-preview .hero-copy h2{font-size:26px;margin:8px 0 4px}.mobile-preview .hero-meta{margin-top:10px}.mobile-preview .hero-action{margin-top:15px}.mobile-preview .filters{margin:20px 0 17px;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}.mobile-preview .filters::-webkit-scrollbar{display:none}.mobile-preview .filter{padding:7px 10px;font-size:11px}.mobile-preview .video-grid{grid-template-columns:minmax(0,1fr);gap:22px}.mobile-preview .thumb{border-radius:9px}.mobile-preview .card-details{padding-top:9px}.mobile-preview .card-copy h3{font-size:14px}.mobile-preview .card-copy p{font-size:12px}.mobile-preview .history-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mobile-preview .watch-layout{grid-template-columns:1fr;gap:15px}.mobile-preview .queue{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:15px 0}.mobile-preview .queue-thumb{width:116px}.mobile-preview .bottom-nav{gap:3px;padding:4px 5px;border-radius:13px;bottom:8px}.mobile-preview .bottom-nav button{width:41px;height:36px}@media(max-width:560px){.mobile-preview .topbar{height:104px}.mobile-preview main{padding:20px 14px 92px}}</style>
 </head>
-<body>
-<header class="top">
-  <div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span> WAVERA <span style="color:#8493b3;font-weight:600;letter-spacing:.04em">/ CuTube</span></div>
-  <label class="search"><span>⌕</span><input id="search" placeholder="Cari video, artis, atau lagu…"><kbd>⌘ K</kbd></label>
-  <div class="top-actions"><button class="round" aria-label="Notifikasi">♧</button><button class="round" aria-label="Bantuan">?</button><span class="avatar">W</span></div>
+<body class="mobile-preview">
+<header class="topbar">
+ <div class="brand"><strong>WAVERA</strong><span>/ CuTube</span></div>
+ <label class="search" aria-label="Cari video"><span aria-hidden="true">⌕</span><input id="search" placeholder="Cari judul atau artis…" autocomplete="off"></label>
+ <div class="top-right"><button class="top-link" id="clearSearch" hidden>Hapus pencarian</button><span class="user-dot" aria-label="Profil">W</span></div>
 </header>
-<div class="shell">
-  <aside class="rail">
-    <div class="rail-label">CuTube</div>
-    <button class="active" data-nav="home"><span class="ico">⌂</span>Beranda</button>
-    <button data-nav="collection"><span class="ico">▦</span>Koleksi video</button>
-    <button data-nav="history"><span class="ico">◷</span>Riwayat</button>
-    <div class="rail-label">Kategori koleksi</div>
-    <button data-chip="Musik"><span class="ico">♫</span>Musik</button>
-    <button data-chip="Cover"><span class="ico">◉</span>Cover</button>
-    <button data-chip="Akustik"><span class="ico">♬</span>Akustik</button>
-    
-  </aside>
-  <main>
-    <section class="catalog" id="catalog">
-      <div class="page-head"><div><div class="eyebrow">WAVERA VIDEO EXPERIENCE</div><h1>Koleksi video musikmu.</h1><p>Video musik pilihanmu, dalam satu ruang yang tenang.</p></div><button class="head-action">＋ Tambah video</button></div>
-      <section class="feature">
-        <div class="poster"><div class="poster-art">505<small>ARCTIC MONKEYS</small></div><button class="play" aria-label="Putar video pilihan">▶</button></div>
-        <div class="feature-copy"><span class="tag">✦ Pilihan hari ini</span><h2>505</h2><div class="artist">Arctic Monkeys</div><p>Putar kembali lagu favoritmu dalam pengalaman video yang lebih fokus dan nyaman.</p><button class="primary" id="featurePlay">▶ &nbsp; Tonton sekarang</button><button class="secondary" id="featureExplore">Jelajahi</button></div>
-      </section>
-      <div class="chips" id="chips"><button class="chip active" data-filter="Semua">Semua</button><button class="chip" data-filter="Musik">Musik</button><button class="chip" data-filter="Cover">Cover</button><button class="chip" data-filter="Akustik">Akustik</button></div>
-      <div class="section-row"><h2 id="sectionTitle">Video untukmu</h2><span id="resultCount">8 video</span></div>
-      <section class="grid" id="grid">
-        <article class="video-card" data-title="505" data-artist="Arctic Monkeys" data-kind="Musik"><div class="thumb" style="--art:linear-gradient(135deg,#27304f,#946b9d 55%,#d6a1a1)"><span class="shape"></span><strong>505</strong><span class="duration">4:12</span></div><div class="meta"><span class="mini-mark">AM</span><div class="meta-copy"><h3>505</h3><p>Arctic Monkeys</p></div><button class="more">⋯</button></div></article>
-        <article class="video-card" data-title="A Sky Full of Stars" data-artist="Coldplay" data-kind="Musik"><div class="thumb" style="--art:linear-gradient(135deg,#162d58,#416bb5 50%,#e1c1a4)"><span class="shape"></span><strong>A SKY FULL OF STARS</strong><span class="duration">4:14</span></div><div class="meta"><span class="mini-mark">C</span><div class="meta-copy"><h3>A Sky Full of Stars</h3><p>Coldplay</p></div><button class="more">⋯</button></div></article>
-        <article class="video-card" data-title="About You" data-artist="The 1975" data-kind="Musik"><div class="thumb" style="--art:linear-gradient(135deg,#29344a,#7e7d91 48%,#d6b8b4)"><span class="shape"></span><strong>ABOUT YOU</strong><span class="duration">5:27</span></div><div class="meta"><span class="mini-mark">75</span><div class="meta-copy"><h3>About You</h3><p>The 1975</p></div><button class="more">⋯</button></div></article>
-        <article class="video-card" data-title="Akad" data-artist="Payung Teduh" data-kind="Cover"><div class="thumb" style="--art:linear-gradient(135deg,#344d48,#b18a68 52%,#e2c9a5)"><span class="shape"></span><strong>AKAD</strong><span class="duration">4:16</span></div><div class="meta"><span class="mini-mark">PT</span><div class="meta-copy"><h3>Akad — Live Session</h3><p>Payung Teduh</p></div><button class="more">⋯</button></div></article>
-        <article class="video-card" data-title="All I Ask" data-artist="Adele" data-kind="Musik"><div class="thumb" style="--art:linear-gradient(135deg,#302c43,#956e81 52%,#d8b6a8)"><span class="shape"></span><strong>ALL I ASK</strong><span class="duration">4:30</span></div><div class="meta"><span class="mini-mark">A</span><div class="meta-copy"><h3>All I Ask</h3><p>Adele</p></div><button class="more">⋯</button></div></article>
-        <article class="video-card" data-title="Always" data-artist="Daniel Caesar" data-kind="Akustik"><div class="thumb" style="--art:linear-gradient(135deg,#233c48,#57818a 50%,#d0bd9e)"><span class="shape"></span><strong>ALWAYS</strong><span class="duration">3:40</span></div><div class="meta"><span class="mini-mark">DC</span><div class="meta-copy"><h3>Always — Acoustic</h3><p>Daniel Caesar</p></div><button class="more">⋯</button></div></article>
-        <article class="video-card" data-title="Creep" data-artist="Radiohead" data-kind="Cover"><div class="thumb" style="--art:linear-gradient(135deg,#222a43,#6d648c 52%,#c3a5a4)"><span class="shape"></span><strong>CREEP</strong><span class="duration">3:55</span></div><div class="meta"><span class="mini-mark">R</span><div class="meta-copy"><h3>Creep</h3><p>Radiohead</p></div><button class="more">⋯</button></div></article>
-        <article class="video-card" data-title="Sesi Potret" data-artist="Enau & Ari Lesmana" data-kind="Musik"><div class="thumb" style="--art:linear-gradient(135deg,#343044,#936d75 52%,#d2ad93)"><span class="shape"></span><strong>SESI POTRET</strong><span class="duration">4:26</span></div><div class="meta"><span class="mini-mark">EP</span><div class="meta-copy"><h3>Sesi Potret</h3><p>Enau &amp; Ari Lesmana</p></div><button class="more">⋯</button></div></article>
-      </section>
-      <div class="empty-search" id="empty">Tidak ada video yang cocok dengan pencarianmu.</div>
-    </section>
-    <section class="watch" id="watch">
-      <div class="watch-head"><button class="back" id="back">← Kembali ke CuTube</button><span>CuTube / Sedang diputar</span></div>
-      <div class="watch-layout">
-        <div><div class="player"><div class="player-center"><button id="fakePlay">▶</button><small>PREVIEW WIREFRAME · PLAYER 16:9</small></div><div class="player-controls"><span>1:32</span><div class="progress"><i></i></div><span>4:12</span><span>⚙</span><span>⛶</span></div></div><h2 class="watch-title" id="watchTitle">505</h2><p class="watch-artist" id="watchArtist">Arctic Monkeys</p><div class="watch-actions"><button>♡ Simpan</button><button>↗ Bagikan</button><button>▣ Mode audio</button></div></div>
-        <aside class="queue"><h3>Berikutnya</h3>
-          <div class="queue-item" data-title="A Sky Full of Stars" data-artist="Coldplay"><div class="queue-thumb" style="--art:linear-gradient(135deg,#162d58,#416bb5 50%,#e1c1a4)"></div><div class="queue-copy"><b>A Sky Full of Stars</b><small>Coldplay · 4:14</small></div></div>
-          <div class="queue-item" data-title="About You" data-artist="The 1975"><div class="queue-thumb" style="--art:linear-gradient(135deg,#29344a,#7e7d91 48%,#d6b8b4)"></div><div class="queue-copy"><b>About You</b><small>The 1975 · 5:27</small></div></div>
-          <div class="queue-item" data-title="Akad" data-artist="Payung Teduh"><div class="queue-thumb" style="--art:linear-gradient(135deg,#344d48,#b18a68 52%,#e2c9a5)"></div><div class="queue-copy"><b>Akad — Live Session</b><small>Payung Teduh · 4:16</small></div></div>
-          <div class="queue-item" data-title="All I Ask" data-artist="Adele"><div class="queue-thumb" style="--art:linear-gradient(135deg,#302c43,#956e81 52%,#d8b6a8)"></div><div class="queue-copy"><b>All I Ask</b><small>Adele · 4:30</small></div></div>
-        </aside>
-      </div>
-    </section>
-  </main>
+<div class="app">
+ <aside class="sidebar" aria-label="Navigasi CuTube">
+  <div class="side-heading">Perpustakaan</div>
+  <button class="side-item active" data-nav="home"><span class="side-icon">⌂</span>Beranda</button>
+  <button class="side-item" data-nav="collection"><span class="side-icon">▦</span>Semua video<span class="side-count">160</span></button>
+  <button class="side-item" data-nav="history"><span class="side-icon">◷</span>Riwayat</button>
+  <div class="side-divider"></div>
+  <div class="side-heading">Kategori</div>
+  <button class="side-item" data-filter="Musik"><span class="side-icon">♫</span>Musik<span class="side-count">159</span></button>
+  <button class="side-item" data-filter="Cover"><span class="side-icon">◉</span>Cover<span class="side-count">1</span></button>
+  <button class="side-item" data-filter="Akustik"><span class="side-icon">♪</span>Akustik<span class="side-count">0</span></button>
+ </aside>
+ <main>
+  <section class="catalog" id="catalog">
+   <header class="heading"><div><h1>Koleksi video</h1><p>Semua yang tersimpan di CuTube.</p></div><span class="heading-count">160 video</span></header>
+   <section class="hero" id="hero">
+    <button class="hero-media" id="heroOpen" aria-label="Tonton 505">
+     <img class="thumb-img" data-video="CKI8iQTgZKU" src="https://i.ytimg.com/vi/CKI8iQTgZKU/maxresdefault.jpg" alt="">
+     <span class="hero-play" aria-hidden="true">▶</span>
+     <span class="hero-media-label">Dari koleksi video</span>
+    </button>
+    <div class="hero-copy"><span class="kicker">Video pilihan</span><h2>505</h2><span class="artist">Arctic Monkeys</span><div class="hero-meta">4:12<span class="dot"></span>Video musik</div><button class="hero-action" id="heroWatch">Tonton video&nbsp; ↗</button></div>
+   </section>
+   <nav class="filters" id="filters" aria-label="Filter kategori">
+    <button class="filter active" data-filter="Semua">Semua <span class="filter-count">160</span></button>
+    <button class="filter" data-filter="Musik">Musik <span class="filter-count">159</span></button>
+    <button class="filter" data-filter="Cover">Cover <span class="filter-count">1</span></button>
+    <button class="filter" data-filter="Akustik">Akustik <span class="filter-count">0</span></button>
+   </nav>
+   <section class="history-block" id="historyBlock"><h2 class="history-title">Lanjutkan menonton</h2><div class="history-track" id="historyTrack"></div></section>
+   <div class="section-line"><h2 id="sectionTitle">Semua video</h2><span id="resultCount">160 video</span></div>
+   <section class="video-grid" id="videoGrid"></section>
+   <div class="empty" id="empty">Tidak ada video pada pilihan ini.</div>
+  </section>
+  <section class="watch" id="watch">
+   <div class="watch-head"><button class="back" id="back">← Semua video</button><span class="crumb">CuTube&nbsp; / &nbsp;Sedang diputar</span></div>
+   <div class="watch-layout">
+    <div>
+     <div class="player" id="player"><img id="playerImage" alt=""><div class="player-shade"></div><button class="player-main" id="playToggle" aria-label="Putar atau jeda">▶</button><div class="player-bar"><span>00:00</span><div class="progress"><i></i></div><span id="playerDuration">00:00</span><span>⚙</span><span>⛶</span></div></div>
+     <h2 class="watch-title" id="watchTitle"></h2><p class="watch-artist" id="watchArtist"></p>
+     <div class="watch-actions"><button>♡&nbsp; Simpan</button><button>▣&nbsp; Mode audio</button></div>
+    </div>
+    <aside class="queue"><h3>Berikutnya dalam koleksi</h3><div id="queueItems"></div></aside>
+   </div>
+  </section>
+ </main>
 </div>
 <nav class="bottom-nav" aria-label="Navigasi WAVERA"><button title="Musik">♫</button><button title="Playlist">▤</button><button title="Cari">⌕</button><button class="active" title="CuTube">▷</button></nav>
 <script>
-const cards=[...document.querySelectorAll('.video-card')],grid=document.querySelector('#grid'),search=document.querySelector('#search'),empty=document.querySelector('#empty');let filter='Semua';
-function apply(){let shown=0;cards.forEach(c=>{let ok=(filter==='Semua'||c.dataset.kind===filter)&&((c.dataset.title+' '+c.dataset.artist).toLowerCase().includes(search.value.toLowerCase()));c.style.display=ok?'':'none';if(ok)shown++});document.querySelector('#resultCount').textContent=shown+' video';empty.style.display=shown?'none':'block'}
-function openWatch(title,artist){document.querySelector('#catalog').classList.add('hidden');document.querySelector('#watch').classList.add('visible');document.querySelector('#watchTitle').textContent=title;document.querySelector('#watchArtist').textContent=artist;window.scrollTo({top:0,behavior:'smooth'})}
-function closeWatch(){document.querySelector('#watch').classList.remove('visible');document.querySelector('#catalog').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
-cards.forEach(c=>c.addEventListener('click',()=>openWatch(c.dataset.title,c.dataset.artist)));
-document.querySelector('#featurePlay').onclick=()=>openWatch('505','Arctic Monkeys');document.querySelector('.poster .play').onclick=()=>openWatch('505','Arctic Monkeys');document.querySelector('#back').onclick=closeWatch;
-document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));apply()});
-document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{filter=b.dataset.chip;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.dataset.filter===filter));apply()});
-search.addEventListener('input',apply);document.querySelector('#featureExplore').onclick=()=>document.querySelector('#chips').scrollIntoView({behavior:'smooth',block:'center'});
-document.querySelectorAll('.queue-item').forEach(q=>q.onclick=()=>openWatch(q.dataset.title,q.dataset.artist));
-document.querySelector('#fakePlay').onclick=e=>{e.currentTarget.textContent=e.currentTarget.textContent==='▶'?'Ⅱ':'▶'};
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.nav==='home'||b.dataset.nav==='collection'||b.dataset.nav==='history'){filter='Semua';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.dataset.filter==='Semua'));apply();closeWatch();document.querySelector('#sectionTitle').textContent=b.dataset.nav==='collection'?'Koleksi video':b.dataset.nav==='history'?'Riwayat tontonan':'Video untukmu'}});
+const catalog=[{"title":"505","artist":"Arctic Monkeys","id":"CKI8iQTgZKU","duration":252},{"title":"A Sky Full of Stars","artist":"Coldplay","id":"VPRjCeoBqrI","duration":254},{"title":"About You","artist":"The 1975","id":"tGv7CUutzqU","duration":327},{"title":"After Last Night (with Thundercat & Bootsy Collins)","artist":"Bruno Mars, Anderson .Paak, Silk Sonic, Thundercat, Bootsy Collins","id":"-cy_tDQPXHk","duration":250},{"title":"Akad","artist":"Payung Teduh","id":"viW0M5R2BLo","duration":256},{"title":"All I Ask","artist":"Adele","id":"uFeVU_V7sZ4","duration":270},{"title":"All Too Well (Taylor's Version)","artist":"Taylor Swift","id":"sRxrwjOtIag","duration":612},{"title":"Always","artist":"Daniel Caesar","id":"aXZ2AJifjFI","duration":220},{"title":"AMAZING","artist":"Rex Orange County","id":"nr2CsEtXxmI","duration":260},{"title":"Amin Paling Serius","artist":"Sal Priadi & Nadin Amizah","id":"ZRMDxjRdJV8","duration":306},{"title":"Angels Like You","artist":"Miley Cyrus","id":"Y0ORhLyJWuc","duration":245},{"title":"Anything You Want","artist":"Reality Club","id":"FKijnRja8is","duration":237},{"title":"Apocalypse","artist":"Cigarettes After Sex","id":"sElE_BfQ67s","duration":290},{"title":"APT.","artist":"ROSÉ, Bruno Mars","id":"ekr2nIex040","duration":173},{"title":"ART","artist":"Tyla","id":"mGyN2NMuS4A","duration":166},{"title":"Arteri","artist":".Feast","id":"HLCLMuxV0bI","duration":275},{"title":"august","artist":"Taylor Swift","id":"nn_0zPAfyo8","duration":264},{"title":"back to friends","artist":"sombr","id":"c8zq4kAn_O0","duration":202},{"title":"Backburner","artist":"NIKI","id":"h9viOGCwYZU","duration":234},{"title":"bad","artist":"wave to earth","id":"6Q5xqNkCk7w","duration":263},{"title":"Bertaut","artist":"Nadin Amizah","id":"HyhLsy6b0XI","duration":320},{"title":"Besok Mungkin Kita Sampai","artist":"Hindia","id":"R3rN3xIQzy4","duration":241},{"title":"Best Part","artist":"H.E.R.","id":"75-Com9Bo_s","duration":210},{"title":"BIRDS OF A FEATHER","artist":"Billie Eilish","id":"V9PVRfjEBTI","duration":231},{"title":"blue","artist":"yung kai","id":"IpFX2vq8HKw","duration":221},{"title":"Bunga Abadi","artist":"Rio Clappy","id":"fPMB2H450iI","duration":283},{"title":"Bunga Maaf","artist":"The Lantis","id":"wn05Kgt73HA","duration":256},{"title":"Cancer","artist":"My Chemical Romance","id":"wc2s9skF_58","duration":143},{"title":"Champagne Supernova","artist":"Oasis","id":"tI-5uv4wryI","duration":449},{"title":"Chandelier","artist":"Sia","id":"2vjPBrBU-TM","duration":231},{"title":"Chasing Pavements","artist":"Adele","id":"08DjMT-qR9g","duration":221},{"title":"Cincin","artist":"Hindia","id":"S0Kez6MERGE","duration":267},{"title":"Cinnamon Girl","artist":"Lana Del Rey","id":"UMMZWMbdv2w","duration":296},{"title":"Collide (feat. Tyga)","artist":"Justine Skye, Tyga","id":"-AgYGrXxEIg","duration":265},{"title":"Creep","artist":"Radiohead","id":"XFkzRNyygfk","duration":237},{"title":"Creep (Apple Music Sessions)","artist":"SIENNA SPIRO","id":"4Vbf3zJ0nMg","duration":220},{"title":"Cry","artist":"Cigarettes After Sex","id":"3XqqkrJENB4","duration":257},{"title":"Cupid","artist":"FIFTY FIFTY","id":"Qc7_zRjH808","duration":203},{"title":"Daylight","artist":"Taylor Swift","id":"HkAB1Gavw1Y","duration":290},{"title":"December","artist":"Neck Deep","id":"8NnQs3EtoqU","duration":219},{"title":"Deja Vu","artist":"Olivia Rodrigo","id":"cii6ruuycQA","duration":232},{"title":"Die For You","artist":"Joji","id":"kIEWJ1ljEro","duration":212},{"title":"Die For You","artist":"The Weeknd","id":"YQ-qToZUybM","duration":233},{"title":"Die On This Hill","artist":"SIENNA SPIRO","id":"5RNy_1odv20","duration":241},{"title":"Die With A Smile","artist":"Lady Gaga & Bruno Mars","id":"kPa7bsKwL-c","duration":252},{"title":"Don't Look Back in Anger","artist":"Oasis","id":"cmpRLQZkTb8","duration":288},{"title":"Don't You Remember","artist":"Adele","id":"tQw1_sX9ipc","duration":243},{"title":"End of Beginning","artist":"Djo","id":"B3Z4XGAxJB0","duration":160},{"title":"Evakuasi","artist":"Hindia","id":"-9qV_tSpS9c","duration":218},{"title":"everything u are","artist":"Hindia","id":"lB8ASupNtlw","duration":236},{"title":"Fake Plastic Trees","artist":"Radiohead","id":"n5h0qHwNrHk","duration":292},{"title":"Famous Last Words","artist":"My Chemical Romance","id":"8bbTtPL1jRs","duration":262},{"title":"Fana Merah Jambu","artist":"Fourtwnty","id":"0vbe_kIAHxI","duration":359},{"title":"Fantasize","artist":"Underground","id":"Q2hHmuCLW3Y","duration":197},{"title":"Gala bunga matahari","artist":"Sal Priadi","id":"AQpEIZ8dNcU","duration":327},{"title":"Get You (feat. Kali Uchis)","artist":"Daniel Caesar, Kali Uchis","id":"QGlC-9OELAo","duration":277},{"title":"Glimpse of Us","artist":"Joji","id":"FvOpPeKSf_4","duration":234},{"title":"Good Looking","artist":"Suki Waterhouse","id":"rexeYSFj6Fg","duration":216},{"title":"Great Expectation","artist":"SIENNA SPIRO","id":"B452TVVco2Q","duration":172},{"title":"Hal Terindah","artist":"Seventeen","id":"Q6zGaB1f344","duration":252},{"title":"happier","artist":"Olivia Rodrigo","id":"8kX6LwuhKLs","duration":176},{"title":"Happier Than Ever","artist":"Billie Eilish","id":"5GJWxDKyk3A","duration":315},{"title":"Hapus Aku","artist":"Nidji","id":"s1J6kVH188I","duration":254},{"title":"hate that i made you love me","artist":"Ariana Grande","id":"0-_mwfriGjM","duration":198},{"title":"Heartbreak Anniversary","artist":"GIVĒON","id":"uWRlisQu4fo","duration":248},{"title":"Helena","artist":"My Chemical Romance","id":"UCCyoocDxBA","duration":210},{"title":"Hilang Harapan","artist":"Stand Here Alone","id":"NJmiLcBg-3c","duration":310},{"title":"Hold Me Down","artist":"Daniel Caesar","id":"yn4eDLtH-NA","duration":231},{"title":"hold me tight","artist":"Skyline","id":"vyNK0ATFiS4","duration":191},{"title":"Home (Cover)","artist":"Tom Rosenthal","id":"A0j06l8H1os","duration":212},{"title":"I Dont Love You","artist":"My Chemical Romance","id":"pyi0ZfuIIvo","duration":238},{"title":"I Love You, I'm Sorry","artist":"Gracie Abrams","id":"82_CsoY1AgE","duration":157},{"title":"I Thought I Saw Your Face Today","artist":"She & Him","id":"pyGU-UudvrM","duration":170},{"title":"I Wanna Be Yours","artist":"Arctic Monkeys","id":"nyuo9-OjNNg","duration":184},{"title":"if u could see me cryin' in my room","artist":"Arash Buana & Raissa Anggiani","id":"3JmoxL6wC7U","duration":396},{"title":"intro (end of the world)","artist":"Ariana Grande","id":"ztotaQ79eek","duration":161},{"title":"Jangan Paksa Rindu (Beda)","artist":"Ifan Seventeen","id":"fxHrWj5kSck","duration":245},{"title":"Just Give Me a Reason (feat. Nate Ruess)","artist":"P!nk, Nate Ruess","id":"6L3vwAO9qNo","duration":243},{"title":"Just the Way You Are","artist":"Bruno Mars","id":"LjhCEhWiKXk","duration":237},{"title":"K.","artist":"Cigarettes After Sex","id":"L4sbDxR22z4","duration":317},{"title":"Kata Mereka Ini Berlebihan","artist":"Bernadya","id":"9hjMIOIysng","duration":191},{"title":"Kau Masih Kekasihku","artist":"Naff","id":"L29MaxP9PfM","duration":283},{"title":"Kembali Pulang","artist":"Suara Kayu & Feby Putri","id":"xmo7lAVLYWk","duration":208},{"title":"kids","artist":"Hindia","id":"DOjeW4CUGeA","duration":181},{"title":"Kill Bill","artist":"SZA","id":"MSRcC626prw","duration":276},{"title":"Kita Ke Sana","artist":"Hindia","id":"DrulgpXAGCA","duration":283},{"title":"Kita usahakan rumah itu","artist":"Sal Priadi","id":"7SqNVv98e8Q","duration":211},{"title":"kota ini tak sama tanpamu","artist":"Nadhif Basalamah","id":"grp6FCnioMM","duration":272},{"title":"Let Down","artist":"Radiohead","id":"ZVgHPSyEIqk","duration":299},{"title":"Lift Me Up - From Black Panther: Wakanda Forever - Music From and Inspired By","artist":"Rihanna","id":"wYfWVN_UClE","duration":197},{"title":"Lights Are On","artist":"Tom Rosenthal","id":"1R7utXKO9uA","duration":209},{"title":"Lihat Kebunku (Taman Bunga)","artist":"Aku Jeje","id":"im99Picx79Q","duration":221},{"title":"LIMBO","artist":"keshi","id":"1i8WJ8cRWsE","duration":214},{"title":"Linger","artist":"the cranberries","id":"G6Kspj3OO0s","duration":274},{"title":"LOVE","artist":"Keyshia Cole","id":"YKuHdOxj46I","duration":258},{"title":"Love in the Dark","artist":"Adele","id":"L4wxMngrHis","duration":309},{"title":"Love Me Not","artist":"Ravyn Lenae","id":"cswfR85D7jM","duration":219},{"title":"Manchild","artist":"Sabrina Carpenter","id":"aSugSGCC12I","duration":236},{"title":"Margaret (feat. Bleachers)","artist":"Lana Del Rey","id":"2xtKhqbNBoY","duration":340},{"title":"Married With Children","artist":"Oasis","id":"EOoidN2s5qY","duration":196},{"title":"Material Lover","artist":"SIENNA SPIRO","id":"EZOiy1-cnxM","duration":182},{"title":"MAYBE.","artist":"SIENNA SPIRO","id":"5Ybpw22iAb8","duration":236},{"title":"Merry Christmas, Please Don’t Call","artist":"Bleachers","id":"_obJevWiweA","duration":200},{"title":"Mind Over Matter","artist":"Young the Giant","id":"KWWRGmWKkfI","duration":245},{"title":"Mr Loverman","artist":"Ricky Montgomery","id":"MxXM3H2VGy4","duration":217},{"title":"Munajat Cinta","artist":"The Rock","id":"-fVInEPe_Uk","duration":221},{"title":"My Everything","artist":"Ariana Grande","id":"TG7sUuXkCag","duration":169},{"title":"My Love Mine All Mine","artist":"Mitski","id":"CwGbMYLjIpQ","duration":138},{"title":"Nanti Kita Seperti Ini","artist":"Batas Senja","id":"s6H6ffS6zJI","duration":240},{"title":"Nina","artist":".Feast","id":"iQo-8wx0l0Y","duration":283},{"title":"No One Noticed","artist":"The Marías","id":"Qn8F_u0vBNI","duration":235},{"title":"No Surprises","artist":"Radiohead","id":"u5CVsCnxyXg","duration":227},{"title":"No. 1 Party Anthem","artist":"Arctic Monkeys","id":"zjZD-ibfhnU","duration":243},{"title":"Nobody Gets Me","artist":"SZA","id":"NNd_ufPG3x4","duration":183},{"title":"ocean eyes","artist":"Billie Eilish","id":"BEcCTlN8c6U","duration":201},{"title":"Old Love","artist":"yuji, putri dahlia","id":"SctrVF37GAQ","duration":249},{"title":"One Of The Girls (with JENNIE, Lily Rose Depp)","artist":"The Weeknd, JENNIE, Lily-Rose Depp","id":"Mx92lTYxrJQ","duration":258},{"title":"ONLY","artist":"LEEHI","id":"KmOVNVZEP9o","duration":330},{"title":"ours to keep","artist":"Kendis, Adis","id":"hv-tflI7pM4","duration":206},{"title":"Pegang Tanganku","artist":"Nosstress","id":"-aEfexBB34o","duration":308},{"title":"perayaan mati rasa","artist":"Umay Shahab & Natania Karin","id":"Jn6nDAR0RZM","duration":285},{"title":"Pergilah Kau","artist":"Sherina","id":"a0sVBoYGBE4","duration":237},{"title":"Please Please Please","artist":"Sabrina Carpenter","id":"cF1Na4AIecM","duration":263},{"title":"Pure","artist":"SIENNA SPIRO","id":"Q7TnjCMopAQ","duration":220},{"title":"Rahasia Hati","artist":"Nidji","id":"ABs7uaqojsY","duration":250},{"title":"Raindance (feat. Tems)","artist":"Dave, Tems","id":"SOJpE1KMUbo","duration":221},{"title":"Roman Picisan","artist":"Dewa 19","id":"JatwGCBZoI0","duration":294},{"title":"Rumah Ke Rumah","artist":"Hindia","id":"pjhOjHDX0A8","duration":278},{"title":"Sailor Song","artist":"Gigi Perez","id":"KZGWfHdfWQs","duration":210},{"title":"Saturn","artist":"SZA","id":"V2G8ESoDXm8","duration":188},{"title":"seasons","artist":"wave to earth","id":"aMX2JOzKoDY","duration":256},{"title":"semua lagu cinta terdengar sama","artist":"Hindia","id":"Jr0393tzwN8","duration":239},{"title":"Siapkah Kau 'Tuk Jatuh Cinta Lagi","artist":"HIVI!","id":"kX1O93X77d4","duration":279},{"title":"Side To Side","artist":"Ariana Grande, Nicki Minaj","id":"SXiSVQZLje8","duration":238},{"title":"Sofia","artist":"Clairo","id":"q-L4svkSj9s","duration":190},{"title":"Someone to Stay","artist":"Vancouver Sleep Clinic","id":"rAu6y6uBqPc","duration":252},{"title":"Somewhere Only We Know","artist":"Keane","id":"Oextk-If8HQ","duration":237},{"title":"Sparks","artist":"Coldplay","id":"xno6lesVMJc","duration":226},{"title":"Stand By Me","artist":"Oasis","id":"maTP315XZCQ","duration":357},{"title":"Staying","artist":"Lizzy McAlpine","id":"1CR4veWuylk","duration":152},{"title":"Summertime Sadness","artist":"Lana Del Rey","id":"TdrL3QxjyVw","duration":265},{"title":"Sunsetz","artist":"Cigarettes After Sex","id":"5-rbSNzU_b8","duration":215},{"title":"Superpowers","artist":"Daniel Caesar","id":"HYjQuBmnjE4","duration":175},{"title":"Sweet","artist":"Cigarettes After Sex","id":"pZ31pyTZdh0","duration":292},{"title":"Take A Chance With Me","artist":"NIKI","id":"iygXgP2nOF4","duration":304},{"title":"Tarot","artist":".Feast","id":"w8pjAV8u2OE","duration":307},{"title":"Teenagers","artist":"My Chemical Romance","id":"k6EQAOmJrbw","duration":172},{"title":"Tek It","artist":"Cafuné","id":"7RWbq-lbBlk","duration":193},{"title":"Television / so Far so Good","artist":"Rex Orange County","id":"NZc__Hhi4L8","duration":263},{"title":"THANK YOU 4 LOVIN' ME","artist":"Paul Partohap","id":"Ul5IgSzGbWs","duration":269},{"title":"The Man Who Can't Be Moved","artist":"The Script","id":"gS9o1FAszdk","duration":239},{"title":"The Scientist","artist":"Coldplay","id":"c5HMYlSlLgA","duration":310},{"title":"The Visitor","artist":"SIENNA SPIRO","id":"5Wq1iDyEjF8","duration":229},{"title":"The World Is Ugly","artist":"My Chemical Romance","id":"Sfmzkj5QSto","duration":301},{"title":"There Is a Light That Never Goes Out","artist":"The Smiths","id":"siO6dkqidc4","duration":245},{"title":"Traitor","artist":"Olivia Rodrigo","id":"DCcAtJ1PuEU","duration":230},{"title":"UNDERSTAND","artist":"keshi","id":"501ce44f4oA","duration":151},{"title":"Untuk Apa / Untuk Apa?","artist":"Hindia","id":"wCwBwLmPqdY","duration":379},{"title":"Untungnya, Hidup Harus Tetap Berjalan","artist":"Bernadya","id":"HB8vftGxsIc","duration":184},{"title":"Water","artist":"Tyla","id":"XoiOOiuH8iI","duration":219}];
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const cover=v=>/\\bcover\\b/i.test(v.title||'');
+const acoustic=v=>/akustik|acoustic/i.test(v.title||'');
+let activeFilter='Semua',current=null,history=[];
+try{history=JSON.parse(localStorage.getItem('wavera-cutube-wireframe-history')||'[]')}catch{}
+const thumb=(id,cls='')=>'<img class="'+cls+'" data-video="'+id+'" src="https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg" alt="" loading="lazy">';
+function attachFallbacks(root=document){
+ root.querySelectorAll('img[data-video]').forEach(img=>{img.addEventListener('error',()=>{if(img.dataset.fallback!=='1'){img.dataset.fallback='1';img.src='https://i.ytimg.com/vi/'+img.dataset.video+'/hqdefault.jpg'}else{img.style.opacity='0'}},{once:false})});
+}
+function card(v){
+ const el=document.createElement('article');el.className='video-card';el.dataset.title=v.title;el.dataset.artist=v.artist;el.dataset.kind=cover(v)?'Cover':acoustic(v)?'Akustik':'Musik';
+ el.innerHTML='<div class="thumb">'+thumb(v.id)+'<span class="thumb-play">▶</span><span class="duration">'+fmt(v.duration)+'</span></div><div class="card-details"><div class="card-copy"><h3></h3><p></p></div></div>';
+ el.querySelector('h3').textContent=v.title;el.querySelector('p').textContent=v.artist;
+ el.addEventListener('click',()=>openWatch(v));return el;
+}
+const grid=$('videoGrid'),search=$('search');
+function filtered(){
+ const q=search.value.trim().toLocaleLowerCase('id');
+ return catalog.filter(v=>(activeFilter==='Semua'||(activeFilter==='Cover'?cover(v):activeFilter==='Akustik'?acoustic(v):!cover(v)&&!acoustic(v)))&&((v.title+' '+v.artist).toLocaleLowerCase('id').includes(q)));
+}
+function render(){
+ const list=filtered();grid.replaceChildren();list.forEach(v=>grid.append(card(v)));
+ $('resultCount').textContent=list.length+' video';$('empty').style.display=list.length?'none':'block';
+ $('sectionTitle').textContent=search.value.trim()?'Hasil pencarian':activeFilter==='Semua'?'Semua video':activeFilter;
+ $('clearSearch').hidden=!search.value;
+ attachFallbacks(grid);
+}
+function renderHistory(){
+ const entries=history.map(id=>catalog.find(v=>v.id===id)).filter(Boolean).slice(0,4);
+ $('historyBlock').classList.toggle('visible',entries.length>0);
+ $('historyTrack').replaceChildren();entries.forEach(v=>$('historyTrack').append(card(v)));
+ attachFallbacks($('historyTrack'));
+}
+function setFilter(f){
+ activeFilter=f;
+ document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));
+ render();
+}
+function openWatch(v){
+ current=v;history=[v.id,...history.filter(id=>id!==v.id)].slice(0,12);
+ try{localStorage.setItem('wavera-cutube-wireframe-history',JSON.stringify(history))}catch{}
+ $('catalog').classList.add('hidden');$('watch').classList.add('visible');
+ $('watchTitle').textContent=v.title;$('watchArtist').textContent=v.artist;$('playerDuration').textContent=fmt(v.duration);
+ $('playerImage').src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';
+ const q=catalog.filter(x=>x.id!==v.id).slice(0,5);$('queueItems').replaceChildren();
+ q.forEach(x=>{const row=document.createElement('div');row.className='queue-item';row.innerHTML='<div class="queue-thumb">'+thumb(x.id)+'</div><div class="queue-copy"><b></b><small></small></div>';row.querySelector('b').textContent=x.title;row.querySelector('small').textContent=x.artist+' · '+fmt(x.duration);row.addEventListener('click',()=>openWatch(x));$('queueItems').append(row)});
+ attachFallbacks($('queueItems'));renderHistory();window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeWatch(){$('watch').classList.remove('visible');$('catalog').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+document.querySelectorAll('[data-filter]').forEach(b=>{if(!b.classList.contains('filter'))b.addEventListener('click',()=>{setFilter(b.dataset.filter);document.querySelectorAll('.side-item').forEach(x=>x.classList.remove('active'));b.classList.add('active')})});
+document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.side-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');closeWatch();if(b.dataset.nav==='history'){const ids=history;activeFilter='Semua';render();$('sectionTitle').textContent='Riwayat';const items=ids.map(id=>catalog.find(v=>v.id===id)).filter(Boolean);grid.replaceChildren();items.forEach(v=>grid.append(card(v)));$('resultCount').textContent=items.length+' video'}else{activeFilter='Semua';setFilter('Semua');if(b.dataset.nav==='home')window.scrollTo({top:0,behavior:'smooth'})}}));
+$('heroOpen').addEventListener('click',()=>openWatch(catalog[0]));$('heroWatch').addEventListener('click',()=>openWatch(catalog[0]));
+$('back').addEventListener('click',closeWatch);
+$('playToggle').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='▶'?'Ⅱ':'▶'});
+search.addEventListener('input',render);$('clearSearch').addEventListener('click',()=>{search.value='';render();search.focus()});
+render();renderHistory();attachFallbacks(document);
 </script>
 </body></html>
