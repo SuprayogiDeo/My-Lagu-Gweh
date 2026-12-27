@@ -14,6 +14,8 @@ try {
   for (const viewport of viewports) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
+      isMobile: viewport.name === 'mobile',
+      hasTouch: viewport.name === 'mobile',
       reducedMotion: 'no-preference'
     });
     const page = await context.newPage();
@@ -73,6 +75,20 @@ try {
               return res.ok && (await res.text()).includes('function animasiMasukHalaman');
             } catch { return false; }
           });
+          const interactionReady = await page.evaluate(async () => {
+            try {
+              const [gestureRes, cutubeRes] = await Promise.all([
+                fetch('animasi.js?browser-smoke=' + Date.now(), { cache: 'no-store' }),
+                fetch('cutube.js?browser-smoke=' + Date.now(), { cache: 'no-store' })
+              ]);
+              const [gestureSource, cutubeSource] = await Promise.all([gestureRes.text(), cutubeRes.text()]);
+              return gestureRes.ok && cutubeRes.ok
+                && gestureSource.includes('const AMBANG_GESER=10, DOMINASI_GESER=1.18')
+                && gestureSource.includes("e.type==='touchcancel'")
+                && cutubeSource.includes("'Segera Hadir'")
+                && cutubeSource.includes('CuTube akan segera hadir.');
+            } catch { return false; }
+          });
           const motionReady = await page.evaluate(async () => {
             const link = document.querySelector('link[href*="wavera-motion.css"]');
             if (!link) return false;
@@ -99,10 +115,10 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v81'");
+              return res.ok && (await res.text()).includes("const C='wavera-v82'");
             } catch { return false; }
           });
-          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady) {
+          if (title === 'WAVERA' && themeLink > 0 && motionLink > 0 && themeStatus && motionReady && serviceWorkerReady && appMotionReady && interactionReady) {
             published = true;
             break;
           }
@@ -237,6 +253,104 @@ try {
     await page.waitForFunction(() => document.querySelector('#tbLirik')?.getAttribute('aria-pressed') === 'false');
     await page.waitForFunction(() => !document.documentElement.classList.contains('vt-pemutar'));
 
+    // Horizontal player swipe must change track direction; ambiguous diagonal motion must not.
+    await page.evaluate(() => {
+      window.__waveraGestureSteps = [];
+      window.__waveraGesturePreviousCur = cur;
+      window.__waveraGesturePreviousStep = step;
+      cur = '__wavera-browser-gesture__';
+      step = direction => window.__waveraGestureSteps.push(direction);
+    });
+    const coverBox = await page.locator('#besar').boundingBox();
+    assert(coverBox, 'Player cover should be visible for swipe tests');
+    const centerX = coverBox.x + coverBox.width / 2;
+    const centerY = coverBox.y + coverBox.height / 2;
+
+    await page.mouse.move(centerX, centerY);
+    await page.mouse.down();
+    await page.mouse.move(centerX + 16, centerY + 16, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(420);
+    assert.deepEqual(
+      await page.evaluate(() => window.__waveraGestureSteps),
+      [],
+      'Diagonal movement should not trigger a track change'
+    );
+
+    await page.mouse.move(centerX, centerY);
+    await page.mouse.down();
+    await page.mouse.move(centerX - 100, centerY, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForFunction(() => window.__waveraGestureSteps?.length === 1);
+    assert.deepEqual(
+      await page.evaluate(() => window.__waveraGestureSteps),
+      [1],
+      'A completed left swipe should advance to the next track'
+    );
+    await page.waitForTimeout(360);
+
+    // Pointer cancellation should spring the cover back without changing tracks.
+    await page.mouse.move(centerX, centerY);
+    await page.mouse.down();
+    await page.mouse.move(centerX - 34, centerY, { steps: 3 });
+    await page.evaluate(() => {
+      document.querySelector('footer').dispatchEvent(new PointerEvent('pointercancel', {
+        bubbles: true, pointerId: 1, pointerType: 'mouse', isPrimary: true,
+        clientX: window.__waveraLastGestureX || 0, clientY: window.__waveraLastGestureY || 0
+      }));
+    });
+    await page.mouse.up();
+    await page.waitForTimeout(430);
+    assert.deepEqual(
+      await page.evaluate(() => window.__waveraGestureSteps),
+      [1],
+      'Cancelled swipe must not change tracks'
+    );
+    await page.evaluate(() => {
+      cur = window.__waveraGesturePreviousCur;
+      step = window.__waveraGesturePreviousStep;
+      delete window.__waveraGestureSteps;
+      delete window.__waveraGesturePreviousCur;
+      delete window.__waveraGesturePreviousStep;
+    });
+
+    // On touch-capable mobile, a system touchcancel at the top of the queue must restore the sheet.
+    if (viewport.name === 'mobile') {
+      const touchCancelTested = await page.evaluate(() => {
+        if (typeof Touch !== 'function' || typeof TouchEvent !== 'function') return false;
+        const footer = document.querySelector('footer');
+        const list = document.querySelector('#daftarAntre');
+        footer.classList.add('penuh','antrean');
+        list.scrollTop = 0;
+        const makeTouch = y => new Touch({
+          identifier: 41, target: list, clientX: 150, clientY: y,
+          screenX: 150, screenY: y, pageX: 150, pageY: y,
+          radiusX: 2, radiusY: 2, rotationAngle: 0, force: 1
+        });
+        const awal = makeTouch(80);
+        list.dispatchEvent(new TouchEvent('touchstart', {
+          bubbles: true, cancelable: true, touches: [awal],
+          targetTouches: [awal], changedTouches: [awal]
+        }));
+        const gerak = makeTouch(105);
+        list.dispatchEvent(new TouchEvent('touchmove', {
+          bubbles: true, cancelable: true, touches: [gerak],
+          targetTouches: [gerak], changedTouches: [gerak]
+        }));
+        list.dispatchEvent(new TouchEvent('touchcancel', {
+          bubbles: true, cancelable: true, touches: [],
+          targetTouches: [], changedTouches: [gerak]
+        }));
+        return true;
+      });
+      if (touchCancelTested) {
+        await page.waitForTimeout(620);
+        assert.equal(await fullPlayer.evaluate(el => el.classList.contains('penuh')), true);
+        assert.equal(await fullPlayer.evaluate(el => el.classList.contains('antrean')), true);
+        await fullPlayer.evaluate(el => el.classList.remove('antrean'));
+      }
+    }
+
     // Verify active shuffle/repeat indicators have no white dot; repeat-one keeps its "1" badge.
     const shuffleButton = page.locator('#acak');
     await shuffleButton.click();
@@ -297,6 +411,16 @@ try {
     await page.locator('nav button[data-tab="cutube"]').click();
     await page.waitForFunction(() => document.body.classList.contains('cu-active'));
     assert.equal(await page.locator('#cutubeRoot').isVisible(), true);
+    // Force an empty in-memory catalog so the real empty-state copy is exercised without touching stored data.
+    await page.evaluate(() => {
+      bankSongs = [];
+      window.renderCuTube();
+    });
+    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(), 'Segera Hadir');
+    assert.equal(
+      await page.locator('#cutubeRoot .cu-empty p').textContent(),
+      'CuTube akan segera hadir. Nantikan pembaruan berikutnya.'
+    );
     assert.equal(
       await page.locator('#cutubeRoot .cu-player-frame iframe').count(),
       0,
