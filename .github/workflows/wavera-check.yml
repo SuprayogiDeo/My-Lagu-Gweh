@@ -22,7 +22,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           set -e
-          for file in app.js animasi.js tampilan.js playlist.js jelajah.js cutube.js .github/scripts/wavera-browser-smoke.mjs; do
+          for file in app.js animasi.js tampilan.js playlist.js jelajah.js cutube.js .github/scripts/wavera-browser-smoke.mjs .github/scripts/wavera-final-audit.mjs; do
             node --check "$file"
           done
       - name: Check JSON, theme asset and service-worker cache
@@ -84,3 +84,5 @@ jobs:
           }
           console.log('WAVERA static smoke checks passed.');
           NODE
+      - name: Run final structural and PWA audit
+        run: node .github/scripts/wavera-final-audit.mjs
