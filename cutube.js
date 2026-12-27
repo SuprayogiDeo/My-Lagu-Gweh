@@ -77,11 +77,7 @@
     const page=text('section','cu-page cu-catalog');
     const heading=text('header','cu-heading');
     const labels=text('div','cu-heading-copy');
-    labels.append(
-      text('p','cu-eyebrow','WAVERA · VIDEO DISCOVERY'),
-      text('h1','','CuTube'),
-      text('p','cu-subtitle','Temukan dan nikmati video musik dalam satu ruang.')
-    );
+    labels.append(text('h1','','CuTube'));
     heading.append(labels);
     if(videos.length){
       const searchBox=text('label','cu-search');
@@ -120,8 +116,6 @@
       copy.append(text('p','cu-empty-help','Video musik akan tampil otomatis di sini setelah koleksi WAVERA selesai disiapkan.'));
       discovery.append(art,copy);
       page.append(discovery);
-      const note=text('p','cu-empty-footnote','Tidak ada video contoh atau tautan fiktif yang ditampilkan.');
-      page.append(note);
       host.append(page);
       return;
     }
