@@ -74,10 +74,13 @@ try {
               const thumbStart = source.indexOf('#geser::-webkit-slider-thumb{');
               const thumbEnd = thumbStart < 0 ? -1 : source.indexOf('}', thumbStart);
               const thumbRule = thumbEnd < 0 ? '' : source.slice(thumbStart, thumbEnd + 1);
+              const volumeStart = source.indexOf('footer.penuh #volume{');
+              const volumeEnd = volumeStart < 0 ? -1 : source.indexOf('}', volumeStart);
+              const volumeRule = volumeEnd < 0 ? '' : source.slice(volumeStart, volumeEnd + 1);
               return res.ok
                 && source.includes('--wv-seekbar-thumb-ready:opacity-reset;')
                 && source.includes('--wv-volume-accent:purple;')
-                && source.includes('footer.penuh #volume{\\n  accent-color:var(--wv-purple);')
+                && volumeRule.includes('accent-color:var(--wv-purple);')
                 && thumbRule.includes('width:0;')
                 && thumbRule.includes('height:0;')
                 && thumbRule.includes('opacity:1;');
