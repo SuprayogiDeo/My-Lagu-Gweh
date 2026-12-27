@@ -529,7 +529,7 @@ try {
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Empty CuTube should not create a video player');
 
     // Use a known-valid raster image so Chromium can decode thumbnails consistently.
-    const testPixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0sAAAAASUVORK5CYII=', 'base64');
+    const testPixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=', 'base64');
     await page.route('https://i.ytimg.com/**', route => route.fulfill({
       status:200,contentType:'image/png',body:testPixel
     }));
