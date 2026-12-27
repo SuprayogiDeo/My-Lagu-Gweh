@@ -124,6 +124,34 @@ try {
     );
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+    // Verify active shuffle/repeat indicators have no white dot; repeat-one keeps its "1" badge.
+    const fullPlayer = page.locator('footer');
+    await fullPlayer.evaluate(el => el.classList.add('penuh'));
+    const shuffleButton = page.locator('#acak');
+    await shuffleButton.click();
+    assert.equal(await shuffleButton.evaluate(el => el.classList.contains('on')), true);
+    assert.equal(
+      await shuffleButton.evaluate(el => getComputedStyle(el, '::after').content),
+      'none',
+      'Active shuffle should not render a white status dot'
+    );
+
+    const repeatButton = page.locator('#ulang');
+    await repeatButton.click();
+    assert.equal(await repeatButton.evaluate(el => el.classList.contains('on')), true);
+    assert.equal(
+      await repeatButton.evaluate(el => getComputedStyle(el, '::after').content),
+      'none',
+      'Active repeat-all should not render a white status dot'
+    );
+    await repeatButton.click();
+    assert.equal(
+      await repeatButton.evaluate(el => getComputedStyle(el, '::after').content),
+      '"1"',
+      'Repeat-one should retain its numeric mode indicator'
+    );
+    await fullPlayer.evaluate(el => el.classList.remove('penuh'));
+
     await page.locator('nav button[data-tab="cari"]').click();
     const search = page.locator('#cari');
     await search.waitFor({ state: 'visible' });

@@ -52,3 +52,10 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
     will-change:auto!important;
   }
 }
+
+/* Active shuffle/repeat state uses the accent color; no floating white status dots. */
+.penuh #acak.on::after,
+.penuh #ulang.on:not(.satu)::after{
+  content:none!important;
+  display:none!important;
+}
