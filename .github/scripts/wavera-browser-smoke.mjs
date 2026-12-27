@@ -182,7 +182,7 @@ try {
     assert(structure.navHeights.every(height => height >= 44), 'A navigation touch target is smaller than 44px');
     assert(structure.play.width >= 40 && structure.play.height >= 40, 'The play control is too small to tap comfortably');
     assert(structure.playLabel, 'The play control needs an accessible label');
-    assert(!/user-scalable\\s*=\\s*no|max(?:imum)?-scale\\s*=\\s*1(?:\\D|$)/i.test(structure.viewport), 'Pinch-to-zoom should stay enabled');
+    assert(!/user-scalable\s*=\s*no|max(?:imum)?-scale\s*=\s*1(?:\D|$)/i.test(structure.viewport), 'Pinch-to-zoom should stay enabled');
 
     assert.equal(themeCssStatus, 200, 'wavera.css did not load successfully');
     assert.equal(motionCssStatus, 200, 'wavera-motion.css did not load successfully');
