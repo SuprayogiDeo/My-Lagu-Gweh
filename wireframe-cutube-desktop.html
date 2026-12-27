@@ -29,7 +29,57 @@ main{min-width:0;padding:30px clamp(24px,4vw,62px) 118px;animation:appear .55s v
 @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes breathe{50%{transform:scale(1.2);opacity:.55}}@keyframes progress{from{width:8%}to{width:92%}}
 @media(max-width:1120px){.top{grid-template-columns:180px minmax(220px,1fr) 130px;padding:0 22px}.shell{grid-template-columns:176px minmax(0,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.feature{grid-template-columns:1.2fr .9fr}.watch-layout{grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr)}}
 @media(max-width:800px){.top{grid-template-columns:1fr auto;height:66px;padding:0 16px}.search{display:none}.shell{display:block}.rail{display:none}main{padding:25px 17px 110px}.page-head h1{font-size:29px}.feature{grid-template-columns:1fr;padding:13px;gap:12px}.poster{min-height:180px}.feature-copy{padding:8px 5px 12px}.feature-copy h2{font-size:26px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px}.meta{gap:8px}.mini-mark{width:27px;height:27px}.bottom-nav{bottom:10px}.watch-layout{grid-template-columns:1fr}.queue{margin-top:6px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+@media(max-width:560px){
+  .top{height:108px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:56px 42px;gap:0 10px;padding:0 14px}
+  .brand{grid-column:1;grid-row:1;font-size:13px;gap:8px;letter-spacing:.1em}
+  .top-actions{grid-column:2;grid-row:1;gap:7px}
+  .top-actions .round{width:33px;height:33px}
+  .top-actions .round:nth-child(2){display:none}
+  .avatar{width:30px;height:30px}
+  .search{display:flex;grid-column:1/-1;grid-row:2;height:38px;border-radius:12px;padding:0 12px}
+  .search kbd{display:none}
+  .shell{min-height:calc(100vh - 108px)}
+  main{padding:20px 14px 100px}
+  .page-head{align-items:flex-start;margin-bottom:17px}
+  .page-head h1{font-size:25px;max-width:340px}
+  .page-head p{font-size:12px;max-width:300px}
+  .head-action{font-size:0;padding:9px 11px;white-space:nowrap}
+  .head-action:first-letter{font-size:16px}
+  .feature{padding:10px;border-radius:17px;gap:8px}
+  .poster{aspect-ratio:16/9;min-height:0;border-radius:12px}
+  .poster-art{font-size:34px}
+  .feature-copy{padding:8px 5px 9px}
+  .feature-copy h2{font-size:23px;margin:10px 0 3px}
+  .feature-copy p{font-size:12px;line-height:1.5;margin:9px 0 13px}
+  .feature-copy .secondary{display:none}
+  .primary{padding:10px 14px;font-size:12px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin:20px -14px 20px;padding:0 14px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;padding:8px 14px}
+  .section-row{margin-bottom:13px}
+  .section-row h2{font-size:16px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:21px;max-width:680px;margin:0 auto}
+  .video-card{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .thumb{border-radius:13px;aspect-ratio:16/9}
+  .thumb strong{font-size:20px}
+  .meta{padding:10px 2px 0;gap:10px}
+  .mini-mark{width:34px;height:34px;border-radius:11px}
+  .meta h3{font-size:14px}
+  .meta p{font-size:12px}
+  .bottom-nav{bottom:max(9px,env(safe-area-inset-bottom));gap:5px;padding:6px 8px;border-radius:19px}
+  .bottom-nav button{width:43px;height:40px}
+  .watch-head{margin-bottom:12px;flex-wrap:wrap}
+  .watch-head span{font-size:11px}
+  .watch-layout{gap:17px}
+  .player{border-radius:13px}
+  .watch-title{font-size:20px;margin-top:13px}
+  .watch-actions{flex-wrap:wrap}
+  .watch-actions button{font-size:11px;padding:8px 10px}
+  .queue{padding:13px;border-radius:14px}
+  .queue-thumb{width:112px}
+}
+\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -44,15 +94,15 @@ main{min-width:0;padding:30px clamp(24px,4vw,62px) 118px;animation:appear .55s v
     <button class="active" data-nav="home"><span class="ico">⌂</span>Beranda</button>
     <button data-nav="collection"><span class="ico">▦</span>Koleksi video</button>
     <button data-nav="history"><span class="ico">◷</span>Riwayat</button>
-    <div class="rail-label">Jelajahi</div>
+    <div class="rail-label">Kategori koleksi</div>
     <button data-chip="Musik"><span class="ico">♫</span>Musik</button>
     <button data-chip="Cover"><span class="ico">◉</span>Cover</button>
     <button data-chip="Akustik"><span class="ico">♬</span>Akustik</button>
-    <div class="rail-note"><b>Ruang untuk video musikmu.</b>Video pilihanmu tersusun rapi dalam satu tempat.</div>
+    
   </aside>
   <main>
     <section class="catalog" id="catalog">
-      <div class="page-head"><div><div class="eyebrow">WAVERA VIDEO EXPERIENCE</div><h1>Temukan yang ingin kamu dengar.</h1><p>Video musik pilihanmu, dalam satu ruang yang tenang.</p></div><button class="head-action">＋ Tambah video</button></div>
+      <div class="page-head"><div><div class="eyebrow">WAVERA VIDEO EXPERIENCE</div><h1>Koleksi video musikmu.</h1><p>Video musik pilihanmu, dalam satu ruang yang tenang.</p></div><button class="head-action">＋ Tambah video</button></div>
       <section class="feature">
         <div class="poster"><div class="poster-art">505<small>ARCTIC MONKEYS</small></div><button class="play" aria-label="Putar video pilihan">▶</button></div>
         <div class="feature-copy"><span class="tag">✦ Pilihan hari ini</span><h2>505</h2><div class="artist">Arctic Monkeys</div><p>Putar kembali lagu favoritmu dalam pengalaman video yang lebih fokus dan nyaman.</p><button class="primary" id="featurePlay">▶ &nbsp; Tonton sekarang</button><button class="secondary" id="featureExplore">Jelajahi</button></div>
