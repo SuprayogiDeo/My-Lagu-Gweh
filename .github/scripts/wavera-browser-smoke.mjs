@@ -70,8 +70,15 @@ try {
             if (!link) return false;
             try {
               const res = await fetch(link.href, { cache: 'no-store' });
-              return res.ok && (await res.text()).includes('--wv-seekbar-thumb-ready:opacity-reset;')
-                && /#geser::-webkit-slider-thumb\\s*\\{[^}]*width:0;[^}]*height:0;[^}]*opacity:1;[\\s\\S]*?\\}/.test(await res.clone().text());
+              const source = await res.text();
+              const thumbStart = source.indexOf('#geser::-webkit-slider-thumb{');
+              const thumbEnd = thumbStart < 0 ? -1 : source.indexOf('}', thumbStart);
+              const thumbRule = thumbEnd < 0 ? '' : source.slice(thumbStart, thumbEnd + 1);
+              return res.ok
+                && source.includes('--wv-seekbar-thumb-ready:opacity-reset;')
+                && thumbRule.includes('width:0;')
+                && thumbRule.includes('height:0;')
+                && thumbRule.includes('opacity:1;');
             } catch { return false; }
           });
           const serviceWorkerReady = await page.evaluate(async () => {
