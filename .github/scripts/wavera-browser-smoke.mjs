@@ -537,6 +537,10 @@ try {
       status:200,contentType:'image/svg+xml',
       body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"></svg>'
     }));
+    await page.route('https://drive.google.com/file/**/preview', route => route.fulfill({
+      status:200,contentType:'text/html',
+      body:'<!doctype html><html><body style="background:#101116;color:white">CuTube player test frame</body></html>'
+    }));
 
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
@@ -551,6 +555,18 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Temukan video musikmu.');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Featured video must not autoplay');
+
+    // Mobile search must not turn into a blank screen when the field is first focused.
+    if (viewport.mobile) {
+      const cuSearch = page.locator('#cutubeRoot .cu-search input');
+      await cuSearch.focus();
+      assert.equal(await page.locator('#cutubeRoot .cu-saran-heading').textContent(), 'Video dalam koleksi kamu');
+      assert.equal(await page.locator('#cutubeRoot .cu-saran-baris').count(), 2, 'Focus with an empty query should show videos from the private collection');
+      await cuSearch.fill('query-yang-tidak-ada-123');
+      assert.equal(await page.locator('#cutubeRoot .cu-saran-empty').textContent(), 'Tidak ada video yang cocok dengan pencarian ini.');
+      await cuSearch.fill('');
+      assert.equal(await page.locator('#cutubeRoot .cu-saran-baris').count(), 2, 'Clearing search should restore collection suggestions');
+    }
     // YouTube is the primary thumbnail; Google Drive is the fallback; failed images leave a designed placeholder.
     const featuredFallback = await page.locator('#cutubeRoot .cu-featured-media').evaluate(button => {
       const image = button.querySelector('img');
@@ -605,6 +621,13 @@ try {
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame iframe').count(), 1, 'Selecting a featured video should open Watch View');
+    await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
+    assert.equal(await page.locator('#cutubeRoot .cu-player-note').isVisible(), true, 'The player should explain its Google Drive loading state');
+    assert.equal(await page.locator('#cutubeRoot .cu-open-drive').isVisible(), true, 'The user must be able to open the video directly in Drive');
+    await page.locator('#cutubeRoot .cu-player-frame iframe').evaluate(iframe => iframe.dispatchEvent(new Event('error')));
+    assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed player load should expose a retry action');
+    await page.locator('#cutubeRoot .cu-player-retry').click();
+    await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
     const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('wavera-cutube-history-v1')||'[]'));
     assert.equal(savedHistory[0]?.id, 'drive-test-1', 'Opening a video should save it to watch history');
     await page.locator('#cutubeRoot .cu-back').click();
