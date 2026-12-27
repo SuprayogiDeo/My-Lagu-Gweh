@@ -96,14 +96,16 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
   border-radius:50%;
   background:var(--wv-text);
   box-shadow:0 1px 7px rgba(0,0,0,.42);
-  opacity:0;
+  opacity:1;
+  visibility:hidden;
   transform:scale(.82);
-  transition:opacity 160ms ease,transform 160ms var(--wv-motion-ease);
+  transition:transform 160ms var(--wv-motion-ease);
 }
 #geser:hover::-moz-range-thumb,
 #geser:focus-visible::-moz-range-thumb,
 #geser:active::-moz-range-thumb{
   opacity:1;
+  visibility:visible;
   transform:scale(1);
 }
 #geser:focus-visible{
