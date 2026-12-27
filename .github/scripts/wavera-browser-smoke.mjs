@@ -529,14 +529,49 @@ try {
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
       window.cuTubeSetVideos([
-        {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
-        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true}
+        {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',youtube_id:'yt-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
+        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true}
       ]);
     });
     assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
     assert.equal(await page.locator('#cutubeRoot .cu-feature-info h2').textContent(), 'Temukan video musikmu.');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Featured video must not autoplay');
+    // YouTube is the primary thumbnail; Google Drive is the fallback; failed images leave a designed placeholder.
+    const featuredFallback = await page.locator('#cutubeRoot .cu-featured-media').evaluate(button => {
+      const image = button.querySelector('img');
+      if (!image) return null;
+      const primary = image.src;
+      image.dispatchEvent(new Event('error'));
+      const fallback = image.src;
+      image.dispatchEvent(new Event('error'));
+      return {
+        primary,
+        fallback,
+        removed: !image.isConnected,
+        placeholder: button.classList.contains('cu-feature-no-thumb')
+      };
+    });
+    assert(featuredFallback, 'Featured poster should create an image element');
+    assert.match(featuredFallback.primary, /i\\.ytimg\\.com\\/vi\\/yt-test-1\\/hqdefault\\.jpg$/, 'Featured poster should try its YouTube thumbnail first');
+    assert.match(featuredFallback.fallback, /drive\\.google\\.com\\/thumbnail\\?id=drive-test-1/, 'Featured poster should fall back to its Google Drive thumbnail');
+    assert.equal(featuredFallback.removed, true, 'Failed thumbnail sources should remove the image cleanly');
+    assert.equal(featuredFallback.placeholder, true, 'Failed featured thumbnail should retain the designed placeholder');
+
+    const cardFallback = await page.locator('#cutubeRoot .cu-grid .cu-thumb').first().evaluate(cover => {
+      const image = cover.querySelector('img');
+      if (!image) return null;
+      const primary = image.src;
+      image.dispatchEvent(new Event('error'));
+      const fallback = image.src;
+      image.dispatchEvent(new Event('error'));
+      return {primary, fallback, removed: !image.isConnected, placeholder: cover.classList.contains('cu-no-thumb')};
+    });
+    assert(cardFallback, 'Video card should create a thumbnail image');
+    assert.match(cardFallback.primary, /i\\.ytimg\\.com\\/vi\\/yt-test-1\\/hqdefault\\.jpg$/, 'Video card should try YouTube thumbnail first');
+    assert.match(cardFallback.fallback, /drive\\.google\\.com\\/thumbnail\\?id=drive-test-1/, 'Video card should try Google Drive after YouTube fails');
+    assert.equal(cardFallback.removed, true, 'Card image should be removed only after both sources fail');
+    assert.equal(cardFallback.placeholder, true, 'Video card should show its no-thumbnail placeholder');
     const navCss = await page.locator('nav').evaluate(el => {
       const rect = el.getBoundingClientRect();
       return {
