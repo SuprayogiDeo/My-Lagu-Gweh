@@ -3,8 +3,10 @@ import { chromium } from 'playwright';
 
 const site = 'https://suprayogideo.github.io/My-Lagu-Gweh/';
 const viewports = [
-  { name: 'desktop', width: 1440, height: 900 },
-  { name: 'mobile', width: 390, height: 844 }
+  { name: 'desktop', width: 1440, height: 900, mobile: false },
+  { name: 'tablet', width: 768, height: 1024, mobile: true },
+  { name: 'mobile', width: 390, height: 844, mobile: true },
+  { name: 'compact-mobile', width: 360, height: 780, mobile: true }
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -14,8 +16,8 @@ try {
   for (const viewport of viewports) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
-      isMobile: viewport.name === 'mobile',
-      hasTouch: viewport.name === 'mobile',
+      isMobile: viewport.mobile,
+      hasTouch: viewport.mobile,
       // UI smoke tests validate sw.js contents separately; block runtime registration
       // so a transient controllerchange update prompt cannot intercept test clicks.
       serviceWorkers: 'block',
@@ -151,6 +153,36 @@ try {
       '#080B16'
     );
     await page.waitForFunction(() => document.querySelectorAll('nav button').length === 6);
+
+    // Final responsive and accessibility structure checks on every viewport.
+    const structure = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
+      const required = ['judulTab','lagu','cutubeRoot','besar','kini','artis','play','prev','next','acak','ulang','geser','tbLirik','tbAntre','antrean','daftarAntre','panel','pesan'];
+      const nav = [...document.querySelectorAll('nav button')];
+      const play = document.querySelector('#play');
+      const rect = el => {
+        const r = el.getBoundingClientRect();
+        return { width: r.width, height: r.height };
+      };
+      return {
+        duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
+        missing: required.filter(id => !document.getElementById(id)),
+        navCount: nav.length,
+        navLabels: nav.map(el => el.textContent.trim()),
+        navHeights: nav.map(el => rect(el).height),
+        play: rect(play),
+        playLabel: play?.getAttribute('aria-label'),
+        viewport: document.querySelector('meta[name="viewport"]')?.content || ''
+      };
+    });
+    assert.deepEqual(structure.duplicateIds, [], 'Runtime DOM contains duplicate IDs');
+    assert.deepEqual(structure.missing, [], 'A required player/navigation element is missing');
+    assert.equal(structure.navCount, 6, 'WAVERA should expose six navigation tabs');
+    assert(structure.navLabels.every(Boolean), 'Every navigation tab needs a visible label');
+    assert(structure.navHeights.every(height => height >= 44), 'A navigation touch target is smaller than 44px');
+    assert(structure.play.width >= 40 && structure.play.height >= 40, 'The play control is too small to tap comfortably');
+    assert(structure.playLabel, 'The play control needs an accessible label');
+    assert(!/user-scalable\\s*=\\s*no|max(?:imum)?-scale\\s*=\\s*1(?:\\D|$)/i.test(structure.viewport), 'Pinch-to-zoom should stay enabled');
 
     assert.equal(themeCssStatus, 200, 'wavera.css did not load successfully');
     assert.equal(motionCssStatus, 200, 'wavera-motion.css did not load successfully');
@@ -381,7 +413,7 @@ try {
     });
 
     // On touch-capable mobile, a system touchcancel at the top of the queue must restore the sheet.
-    if (viewport.name === 'mobile') {
+    if (viewport.mobile) {
       const touchCancelTested = await page.evaluate(() => {
         if (typeof Touch !== 'function' || typeof TouchEvent !== 'function') return false;
         const footer = document.querySelector('footer');
