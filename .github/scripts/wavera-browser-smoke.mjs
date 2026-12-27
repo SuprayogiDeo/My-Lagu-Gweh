@@ -16,6 +16,9 @@ try {
       viewport: { width: viewport.width, height: viewport.height },
       isMobile: viewport.name === 'mobile',
       hasTouch: viewport.name === 'mobile',
+      // UI smoke tests validate sw.js contents separately; block runtime registration
+      // so a transient controllerchange update prompt cannot intercept test clicks.
+      serviceWorkers: 'block',
       reducedMotion: 'no-preference'
     });
     const page = await context.newPage();
