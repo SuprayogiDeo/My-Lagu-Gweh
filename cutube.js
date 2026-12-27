@@ -51,8 +51,8 @@
 
   let bankSongsPromise=null, manualTimerCleanup=null;
   const normSong=value=>String(value||'').normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('id')
-    .replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
+    .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('id')
+    .replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
   async function cariLaguAudio(song){
     if(!bankSongsPromise){
       bankSongsPromise=fetch('bank.json',{cache:'no-cache'}).then(r=>{
@@ -81,16 +81,17 @@
   }
   function parseLirikVideo(content){
     const rows=[];
-    for(const line of String(content||'').replace(/\\r/g,'').split('\\n')){
-      const stamps=[...line.matchAll(/\\[(\\d+):(\\d+(?:\\.\\d+)?)\\]/g)];
-      const textLine=line.replace(/\\[[^\\]]*\\]/g,'').trim();
+    for(const line of String(content||'').replace(/\r/g,'').split('\n')){
+      const stamps=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+      const textLine=line.replace(/\[[^\]]*\]/g,'').trim();
       if(stamps.length){
         for(const stamp of stamps)rows.push({time:+stamp[1]*60+ +stamp[2],text:textLine});
       }else if(textLine)rows.push({time:null,text:textLine});
       else if(rows.length)rows.push({time:null,text:'',blank:true});
     }
-    return rows.sort((a,b)=>a.time==null||b.time==null?0:a.time-b.time);
+    return rows;
   }
+
   const toast=message=>{
     const p=$('pesan'); if(!p)return;
     p.textContent=message;p.hidden=false;
