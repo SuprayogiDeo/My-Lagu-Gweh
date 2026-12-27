@@ -1,1 +1,72 @@
-[]
+[
+  {
+    "title": "505",
+    "artist": "Arctic Monkeys",
+    "youtube_id": "CKI8iQTgZKU",
+    "gdrive_id": "1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4",
+    "video_duration": 252
+  },
+  {
+    "title": "A Sky Full of Stars",
+    "artist": "Coldplay",
+    "youtube_id": "VPRjCeoBqrI",
+    "gdrive_id": "1rz-P8yqimrtkVmxu5axyvCvPqSE2fgJs",
+    "video_duration": 254
+  },
+  {
+    "title": "About You",
+    "artist": "The 1975",
+    "youtube_id": "tGv7CUutzqU",
+    "gdrive_id": "1tsHcrd2KR59irrWZxH7i7FU4LYluYV17",
+    "video_duration": 327
+  },
+  {
+    "title": "After Last Night (with Thundercat & Bootsy Collins)",
+    "artist": "Bruno Mars, Anderson .Paak, Silk Sonic, Thundercat, Bootsy Collins",
+    "youtube_id": "-cy_tDQPXHk",
+    "gdrive_id": "1hgGTsMcWwzLKk1l8Po_GDQpBc4_k-U8s",
+    "video_duration": 250
+  },
+  {
+    "title": "Akad",
+    "artist": "Payung Teduh",
+    "youtube_id": "viW0M5R2BLo",
+    "gdrive_id": "10JxGJb7RDhJjBuC5FJyTqcG3dyr4808h",
+    "video_duration": 256
+  },
+  {
+    "title": "All I Ask",
+    "artist": "Adele",
+    "youtube_id": "uFeVU_V7sZ4",
+    "gdrive_id": "1hXGAOTScGtHkL9Hio4EKSPdrbietw1d2",
+    "video_duration": 270
+  },
+  {
+    "title": "All Too Well (Taylor's Version)",
+    "artist": "Taylor Swift",
+    "youtube_id": "sRxrwjOtIag",
+    "gdrive_id": "1PhDl9Oj53nS8Comv5FNkNCpCo1mCLRqT",
+    "video_duration": 612
+  },
+  {
+    "title": "Always",
+    "artist": "Daniel Caesar",
+    "youtube_id": "aXZ2AJifjFI",
+    "gdrive_id": "1I89e-ZpMzmV7MFwHUKoH7KcP25izFcGz",
+    "video_duration": 220
+  },
+  {
+    "title": "AMAZING",
+    "artist": "Rex Orange County",
+    "youtube_id": "nr2CsEtXxmI",
+    "gdrive_id": "1W7fLH_2BKCwdx2lTAA27yQwmL7Ng7gmO",
+    "video_duration": 260
+  },
+  {
+    "title": "Amin Paling Serius",
+    "artist": "Sal Priadi & Nadin Amizah",
+    "youtube_id": "ZRMDxjRdJV8",
+    "gdrive_id": "1gr3WeHm34wR4Sbs0kE_CfbmAqm4rkpFk",
+    "video_duration": 306
+  }
+]
