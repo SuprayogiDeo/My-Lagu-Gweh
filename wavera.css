@@ -325,3 +325,9 @@ body.cu-active .cu-page{color:var(--wv-text)}
 
 /* iOS Safari zooms the page when a focused input uses text smaller than 16px. */
 .cu-search input{font-size:16px!important}
+
+/* Bottom tab bar: icon-only visual labels with accessible names retained in HTML. */
+nav{bottom:calc(2px + env(safe-area-inset-bottom))!important}
+nav button{min-height:50px;padding:0!important;display:flex;align-items:center;justify-content:center}
+nav .nav-label{display:none!important}
+nav .nav-icon{display:block;width:26px;height:26px;flex:none}
