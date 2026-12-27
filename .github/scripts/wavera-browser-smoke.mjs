@@ -528,14 +528,13 @@ try {
     assert.equal(await page.locator('nav button[data-tab="cutube"] .nav-label').isVisible(), false, 'CuTube tab should remain icon-only');
     assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Empty CuTube should not create a video player');
 
-    // Keep image requests deterministic so the test can manually trigger both fallback errors.
+    // Use a known-valid raster image so Chromium can decode thumbnails consistently.
+    const testPixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0sAAAAASUVORK5CYII=', 'base64');
     await page.route('https://i.ytimg.com/**', route => route.fulfill({
-      status:200,contentType:'image/svg+xml',
-      body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"></svg>'
+      status:200,contentType:'image/png',body:testPixel
     }));
     await page.route('https://drive.google.com/thumbnail**', route => route.fulfill({
-      status:200,contentType:'image/svg+xml',
-      body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"></svg>'
+      status:200,contentType:'image/png',body:testPixel
     }));
     await page.route('https://drive.google.com/file/**/preview', route => route.fulfill({
       status:200,contentType:'text/html',
