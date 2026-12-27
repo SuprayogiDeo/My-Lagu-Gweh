@@ -25,6 +25,8 @@ jobs:
           for file in app.js animasi.js tampilan.js playlist.js jelajah.js cutube.js .github/scripts/wavera-browser-smoke.mjs .github/scripts/wavera-final-audit.mjs; do
             node --check "$file"
           done
+      - name: Test safe video backfill matching
+        run: python .github/scripts/test_video_lama.py
       - name: Check JSON, theme asset and service-worker cache
         run: |
           node --input-type=module <<'NODE'
@@ -53,7 +55,7 @@ jobs:
           if (!sw.includes("'wavera.css'") || !sw.includes("'wavera-motion.css'")) {
             throw new Error('WAVERA theme is missing from the service-worker precache list');
           }
-          if (!sw.includes("const C='wavera-v105'")) {
+          if (!sw.includes("const C='wavera-v106'")) {
             throw new Error('Service-worker cache version must be bumped when cached assets change');
           }
           const playerUI = fs.readFileSync('tampilan.js', 'utf8');
