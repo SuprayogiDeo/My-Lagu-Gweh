@@ -53,12 +53,12 @@ jobs:
           if (!sw.includes("'wavera.css'") || !sw.includes("'wavera-motion.css'")) {
             throw new Error('WAVERA theme is missing from the service-worker precache list');
           }
-          if (!sw.includes("const C='wavera-v80'")) {
+          if (!sw.includes("const C='wavera-v81'")) {
             throw new Error('Service-worker cache version must be bumped when cached assets change');
           }
           const motion = fs.readFileSync('wavera-motion.css', 'utf8');
-          if (!motion.includes('--wv-page-transition:api-v1')) {
-            throw new Error('WAVERA page-transition layer is missing');
+          if (!motion.includes('--wv-page-transition:api-v1') || !motion.includes('--wv-panel-queue:latest-action')) {
+            throw new Error('WAVERA page/panel transition layer is missing');
           }
           if (!html.includes('#080B16') || !html.includes('<title>WAVERA</title>')) {
             throw new Error('WAVERA document identity/theme metadata is missing');
