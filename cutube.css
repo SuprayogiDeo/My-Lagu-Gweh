@@ -201,3 +201,30 @@ body.cu-active{padding-top:0}
 .cu-ikon-cari::before{content:"";display:block;width:22px;height:22px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2710.5%27%20cy%3D%2710.5%27%20r%3D%276.5%27/%3E%3Cpath%20d%3D%27M15.5%2015.5L21%2021%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2710.5%27%20cy%3D%2710.5%27%20r%3D%276.5%27/%3E%3Cpath%20d%3D%27M15.5%2015.5L21%2021%27/%3E%3C/svg%3E") center/contain no-repeat}
 /* CuTube tanpa pemutar mini */
 body.cu-active>footer:not(.penuh){display:none!important}
+
+
+/* Perbaikan umpan balik pencarian dan pemutar CuTube */
+@media(max-width:899px){
+  .cu-saran{padding:2px 0 18px}
+  .cu-saran-heading{margin:8px 4px 5px;color:var(--cu-muted);font-size:.72rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+  .cu-saran-empty{margin:18px 4px;padding:16px 0;color:var(--cu-muted);font-size:.88rem;line-height:1.5}
+  .cu-saran-baris{border-bottom:1px solid #ffffff0b}
+  .cu-saran-pilih{gap:13px;min-height:60px}
+  .cu-saran-ikon{width:25px;height:25px;display:grid;place-items:center;border-radius:7px;background:#171f36;font-size:.9rem}
+  .cu-saran-pilih img{width:76px;height:43px;border-radius:5px}
+}
+.cu-player-frame{isolation:isolate}
+.cu-player-frame[aria-busy=true]{background:#080b16}
+.cu-player-loading{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;background:rgba(5,8,18,.94);color:var(--cu-text);text-align:center}
+.cu-player-loading[hidden]{display:none!important}
+.cu-player-loading strong{font-size:.88rem;font-weight:700}
+.cu-player-loading small{max-width:330px;color:var(--cu-muted);font-size:.75rem;line-height:1.5}
+.cu-player-spinner{width:27px;height:27px;border:2px solid #ffffff25;border-top-color:#a995ff;border-radius:50%;animation:cu-player-spin .85s linear infinite}
+.cu-player-loading.is-delayed .cu-player-spinner{display:none}
+.cu-player-retry{margin-top:4px;padding:8px 13px;border:1px solid #625b91;border-radius:8px;background:#29253c;color:#e7e0ff;font-size:.78rem;font-weight:650}
+.cu-player-note{margin:8px 2px 0;color:var(--cu-muted);font-size:.74rem;line-height:1.45}
+.cu-player-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:11px}
+.cu-open-drive{padding:10px 15px;border:1px solid #34415e;border-radius:24px;background:#151e36;color:#eef0ff;font-size:.84rem;text-decoration:none}
+.cu-open-drive:hover,.cu-fullscreen:hover{border-color:#8578bd;background:#1d2743}
+@keyframes cu-player-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cu-player-spinner{animation:none}}
