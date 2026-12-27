@@ -145,6 +145,10 @@ assert(app.includes("setActionHandler('nexttrack'") && app.includes("setActionHa
 assert(player.includes('function statusPutar(status)') && player.includes("audio.addEventListener('waiting'") && player.includes("audio.addEventListener('playing'"), 'Accessible playback status synchronization is missing');
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
 assert(cutube.includes('Ruang untuk video musikmu.') && !cutube.includes('CuTube sudah siap') && !cutube.includes('cu-add-guide'), 'CuTube empty state should contain only its concise title');
+assert(cutube.includes("HISTORY_KEY='wavera-cutube-history-v1'") && cutube.includes('function readVideoHistory(videos)') && cutube.includes("text('h2','','Lanjutkan Menonton')"), 'CuTube watch history should persist and render conditionally');
+assert(cutube.includes('const featuredSong=videos[0]') && cutube.includes('cu-featured-media'), 'CuTube Discovery should automatically select a static featured video');
+assert(cssFiles.includes('cutube.css') && read('cutube.css').includes('flex-direction:column') && read('cutube.css').includes('width:68px'), 'Desktop CuTube should use a slim icon-only sidebar');
+assert(!read('cutube.css').includes('cu-wave-art') && !read('cutube.css').includes('cu-wave-bars'), 'Empty CuTube should not render decorative wave elements');
 assert(/data-tab="cutube"[^>]*aria-label="CuTube"/.test(html) && theme.includes('nav .nav-label{display:none!important}'), 'Icon-only navigation must retain accessible tab names');
 assert(read('cutube.css').includes('nav [data-tab=cutube] .ikon-cutube::before'), 'CuTube navigation must use its video outline icon');
 assert(sw.includes("caches.match('index.html')"), 'Offline navigation fallback is missing');
