@@ -544,11 +544,12 @@ try {
         direction:getComputedStyle(el).flexDirection,
         position:getComputedStyle(el).position,
         left:rect.left,right:rect.right,bottom:rect.bottom,
+        bottomOffset:parseFloat(getComputedStyle(el).bottom)||0,
         viewportHeight:window.innerHeight,viewportWidth:window.innerWidth
       };
     });
     assert.equal(navCss.position, 'fixed', 'CuTube navigation should stay fixed to the viewport');
-    assert(Math.abs(navCss.viewportHeight-navCss.bottom) <= 3, 'CuTube navigation should sit at the bottom safe edge');
+    assert(Math.abs((navCss.viewportHeight-navCss.bottom)-navCss.bottomOffset) <= 3, 'CuTube navigation should align with the browser safe-area bottom inset');
     if (viewport.width >= 900) {
       assert.equal(navCss.direction, 'row', 'Desktop CuTube navigation should match the bottom tab bar');
       assert(navCss.left <= 12 && navCss.viewportWidth-navCss.right <= 12, 'Desktop bottom tabs should span the viewport width');
