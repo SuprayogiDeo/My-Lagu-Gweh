@@ -482,3 +482,29 @@ body.cu-active>footer:not(.penuh){display:none!important}
   body.cu-active .cu-thumb img,body.cu-active .cu-featured-media img,
   body.cu-active .cu-player-spinner{animation:none!important;transition:none!important}
 }
+
+/* Search presentation takes precedence over the persistent CuTube shell. */
+@media(max-width:899px){
+  body.cu-active .cu-catalog.cu-mencari .cu-topbar,
+  body.cu-active .cu-catalog.cu-hasil .cu-topbar{
+    height:60px;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:1fr;
+    gap:8px;padding:0 14px
+  }
+  body.cu-active .cu-catalog.cu-mencari .cu-brand,
+  body.cu-active .cu-catalog.cu-hasil .cu-brand{display:none}
+  body.cu-active .cu-catalog.cu-mencari .cu-search-icon,
+  body.cu-active .cu-catalog.cu-hasil .cu-search-icon{display:none}
+  body.cu-active .cu-catalog.cu-mencari .cu-cari-back,
+  body.cu-active .cu-catalog.cu-hasil .cu-cari-back{
+    display:grid;place-items:center;grid-column:1;grid-row:1;
+    width:36px;height:40px;margin:0;padding:0;border:0;background:transparent
+  }
+  body.cu-active .cu-catalog.cu-mencari .cu-topbar .cu-search,
+  body.cu-active .cu-catalog.cu-hasil .cu-topbar .cu-search{
+    display:flex;grid-column:2;grid-row:1;width:100%;max-width:none;height:40px;margin:0
+  }
+  body.cu-active .cu-catalog.cu-mencari .cu-layout{display:none!important}
+  body.cu-active.cu-cari nav{display:none!important}
+}
+body.cu-active .cu-featured[hidden],body.cu-active .cu-page-heading[hidden],
+body.cu-active .cu-chips[hidden],body.cu-active .cu-section-head[hidden]{display:none!important}
