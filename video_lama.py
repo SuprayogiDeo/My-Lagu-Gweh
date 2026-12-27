@@ -84,8 +84,6 @@ def cocok_kandidat(artis: str, judul: str, info: dict) -> tuple[bool, float, str
     # diperbolehkan, tetapi judul lagu harus muncul utuh di metadata.
     if target_judul in judul_video:
         title_score = max(title_score, 0.96)
-    elif judul_video in target_judul:
-        title_score = max(title_score, 0.94)
     title_ok = target_judul in judul_video or title_score >= BATAS_COCOK_JUDUL
     if not title_ok:
         return False, title_score, f"judul tidak cukup cocok ({title_score:.2f})"
@@ -93,11 +91,6 @@ def cocok_kandidat(artis: str, judul: str, info: dict) -> tuple[bool, float, str
     if not target_artis:
         return True, title_score, "artis kosong di katalog; judul cocok"
 
-    artist_fields = [
-        str(info.get(k) or "")
-        for k in ("artist", "creator", "uploader", "channel", "channel_title")
-    ]
-    artist_text = normalisasi(" ".join(artist_fields))
     expected_parts = bagian_artis(artis)
     matched_parts = [part for part in expected_parts if part and part in teks_video]
     artist_score = len(matched_parts) / max(1, len(expected_parts))
