@@ -264,6 +264,20 @@ try {
       0,
       'CuTube unexpectedly opened a video automatically'
     );
+    const beforeCutubeExit = await page.evaluate(() => window.__waveraViewTransitions);
+    await page.locator('nav button[data-tab="playlist"]').click();
+    await page.waitForFunction(() =>
+      !document.body.classList.contains('cu-active')
+      && document.querySelector('#judulTab')?.textContent === 'Playlist'
+    );
+    await page.waitForFunction(() => !document.documentElement.classList.contains('vt-halaman'));
+    if (transitionApi) {
+      assert.equal(
+        await page.evaluate(() => window.__waveraViewTransitions),
+        beforeCutubeExit + 1,
+        'Leaving CuTube should animate back to the music library'
+      );
+    }
 
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
