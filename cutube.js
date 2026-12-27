@@ -118,6 +118,7 @@
   function renderCuTube(){
     const host=root();
     if(!host)return;
+    if(manualTimerCleanup)manualTimerCleanup();
     host.hidden=false;host.replaceChildren();
     kembaliCari=null;document.body.classList.remove('cu-cari');
     const videos=allVideos();
