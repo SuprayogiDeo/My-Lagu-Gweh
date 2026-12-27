@@ -4,6 +4,7 @@
   --wv-motion-duration:240ms;
   --wv-seekbar-thumb-size:12px;
   --wv-seekbar-thumb-mode:size;
+  --wv-seekbar-thumb-ready:opacity-reset;
   --wv-motion-ease:cubic-bezier(.22,.75,.25,1);
 }
 nav button{
@@ -70,6 +71,7 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
 }
 #geser::-webkit-slider-thumb{
   -webkit-appearance:none;
+  opacity:1;
   width:0;
   height:0;
   margin-top:calc(var(--tebal)/2);
@@ -88,6 +90,7 @@ button:focus-visible,.cu-thumb:focus-visible,.jpetak button:focus-visible{
   margin-top:calc((var(--tebal) - var(--wv-seekbar-thumb-size))/2);
 }
 #geser::-moz-range-thumb{
+  opacity:1;
   width:0;
   height:0;
   border:0;
