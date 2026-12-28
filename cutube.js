@@ -399,6 +399,62 @@
     video.poster=thumbnailSources(song)[0]||'';
     const streamUrl=STREAM_WORKER+'/video?id='+encodeURIComponent(song.gdrive_id);
 
+    const seekFeedback=text('div','cu-seek-feedback');
+    seekFeedback.setAttribute('aria-hidden','true');
+    const seekBack=text('span','cu-seek-flash cu-seek-flash-left','−10');
+    const seekForward=text('span','cu-seek-flash cu-seek-flash-right','+10');
+    seekFeedback.append(seekBack,seekForward);
+    let lastTouchTap=null;
+    let seekBackTimer=0,seekForwardTimer=0;
+
+    function tampilkanSeek(delta){
+      const flash=delta<0?seekBack:seekForward;
+      const oldTimer=delta<0?seekBackTimer:seekForwardTimer;
+      window.clearTimeout(oldTimer);
+      flash.classList.remove('is-visible');
+      void flash.offsetWidth;
+      flash.classList.add('is-visible');
+      const timer=window.setTimeout(()=>flash.classList.remove('is-visible'),620);
+      if(delta<0)seekBackTimer=timer;else seekForwardTimer=timer;
+    }
+    function seekByGesture(delta){
+      if(video.readyState<1||!Number.isFinite(video.duration)||video.duration<=0)return;
+      const nextTime=Math.max(0,Math.min(video.duration,video.currentTime+delta));
+      try{
+        video.currentTime=nextTime;
+        tampilkanSeek(delta);
+      }catch{}
+    }
+    function arahKetukVideo(event){
+      const rect=video.getBoundingClientRect();
+      if(!rect.width||!rect.height)return 0;
+      const x=event.clientX-rect.left;
+      const y=event.clientY-rect.top;
+      // Keep the native seek bar and transport controls fully interactive.
+      if(y>=rect.height-Math.max(52,rect.height*.16))return 0;
+      return x<rect.width/2?-10:10;
+    }
+    video.addEventListener('dblclick',event=>{
+      const delta=arahKetukVideo(event);
+      if(!delta)return;
+      event.preventDefault();
+      event.stopPropagation();
+      seekByGesture(delta);
+    });
+    video.addEventListener('pointerup',event=>{
+      if(event.pointerType!=='touch'||!event.isPrimary)return;
+      const delta=arahKetukVideo(event);
+      if(!delta){lastTouchTap=null;return}
+      const now=performance.now();
+      if(lastTouchTap&&lastTouchTap.delta===delta&&now-lastTouchTap.at<=330){
+        lastTouchTap=null;
+        event.preventDefault();
+        seekByGesture(delta);
+      }else{
+        lastTouchTap={delta,at:now};
+      }
+    },{passive:false});
+
     const loading=text('div','cu-player-loading');
     loading.setAttribute('role','status');
     loading.setAttribute('aria-label','Video sedang memuat');
@@ -479,7 +535,7 @@
     });
 
     activeMedia=video;
-    frame.append(video,loading);
+    frame.append(video,seekFeedback,loading);
 
     player.append(cahaya(song),frame);
     const title=text('div','cu-video-heading');
