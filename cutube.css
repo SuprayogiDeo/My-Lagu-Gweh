@@ -577,3 +577,25 @@ body.cu-active :is(.cu-thumb,.cu-featured-media,.cu-next-item,.cu-chip,.cu-featu
 .cu-video-heading,.cu-watch-side,.cu-player-tools,.cu-page-heading,.cu-main>.cu-chips,.cu-history,.cu-collection{position:relative;z-index:1}
 body.cu-layar .cu-player-shell{isolation:auto;z-index:auto}
 body.cu-layar .cu-cahaya{display:none}
+
+
+/* CuTube automatic next video countdown */
+body.cu-active .cu-autonext{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:14px 0 18px;padding:13px 15px;border:1px solid #3a3748;border-radius:9px;
+  background:linear-gradient(110deg,#211f2b,#1a1b22);color:#f1efe9
+}
+body.cu-active .cu-autonext[hidden]{display:none!important}
+body.cu-active .cu-autonext-copy{display:grid;gap:4px;min-width:0}
+body.cu-active .cu-autonext-kicker{color:#aaa0d8;font-size:9px;font-weight:750;letter-spacing:.12em}
+body.cu-active .cu-autonext-title{overflow:hidden;color:#f1efe9;font-size:12px;font-weight:680;text-overflow:ellipsis;white-space:nowrap}
+body.cu-active .cu-autonext-artist{overflow:hidden;color:#92939b;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+body.cu-active .cu-autonext-controls{display:flex;align-items:center;gap:10px;flex:none}
+body.cu-active .cu-autonext-countdown{color:#d2caff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.cu-active .cu-autonext-cancel{padding:6px 9px;border:1px solid #454151;border-radius:6px;background:#292631;color:#bcb8ca;font-size:10px}
+body.cu-active .cu-autonext-cancel:hover{border-color:#8f82c9;color:#f1efe9}
+@media(max-width:899px){
+  body.cu-active .cu-autonext{align-items:flex-start;margin:12px 0 16px;padding:12px;gap:8px}
+  body.cu-active .cu-autonext-controls{align-items:flex-end;flex-direction:column-reverse;gap:6px}
+  body.cu-active .cu-autonext-title{max-width:54vw}
+}
