@@ -89,18 +89,6 @@ body.cu-active nav button.on{color:#b8aaff;background:linear-gradient(135deg,#8b
 .cu-video-heading{margin:16px 0 19px}
 .cu-video-heading h1{margin:0;font-size:clamp(1.25rem,2.3vw,1.8rem);letter-spacing:-.025em}
 .cu-video-heading p{margin:6px 0 0;color:var(--cu-muted)}
-.cu-sync-box,.cu-lyrics-panel,.cu-next-panel{padding:16px;border:1px solid #283653;background:#111a30;border-radius:17px}
-.cu-sync-heading{font-weight:700;font-size:.88rem;margin-bottom:12px}
-.cu-sync-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.cu-clock-toggle{padding:9px 14px;background:linear-gradient(100deg,#795de8,#477de8);color:#fff;border-radius:22px;font-size:.8rem;font-weight:700}
-.cu-clock{font-variant-numeric:tabular-nums;color:#fff;font-weight:700;min-width:46px}
-.cu-reset{padding:8px 11px;background:#202c49;color:#dce3fa;border-radius:18px;font-size:.78rem}
-.cu-sync-box input[type=range]{width:100%;margin:12px 0 4px;accent-color:#8b72ff}
-.cu-sync-note{display:block;color:#8d9bb8;font-size:.74rem;line-height:1.5}
-.cu-lyrics-panel h2,.cu-next-panel h2{font-size:1rem;margin:0 0 12px}
-.cu-lyrics-list{max-height:52vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#455477 transparent}
-.cu-lyric-line{display:block;width:100%;text-align:left;padding:8px 4px;color:#71809e;background:none;border:0;border-radius:7px;line-height:1.4;font-size:.94rem;font-weight:650}
-.cu-lyric-line.is-current{color:#fff;font-size:1.04rem}
 .cu-next-panel{margin-top:16px}
 .cu-next-list{display:grid;gap:6px}
 .cu-next-item{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:7px;border:0;border-radius:10px;background:transparent;color:#fff;text-align:left}
@@ -133,7 +121,7 @@ body.cu-active nav button.on{color:#b8aaff;background:linear-gradient(135deg,#8b
   .cu-feature-layout{grid-template-columns:1fr;gap:17px;padding:14px;border-radius:20px}
   .cu-feature-info{padding:0 4px 4px}.cu-feature-info h2{font-size:1.45rem}
   .cu-feature-cta{width:100%}.cu-history-card{flex-basis:210px}.cu-empty-copy h2{font-size:1.12rem}
-  .cu-watch-grid{grid-template-columns:1fr;gap:16px}.cu-lyrics-list{max-height:34vh}.cu-next-item img{width:108px}
+  .cu-watch-grid{grid-template-columns:1fr;gap:16px}.cu-next-item img{width:108px}
 }
 @media(max-width:380px){.cu-grid{gap:16px 9px}.cu-card-title{font-size:.84rem}body.cu-active nav button{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.cu-thumb img,.cu-featured-media img{animation:none!important;transition:none!important}}
@@ -509,52 +497,6 @@ body.cu-active>footer:not(.penuh){display:none!important}
 body.cu-active .cu-featured[hidden],body.cu-active .cu-page-heading[hidden],
 body.cu-active .cu-chips[hidden],body.cu-active .cu-section-head[hidden]{display:none!important}
 
-/* Manual lyric timer for Drive-hosted video playback. */
-body.cu-active .cu-sync-box,body.cu-active .cu-lyrics-panel{
-  margin:13px 0 0;padding:15px;border:1px solid #30323b;border-radius:10px;
-  background:#191a21;box-shadow:0 8px 22px rgba(0,0,0,.13)
-}
-body.cu-active .cu-sync-heading{
-  margin:0 0 12px;color:#f1efe9;font-size:13px;font-weight:660
-}
-body.cu-active .cu-sync-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-body.cu-active .cu-clock-toggle{
-  min-height:35px;padding:8px 12px;border:1px solid rgba(182,170,255,.45);
-  border-radius:7px;background:#b6aaff;color:#211c37;font-size:11px;font-weight:700
-}
-body.cu-active .cu-clock{
-  min-width:58px;color:#f1efe9;font-size:13px;font-weight:650;
-  font-variant-numeric:tabular-nums;text-align:center
-}
-body.cu-active .cu-reset{
-  padding:7px 10px;border:1px solid #393b44;border-radius:7px;
-  background:#202128;color:#c2c0c7;font-size:10px
-}
-body.cu-active .cu-sync-box input[type=range]{
-  display:block;width:100%;margin:12px 0 5px;accent-color:#b6aaff
-}
-body.cu-active .cu-sync-note{display:block;margin-top:3px;color:#858791;font-size:10px;line-height:1.5}
-body.cu-active .cu-lyrics-panel h2{
-  margin:0 0 10px;color:#f1efe9;font-size:13px;font-weight:660
-}
-body.cu-active .cu-lyrics-list{
-  display:grid;gap:2px;max-height:42vh;overflow:auto;overscroll-behavior:contain;
-  scrollbar-width:thin;scrollbar-color:#454750 transparent
-}
-body.cu-active .cu-lyric-line{
-  display:block;width:100%;padding:8px 5px;border:0;border-radius:5px;
-  background:transparent;color:#92939b;text-align:left;font-size:13px;
-  line-height:1.5;font-weight:550;white-space:pre-wrap
-}
-body.cu-active .cu-lyric-line:not(:disabled):hover{background:#ffffff08;color:#dedbe8}
-body.cu-active .cu-lyric-line.is-current{color:#f4f0ff;background:#282633;font-weight:700}
-body.cu-active .cu-lyric-line:disabled{opacity:1;cursor:default}
-body.cu-active .cu-lyric-line.is-gap{height:12px;min-height:12px;padding:0;opacity:0}
-@media(max-width:899px){
-  body.cu-active .cu-sync-box,body.cu-active .cu-lyrics-panel{margin-top:12px;padding:13px}
-  body.cu-active .cu-lyrics-list{max-height:36vh}
-}
-
 /* iOS/PWA safe-area insets */
 body.cu-active .cu-topbar{
   height:calc(68px + env(safe-area-inset-top));
@@ -577,3 +519,61 @@ body.cu-active .cu-watch-page{
     padding-top:calc(17px + env(safe-area-inset-top))
   }
 }
+
+/* Pemutar Drive di HP: digambar lebih besar lalu dikecilkan, supaya kontrolnya tidak menutupi video */
+@media(max-width:899px){
+  body.cu-active .cu-player-frame iframe{right:auto;bottom:auto;width:166.667%;height:166.667%;transform:scale(.6);transform-origin:0 0}
+}
+/* Layar penuh tiruan (iPhone) */
+.cu-tutup-penuh{display:none}
+body.cu-layar>nav,body.cu-layar>footer{display:none!important}
+body.cu-layar{overflow:hidden}
+body.cu-active .cu-player-frame.cu-penuh{position:fixed;z-index:200;inset:0;width:auto;height:auto;aspect-ratio:auto;border:0;border-radius:0;background:#000;animation:cu-penuh .25s ease both}
+body.cu-active .cu-player-frame.cu-penuh iframe{inset:0;width:100%;height:100%;transform:none}
+body.cu-active .cu-penuh .cu-tutup-penuh{display:block;position:absolute;z-index:5;top:10px;left:10px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:1rem}
+@media(orientation:portrait){
+  body.cu-active .cu-player-frame.cu-penuh{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+  body.cu-active .cu-player-frame.cu-penuh iframe{left:env(safe-area-inset-top);right:env(safe-area-inset-bottom);width:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  body.cu-active .cu-penuh .cu-tutup-penuh{left:calc(10px + env(safe-area-inset-top))}
+}
+@keyframes cu-penuh{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body.cu-active .cu-player-frame.cu-penuh{animation:none}}
+/* Pesan singkat tidak terpotong di tepi layar */
+body.cu-active #pesan{left:16px;right:16px;width:auto;max-width:none;transform:none;white-space:normal;text-align:center}
+
+/* ===== Kedalaman dan gerak ===== */
+body.cu-active{overflow-x:clip;touch-action:pan-x pan-y}
+.cu-featured,.cu-player-shell{position:relative;isolation:isolate}
+/* cahaya sekeliling memakai warna sampul video */
+.cu-cahaya{position:absolute;z-index:-1;inset:-6% -4% -14%;pointer-events:none;animation:cu-nyala .6s ease both}
+.cu-cahaya img{width:100%;height:100%;object-fit:cover;border-radius:40px;filter:blur(42px) saturate(1.9);opacity:.5}
+body.cu-active .cu-feature-layout{box-shadow:0 24px 48px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.08)}
+body.cu-active .cu-thumb{box-shadow:0 16px 30px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.1)}
+.cu-player-frame{box-shadow:0 22px 44px rgba(0,0,0,.55)}
+.cu-player-poster{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+body.cu-active .cu-player-loading{isolation:isolate}
+/* tekan terasa empuk */
+body.cu-active :is(.cu-thumb,.cu-featured-media,.cu-next-item,.cu-chip,.cu-feature-cta,.cu-fullscreen,.cu-open-drive,.cu-back,.cu-saran-pilih){transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .25s}
+body.cu-active :is(.cu-thumb,.cu-featured-media,.cu-next-item,.cu-chip,.cu-feature-cta,.cu-fullscreen,.cu-open-drive,.cu-back,.cu-saran-pilih):active{transform:scale(.96);transition-duration:.08s}
+/* masuk bergiliran */
+.cu-grid>.cu-card,.cu-next-list>.cu-next-item{animation:cu-naik .42s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+.cu-watch-page .cu-video-heading,.cu-watch-page .cu-player-tools,.cu-watch-page .cu-watch-side{animation:cu-naik .42s cubic-bezier(.2,.8,.2,1) backwards}
+.cu-watch-page .cu-player-tools{animation-delay:.06s}.cu-watch-page .cu-watch-side{animation-delay:.12s}
+@keyframes cu-naik{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes cu-nyala{from{opacity:0}to{opacity:1}}
+::view-transition-group(cu-video){animation-duration:.32s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+@media(max-width:899px){
+  .cu-watch-page .cu-cahaya{inset:-10% 0 -40%}
+  body.cu-active .cu-mencari .cu-saran{margin:0;padding:6px 14px 24px;animation:cu-geser .25s cubic-bezier(.2,.8,.2,1) both}
+  .cu-saran-baris{animation:cu-naik .3s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*25ms)}
+}
+@keyframes cu-geser{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .cu-cahaya,.cu-grid>.cu-card,.cu-next-list>.cu-next-item,.cu-saran-baris,body.cu-active .cu-mencari .cu-saran,
+  .cu-watch-page .cu-video-heading,.cu-watch-page .cu-player-tools,.cu-watch-page .cu-watch-side{animation:none!important}
+}
+/* cahaya tetap di belakang teks dan tidak mengurung layar penuh */
+.cu-video-heading,.cu-watch-side,.cu-player-tools,.cu-page-heading,.cu-main>.cu-chips,.cu-history,.cu-collection{position:relative;z-index:1}
+body.cu-layar .cu-player-shell{isolation:auto;z-index:auto}
+body.cu-layar .cu-cahaya{display:none}

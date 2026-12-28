@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=113', { cache: 'no-store' });
+              const res = await fetch('app.js?v=115', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -128,7 +128,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v113'");
+              return res.ok && (await res.text()).includes("const C='wavera-v115'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -621,48 +621,16 @@ try {
       assert.equal(navCss.direction, 'row', 'Desktop CuTube navigation should match the bottom tab bar');
       assert(navCss.left <= 12 && navCss.viewportWidth-navCss.right <= 12, 'Desktop bottom tabs should span the viewport width');
     }
-    // Inject bank.json and LRC responses at the page fetch layer so the app service worker cannot shadow test fixtures.
-    await page.evaluate(() => {
-      const originalFetch = window.fetch.bind(window);
-      window.fetch = async (resource, options) => {
-        const rawUrl = typeof resource === 'string' ? resource : resource.url;
-        const url = new URL(rawUrl, window.location.href);
-        if (url.pathname.endsWith('/bank.json')) {
-          return new Response(JSON.stringify([
-            {title:'Video Pilihan Uji',artist:'Artis Uji',url:'musik/Video Pilihan Uji.mp3'}
-          ]), {status:200,headers:{'Content-Type':'application/json'}});
-        }
-        if (decodeURIComponent(url.pathname).endsWith('/lirik/Video Pilihan Uji.txt')) {
-          return new Response('[00:00.00]Baris pertama\n[00:02.00]Baris kedua', {
-            status:200,headers:{'Content-Type':'text/plain; charset=utf-8'}
-          });
-        }
-        return originalFetch(resource, options);
-      };
-    });
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame iframe').count(), 1, 'Selecting a featured video should open Watch View');
     await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
-    assert.equal(await page.locator('#cutubeRoot .cu-player-note').isVisible(), true, 'The player should explain its Google Drive loading state');
     assert.equal(await page.locator('#cutubeRoot .cu-open-drive').isVisible(), true, 'The user must be able to open the video directly in Drive');
     await page.locator('#cutubeRoot .cu-player-frame iframe').evaluate(iframe => iframe.dispatchEvent(new Event('error')));
     assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed player load should expose a retry action');
     await page.locator('#cutubeRoot .cu-player-retry').click();
     await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
-    await page.locator('#cutubeRoot .cu-lyric-line').first().waitFor({state:'visible',timeout:10000});
-    assert.equal(await page.locator('#cutubeRoot .cu-lyric-line').count(), 2, 'CuTube should load timestamped lyrics matched from bank.json');
-    const timerButton = page.locator('#cutubeRoot .cu-clock-toggle');
-    await timerButton.click();
-    await page.waitForTimeout(250);
-    const elapsedClock = await page.locator('#cutubeRoot .cu-clock').textContent();
-    assert.notEqual(elapsedClock, '0:00.0', 'Manual lyric timer should advance after it starts');
-    await timerButton.click();
-    const pausedClock = await page.locator('#cutubeRoot .cu-clock').textContent();
-    await page.waitForTimeout(200);
-    assert.equal(await page.locator('#cutubeRoot .cu-clock').textContent(), pausedClock, 'Manual lyric timer should pause');
-    await page.locator('#cutubeRoot .cu-lyric-line').nth(1).click();
-    assert.equal(await page.locator('#cutubeRoot .cu-clock').textContent(), '0:02.0', 'Tapping a timestamped lyric should move the manual timer');
+    assert.equal(await page.locator('#cutubeRoot .cu-lyrics-panel, #cutubeRoot .cu-sync-box').count(), 0, 'CuTube is video only');
     const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('wavera-cutube-history-v1')||'[]'));
     assert.equal(savedHistory[0]?.id, 'drive-test-1', 'Opening a video should save it to watch history');
     await page.locator('#cutubeRoot .cu-back').click();

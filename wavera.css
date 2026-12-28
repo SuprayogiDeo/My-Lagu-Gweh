@@ -269,7 +269,7 @@ body.cu-active .cu-page{color:var(--wv-text)}
   background:var(--wv-surface);
   border-color:var(--wv-line);
 }
-.cu-offline,.cu-sync-box,.cu-lyrics-panel,.cu-next-panel{
+.cu-offline,.cu-next-panel{
   background:var(--wv-surface);
   border-color:var(--wv-line);
 }
@@ -281,23 +281,19 @@ body.cu-active .cu-page{color:var(--wv-text)}
 .cu-thumb:focus-visible{outline-offset:3px}
 .cu-no-thumb::after{color:var(--wv-purple)}
 .cu-duration{background:rgba(8,11,22,.88)}
-.cu-offline-play,.cu-clock-toggle,.cu-audio-mode{
+.cu-offline-play,.cu-audio-mode{
   background:var(--wv-purple);
   color:#fff;
   border-color:transparent;
 }
-.cu-offline-play:active,.cu-clock-toggle:active,.cu-audio-mode:active{
+.cu-offline-play:active,.cu-audio-mode:active{
   background:#7164E5;
 }
-.cu-fullscreen,.cu-reset,.cu-back{
+.cu-fullscreen,.cu-back{
   background:var(--wv-surface-2);
   color:var(--wv-text);
   border:1px solid var(--wv-line);
 }
-.cu-sync-box input[type=range]{accent-color:var(--wv-purple)}
-.cu-lyrics-list{scrollbar-color:rgba(129,117,245,.48) transparent}
-.cu-lyric-line{color:#8992AE}
-.cu-lyric-line.is-current{color:var(--wv-cyan)}
 .cu-next-item{color:var(--wv-text)}
 .cu-next-item:hover{background:rgba(129,117,245,.12)}
 .cu-empty-icon{color:var(--wv-purple)}
@@ -340,3 +336,22 @@ nav{bottom:env(safe-area-inset-bottom)!important}
 nav button{min-height:50px;padding:0!important;display:flex;align-items:center;justify-content:center}
 nav .nav-label{display:none!important}
 nav .nav-icon{display:block;width:26px;height:26px;flex:none}
+
+/* Bilah bawah lebih rendah di HP (dekat garis beranda, seperti Apple Music) + penanda tab yang meluncur */
+@media(max-width:899px){
+  :root{--ab:max(2px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+  body nav,body.cu-active nav{bottom:calc(var(--ab) + 4px)!important}
+  body footer:not(.penuh){bottom:calc(var(--ab) + 72px)}
+  body .jsisi,body.halpl .plSisi{bottom:calc(var(--ab) + 10px)}
+  body nav::before{content:"";position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:16px;
+    background:rgba(129,117,245,.22);box-shadow:inset 0 1px rgba(255,255,255,.14),0 4px 14px rgba(129,117,245,.28);
+    transition:transform .38s cubic-bezier(.34,1.4,.5,1);pointer-events:none;display:none}
+  body nav:has(>button.on)::before{display:block}
+  body nav:has(>button:nth-child(2).on)::before{transform:translateX(100%)}
+  body nav:has(>button:nth-child(3).on)::before{transform:translateX(200%)}
+  body nav:has(>button:nth-child(4).on)::before{transform:translateX(300%)}
+  body nav button.on,body.cu-active nav button.on{background:transparent!important}
+  body nav button{position:relative;z-index:1}
+  body.cu-active nav{gap:0!important;background:rgba(32,33,42,.72)!important;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+}
+@media(max-width:899px) and (prefers-reduced-motion:reduce){body nav::before{transition:none}}

@@ -1,5 +1,5 @@
 /* CuTube — katalog dan layar tonton video. Daftarnya sendiri (video.json), terpisah dari Musik.
-   Suara berasal dari video; MP3 dan lirik Musik tidak dipakai. */
+   Hanya video, seperti YouTube: tanpa lirik dan tanpa MP3 Musik. */
 (()=>{
   'use strict';
   const $=id=>document.getElementById(id);
@@ -49,49 +49,6 @@
     return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
   };
 
-  let bankSongsPromise=null, manualTimerCleanup=null;
-  const normSong=value=>String(value||'').normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('id')
-    .replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
-  async function cariLaguAudio(song){
-    if(!bankSongsPromise){
-      bankSongsPromise=fetch('bank.json',{cache:'no-cache'}).then(r=>{
-        if(!r.ok)throw new Error('bank.json tidak dapat dimuat');
-        return r.json();
-      }).catch(error=>{bankSongsPromise=null;throw error});
-    }
-    const bank=await bankSongsPromise;
-    if(!Array.isArray(bank))return null;
-    const artist=normSong(song.artist),title=normSong(song.title);
-    const cleanTitle=normSong(String(song.title||'').replace(/\s*\(cover\)\s*$/i,''));
-    return bank.find(x=>normSong(x.artist)===artist&&normSong(x.title)===title)
-      ||bank.find(x=>normSong(x.artist)===artist&&normSong(x.title)===cleanTitle)
-      ||null;
-  }
-  async function ambilLirikVideo(song){
-    const track=await cariLaguAudio(song);
-    if(!track?.url)return null;
-    const audioName=String(track.url).split('/').pop();
-    const aliases={'Tom Rosenthal - Home.mp3':'Tom Rosenthal - Home (Cover).txt'};
-    const file=aliases[audioName]||audioName.replace(/\.mp3$/i,'')+'.txt';
-    const response=await fetch('lirik/'+encodeURIComponent(file),{cache:'no-store'});
-    if(!response.ok)return null;
-    const content=(await response.text()).replace(/^\uFEFF/,'').trim();
-    return content?{content,file}:null;
-  }
-  function parseLirikVideo(content){
-    const rows=[];
-    for(const line of String(content||'').replace(/\r/g,'').split('\n')){
-      const stamps=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
-      const textLine=line.replace(/\[[^\]]*\]/g,'').trim();
-      if(stamps.length){
-        for(const stamp of stamps)rows.push({time:+stamp[1]*60+ +stamp[2],text:textLine});
-      }else if(textLine)rows.push({time:null,text:textLine});
-      else if(rows.length)rows.push({time:null,text:'',blank:true});
-    }
-    return rows;
-  }
-
   const toast=message=>{
     const p=$('pesan'); if(!p)return;
     p.textContent=message;p.hidden=false;
@@ -119,9 +76,8 @@
   function renderCuTube(){
     const host=root();
     if(!host)return;
-    if(manualTimerCleanup)manualTimerCleanup();
     host.hidden=false;host.replaceChildren();
-    kembaliCari=null;document.body.classList.remove('cu-cari');
+    kembaliCari=null;document.body.classList.remove('cu-cari','cu-layar');
     const videos=allVideos();
     if(selected)renderWatch(host,videos);
     else renderCatalog(host,videos);
@@ -201,7 +157,7 @@
 
     const featuredSong=videos[0];
     const featured=text('section','cu-featured cu-feature-layout');
-    const featureMedia=button('','cu-featured-media',()=>featuredSong&&openVideo(featuredSong));
+    const featureMedia=button('','cu-featured-media',()=>featuredSong&&openVideo(featuredSong,featureMedia));
     featureMedia.setAttribute('aria-label',featuredSong?'Tonton '+(featuredSong.title||'video pilihan'):'Belum ada video');
     featureMedia.disabled=!featuredSong;
     if(featuredSong){
@@ -220,9 +176,11 @@
       featureMeta.append(text('span','',safeDuration(featuredSong.video_duration)),
         text('i','cu-feature-dot'),text('span','','Dari koleksi kamu'));
       featureInfo.append(featureMeta);
-      featureInfo.append(button('Tonton video','cu-feature-cta',()=>openVideo(featuredSong)));
+      featureInfo.append(button('Tonton video','cu-feature-cta',()=>openVideo(featuredSong,featureMedia)));
     }
-    featured.append(featureMedia,featureInfo);main.append(featured);
+    featured.append(featureMedia,featureInfo);
+    if(featuredSong)featured.prepend(cahaya(featuredSong));
+    main.append(featured);
 
     const recentSongs=readVideoHistory(videos);
     let historySection=null;
@@ -257,10 +215,10 @@
       const base=mode==='history'?recentSongs:videos;
       const found=base.filter(CHIPS[chip]).filter(song=>(String(song.title||'')+' '+String(song.artist||'')).toLocaleLowerCase('id').includes(q));
       const home=mode==='home'&&chip==='Semua'&&!q;
-      pageHeading.hidden=!videos.length;
+      pageHeading.hidden=!videos.length||!!q;
       chips.hidden=!videos.length;
       featured.hidden=!home||!videos.length;
-      head.hidden=!videos.length;
+      head.hidden=!videos.length||!!q;
       if(historySection)historySection.hidden=!home||!recentSongs.length;
       chips.querySelectorAll('.cu-chip').forEach(b=>{const on=b.textContent===chip;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',on)});
       side.querySelectorAll('.cu-side-item').forEach(b=>b.classList.toggle('is-active',b.dataset.key===mode));
@@ -276,7 +234,9 @@
         const empty=text('div','cu-empty');
         empty.append(text('strong','',mode==='history'&&!recentSongs.length?'Belum ada riwayat tonton':'Tidak ada video yang cocok'));
         grid.append(empty);
-      }else found.forEach(song=>grid.append(videoCard(song)));
+      }else found.forEach((song,i)=>{
+        const card=videoCard(song);card.style.setProperty('--i',Math.min(i,6));grid.append(card);
+      });
       if(animate){main.classList.remove('cu-masuk');void main.offsetWidth;main.classList.add('cu-masuk')}
     }
     const cocok=q=>videos.filter(v=>(String(v.title||'')+' '+String(v.artist||'')).toLocaleLowerCase('id').includes(q.toLocaleLowerCase('id')));
@@ -305,7 +265,7 @@
       rows.slice(0,10).forEach(({label,video,recent})=>{
         const row=text('div','cu-saran-baris');
         const pilih=button('','cu-saran-pilih',()=>jalankanCari(label));
-        const ikon=text('span','cu-saran-ikon'+(recent?'':' cu-ikon-cari'),recent?'◷':video?'▶':'');
+        const ikon=text('span','cu-saran-ikon'+(recent?'':' cu-ikon-cari'),recent?'◷':'');
         ikon.setAttribute('aria-hidden','true');
         pilih.append(ikon,text('span','cu-saran-teks',label));
         if(video){
@@ -317,6 +277,7 @@
         });
         isi.setAttribute('aria-label','Isi kotak pencarian dengan '+label);
         row.append(pilih,isi);
+        row.style.setProperty('--i',saran.childElementCount);
         row.addEventListener('pointerdown',e=>e.preventDefault());
         saran.append(row);
       });
@@ -359,7 +320,7 @@
 
   function videoCard(song,compact=false){
     const card=text('article',compact?'cu-card cu-history-card':'cu-card');
-    const cover=button('','cu-thumb',()=>openVideo(song));
+    const cover=button('','cu-thumb',()=>openVideo(song,cover));
     const img=text('img');img.loading='lazy';img.alt='';
     setThumbnail(img,song,()=>cover.classList.add('cu-no-thumb'));
     cover.append(img,text('span','cu-duration',safeDuration(song.video_duration)),
@@ -371,16 +332,31 @@
     return card;
   }
 
-  function openVideo(song){
+  function cahaya(song){
+    const g=text('div','cu-cahaya');g.setAttribute('aria-hidden','true');
+    const img=text('img');img.alt='';setThumbnail(img,song);g.append(img);
+    return g;
+  }
+  function transisi(ubah,asal){
+    if(!document.startViewTransition||calm()){ubah();return}
+    if(asal)asal.style.viewTransitionName='cu-video';
+    const t=document.startViewTransition(()=>{
+      if(asal)asal.style.viewTransitionName='';
+      ubah();
+      const f=root()?.querySelector('.cu-player-frame');
+      if(f&&asal)f.style.viewTransitionName='cu-video';
+    });
+    const beres=()=>root()?.querySelector('.cu-player-frame')?.style.removeProperty('view-transition-name');
+    t.finished.then(beres,beres);
+  }
+
+  function openVideo(song,asal){
     if(!song||!song.gdrive_id)return;
-    if(manualTimerCleanup)manualTimerCleanup();
     if(!navigator.onLine){toast('Video butuh koneksi internet.');return}
     try{if(typeof stopCuplikan==='function')stopCuplikan(false)}catch{}
     try{audio.pause()}catch{}
     rememberVideo(song);
-    selected=song;
-    renderCuTube();
-    window.scrollTo({top:0,behavior:calm()?'auto':'smooth'});
+    transisi(()=>{selected=song;renderCuTube();window.scrollTo(0,0)},asal);
   }
 
   function renderWatch(host,videos){
@@ -388,8 +364,7 @@
     const page=text('section','cu-page cu-watch-page');
     const top=text('div','cu-watch-top');
     top.append(button('‹ Semua video','cu-back',()=>{
-      if(manualTimerCleanup)manualTimerCleanup();
-      selected=null;renderCuTube();
+      transisi(()=>{selected=null;renderCuTube()});
     }),text('span','cu-watch-brand','CuTube'));
     page.append(top);
 
@@ -416,8 +391,9 @@
     const retry=button('Coba lagi','cu-player-retry',()=>loadPreview());
     retry.hidden=true;
     loading.append(spinner,loadingTitle,loadingHint,retry);
+    const poster=text('img','cu-player-poster');poster.alt='';
+    setThumbnail(poster,song);loading.prepend(poster);
 
-    const status=text('p','cu-player-note','Pemutar dimuat dari Google Drive. Jika video belum terlihat, buka langsung di Drive.');
     const openDrive=button('↗ Buka di Drive','cu-open-drive',()=>{
       window.open('https://drive.google.com/file/d/'+encodeURIComponent(song.gdrive_id)+'/view','_blank','noopener,noreferrer');
     });
@@ -443,11 +419,9 @@
       loadingHint.textContent='Sebagian video memerlukan waktu untuk dimuat.';
       frame.setAttribute('aria-busy','true');
       iframe.style.pointerEvents='none';
-      iframe.src='about:blank';
-      window.setTimeout(()=>{
-        iframe.src=previewUrl;
-        armTimeout();
-      },80);
+      // replace(): memuat tanpa menambah riwayat, jadi tombol kembali HP tidak mengosongkan video
+      try{iframe.contentWindow.location.replace(previewUrl)}catch{iframe.src=previewUrl}
+      armTimeout();
     }
     iframe.addEventListener('load',()=>{
       // Ignore the temporary about:blank navigation used before retrying Drive.
@@ -472,7 +446,7 @@
     });
 
     frame.append(iframe,loading);
-    player.append(frame,status);
+    player.append(cahaya(song),frame);
     const playerTools=text('div','cu-player-tools');
     playerTools.append(
       button('⛶ Fullscreen Landscape','cu-fullscreen',()=>fullscreenLandscape(frame)),
@@ -484,107 +458,6 @@
       text('p','',song.artist||'Artis tidak diketahui'));
     left.append(player,title);
 
-    const sync=text('section','cu-sync-box');
-    sync.append(text('h2','cu-sync-heading','Timer lirik manual'));
-    const controls=text('div','cu-sync-controls');
-    const timerButton=button('▶ Mulai timer','cu-clock-toggle',()=>toggleTimer());
-    const clock=text('span','cu-clock','0:00.0');
-    const resetButton=button('Atur ulang','cu-reset',()=>setElapsed(0));
-    controls.append(timerButton,clock,resetButton);
-    const range=text('input');range.type='range';range.min='0';
-    range.max=String(Math.max(60,Number(song.video_duration)||600));range.step='0.1';range.value='0';
-    range.setAttribute('aria-label','Posisi timer lirik');
-    const syncNote=text('small','cu-sync-note','Mulai timer bersamaan dengan video. Google Drive tidak memberikan posisi pemutaran kepada CuTube.');
-    sync.append(controls,range,syncNote);
-    left.append(sync);
-
-    const lyrics=text('section','cu-lyrics-panel');
-    lyrics.append(text('h2','','Lirik'));
-    const lyricsList=text('div','cu-lyrics-list');
-    lyricsList.setAttribute('aria-live','polite');
-    lyricsList.append(text('p','cu-muted','Mencari lirik di perpustakaan WAVERA…'));
-    lyrics.append(lyricsList);left.append(lyrics);
-
-    let elapsed=0, running=false, tickStart=0, elapsedAtStart=0, timerId=0, lyricRows=[];
-    let activeLyric=-2;
-    const formatClock=value=>{
-      const safe=Math.max(0,Number(value)||0),minutes=Math.floor(safe/60);
-      return minutes+':'+String(Math.floor(safe%60)).padStart(2,'0')+'.'+String(Math.floor((safe%1)*10));
-    };
-    const updateLyricHighlight=()=>{
-      const index=lyricRows.reduce((found,row,i)=>row.time!=null&&row.time<=elapsed+.35?i:found,-1);
-      if(index===activeLyric)return;
-      activeLyric=index;
-      lyricRows.forEach((row,i)=>row.element?.classList.toggle('is-current',i===index));
-      if(index>=0)lyricRows[index].element?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});
-    };
-    const updateTimer=()=>{
-      clock.textContent=formatClock(elapsed);
-      range.value=String(Math.min(elapsed,Number(range.max)||elapsed));
-      updateLyricHighlight();
-    };
-    function pauseTimer(){
-      if(timerId)clearInterval(timerId);
-      timerId=0;running=false;
-      timerButton.textContent='▶ Mulai timer';
-    }
-    function setElapsed(value){
-      elapsed=Math.min(Math.max(0,Number(value)||0),Number(range.max)||Number(song.video_duration)||3600);
-      if(running){elapsedAtStart=elapsed;tickStart=performance.now()}
-      updateTimer();
-    }
-    function toggleTimer(){
-      if(running){pauseTimer();return}
-      running=true;elapsedAtStart=elapsed;tickStart=performance.now();
-      timerButton.textContent='Ⅱ Jeda timer';
-      timerId=window.setInterval(()=>{
-        elapsed=elapsedAtStart+(performance.now()-tickStart)/1000;
-        if(elapsed>=Number(range.max)){elapsed=Number(range.max);pauseTimer()}
-        updateTimer();
-      },100);
-    }
-    range.addEventListener('input',()=>setElapsed(range.value));
-    resetButton.addEventListener('click',()=>setElapsed(0));
-    const cleanupTimer=()=>{
-      pauseTimer();
-      if(manualTimerCleanup===cleanupTimer)manualTimerCleanup=null;
-    };
-    if(manualTimerCleanup)manualTimerCleanup();
-    manualTimerCleanup=cleanupTimer;
-    async function loadLyrics(){
-      try{
-        const result=await ambilLirikVideo(song);
-        if(!page.isConnected)return;
-        lyricsList.replaceChildren();
-        if(!result){
-          lyricsList.append(text('p','cu-muted','Lirik belum tersedia untuk video ini.'));
-          return;
-        }
-        lyricRows=parseLirikVideo(result.content);
-        if(!lyricRows.length){
-          lyricsList.append(text('p','cu-muted','File lirik belum berisi baris yang dapat ditampilkan.'));
-          return;
-        }
-        lyricRows.forEach(row=>{
-          const line=button(row.text||' ','cu-lyric-line',()=>{
-            if(row.time!=null)setElapsed(row.time);
-          });
-          if(row.blank)line.classList.add('is-gap');
-          if(row.time==null)line.disabled=true;
-          row.element=line;lyricsList.append(line);
-        });
-        if(!lyricRows.some(row=>row.time!=null)){
-          syncNote.textContent='Lirik ini belum memiliki timestamp. Timer tetap dapat digunakan, tetapi penyorotan baris memerlukan timestamp.';
-        }
-        updateTimer();
-      }catch{
-        if(page.isConnected){
-          lyricsList.replaceChildren(text('p','cu-muted','Lirik tidak dapat dimuat. Periksa koneksi lalu buka kembali video ini.'));
-        }
-      }
-    }
-    void loadLyrics();
-
     const right=text('aside','cu-watch-side');
     const next=text('section','cu-next-panel');
     next.append(text('h2','','Video Berikutnya'));
@@ -594,7 +467,7 @@
       .filter(v=>v.gdrive_id&&v.gdrive_id!==song.gdrive_id).slice(0,10);
     if(!following.length)nextList.append(text('p','cu-muted','Belum ada video lain.'));
     for(const item of following){
-      const row=button('','cu-next-item',()=>openVideo(item));
+      const row=button('','cu-next-item',()=>openVideo(item,row.querySelector('img')));
       const image=text('img');image.loading='lazy';image.alt='';setThumbnail(image,item);
       const info=text('span','cu-next-info');
       info.append(text('strong','',item.title||'Tanpa judul'),
@@ -606,30 +479,34 @@
     loadPreview();
   }
 
+  // Layar penuh tiruan untuk browser tanpa Fullscreen API (iPhone): pemutar diputar 90 derajat.
+  function keluarPenuh(){
+    const f=document.querySelector('.cu-player-frame.cu-penuh');
+    document.body.classList.remove('cu-layar');
+    if(!f)return false;
+    f.classList.remove('cu-penuh');
+    return true;
+  }
+  function penuhTiruan(frame){
+    if(!frame.querySelector('.cu-tutup-penuh')){
+      const tutup=button('✕','cu-tutup-penuh',keluarPenuh);
+      tutup.setAttribute('aria-label','Keluar dari layar penuh');
+      frame.append(tutup); // iframe tidak dipindah, jadi video tidak mengulang
+    }
+    frame.classList.add('cu-penuh');document.body.classList.add('cu-layar');
+  }
   async function fullscreenLandscape(frame){
-    if(!frame.requestFullscreen){
-      toast('Fullscreen tidak didukung browser ini. Coba buka CuTube dari PWA atau browser yang mendukung fullscreen.');
-      return;
-    }
-    try{
-      await frame.requestFullscreen();
-    }catch{
-      toast('Browser menolak permintaan fullscreen. Coba browser atau mode PWA yang mendukung fullscreen.');
-      return;
-    }
-    if(screen.orientation?.lock){
-      try{
-        await screen.orientation.lock('landscape');
-      }catch{
-        toast('Fullscreen aktif, tetapi browser menolak penguncian landscape.');
-      }
-    }else{
-      toast('Fullscreen aktif. Penguncian landscape tidak tersedia pada browser ini.');
-    }
+    if(!frame.requestFullscreen){penuhTiruan(frame);return}
+    try{await frame.requestFullscreen()}catch{penuhTiruan(frame)}
   }
 
+  // Berlaku juga untuk tombol layar penuh milik pemutar Drive (yang penuh adalah iframe-nya).
   document.addEventListener('fullscreenchange',()=>{
-    if(!document.fullscreenElement){try{screen.orientation?.unlock?.()}catch{}}
+    const el=document.fullscreenElement;
+    try{
+      if(!el)screen.orientation?.unlock?.();
+      else if(el.closest('.cu-player-frame'))screen.orientation?.lock?.('landscape')?.catch(()=>{});
+    }catch{}
   });
 
   addEventListener('online',()=>{
@@ -642,16 +519,12 @@
   window.openCuTubeVideo=openVideo;
   window.cuTubeSetVideos=list=>{pakaiDaftar(list);renderCuTube()};
   window.cuTubeVideoActive=()=>!!selected;
-  window.cuTubeKembali=()=>!!kembaliCari?.();
+  window.cuTubeKembali=()=>keluarPenuh()||!!kembaliCari?.();
   window.closeCuTube=()=>{
     selected=null;
-    kembaliCari=null;document.body.classList.remove('cu-cari');
+    kembaliCari=null;document.body.classList.remove('cu-cari','cu-layar');
     const host=root();if(host)host.replaceChildren();
   };
-  document.addEventListener('click',event=>{
-    const tab=event.target.closest?.('nav button[data-tab]');
-    if(tab&&tab.dataset.tab!=='cutube'&&manualTimerCleanup)manualTimerCleanup();
-  },true);
   muatVideo();
   addEventListener('online',muatVideo);
 })();

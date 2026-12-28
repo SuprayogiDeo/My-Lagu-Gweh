@@ -165,7 +165,7 @@ assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@
 assert(cutube.includes('Ruang untuk video musikmu.') && !cutube.includes('CuTube sudah siap') && !cutube.includes('cu-add-guide'), 'CuTube empty state should contain only its concise title');
 assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search should not open to a blank state');
 assert(cutube.includes('cu-player-loading') && cutube.includes('Buka di Drive'), 'CuTube player loading and recovery UI is missing');
-assert(cutube.includes('Timer lirik manual') && cutube.includes("fetch('bank.json'") && cutube.includes("fetch('lirik/'+encodeURIComponent(file)"), 'CuTube manual lyric timer must resolve the library song and repository lyric file');
+assert(!/Timer lirik|cu-lyric|bank\.json|lirik\//.test(cutube), 'CuTube must stay video only, without lyrics');
 assert(cutube.includes("HISTORY_KEY='wavera-cutube-history-v1'") && cutube.includes('function readVideoHistory(videos)') && cutube.includes("text('h2','','Lanjutkan Menonton')"), 'CuTube watch history should persist and render conditionally');
 assert(cutube.includes('const featuredSong=videos[0]') && cutube.includes('cu-featured-media'), 'CuTube Discovery should automatically select a static featured video');
 assert(cssFiles.includes('cutube.css') && read('cutube.css').includes('body.cu-active nav{') && read('cutube.css').includes('flex-direction:row!important') && read('cutube.css').includes('left:10px!important') && read('cutube.css').includes('right:10px!important') && read('cutube.css').includes('bottom:env(safe-area-inset-bottom)!important'), 'CuTube must override WAVERA desktop sidebar rules and keep a bottom tab bar');
