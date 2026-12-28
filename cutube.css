@@ -80,9 +80,9 @@ body.cu-active nav button.on{color:#b8aaff;background:linear-gradient(135deg,#8b
 .cu-watch-main,.cu-watch-side{min-width:0}
 .cu-player-shell{min-width:0}
 .cu-player-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#050816;border-radius:18px;border:1px solid #2a3858}
-.cu-player-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cu-player-frame video{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;object-fit:contain;background:#050505}
 .cu-player-frame:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;border:0;background:#000}
-.cu-player-frame:fullscreen iframe{width:100%;height:100%}
+.cu-player-frame:fullscreen video{width:100%;height:100%}
 .cu-player-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
 .cu-fullscreen,.cu-audio-mode{padding:10px 15px;border-radius:24px;background:#18223d;color:#eef0ff;border:1px solid #34415e;font-size:.84rem}
 .cu-audio-mode{background:linear-gradient(100deg,#795de8,#477de8);border:0;color:#fff;font-weight:750}
@@ -217,8 +217,9 @@ body.cu-active>footer:not(.penuh){display:none!important}
 @keyframes cu-player-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.cu-player-spinner{animation:none}}
 
-.cu-player-frame iframe{z-index:1}
-.cu-player-loading{z-index:4;pointer-events:auto}
+.cu-player-frame video{z-index:1}
+.cu-player-loading{z-index:4;pointer-events:none}
+.cu-player-retry{pointer-events:auto}
 
 /* CuTube — editorial redesign approved for the live app */
 body.cu-active{
@@ -371,8 +372,9 @@ body.cu-active .cu-watch-brand{color:#b6aaff;font-size:13px;font-weight:750;lett
 body.cu-active .cu-watch-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.7fr);gap:22px;align-items:start}
 body.cu-active .cu-watch-main,body.cu-active .cu-watch-side{min-width:0}
 body.cu-active .cu-player-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:#090a0d;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-body.cu-active .cu-player-frame iframe{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0}
-body.cu-active .cu-player-loading{z-index:4;border-radius:8px;background:rgba(10,11,15,.94);color:#f1efe9}
+body.cu-active .cu-player-frame video{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0}
+body.cu-active .cu-player-loading{z-index:4;pointer-events:none;border-radius:8px;background:rgba(10,11,15,.68);color:#f1efe9}
+body.cu-active .cu-player-retry{pointer-events:auto}
 body.cu-active .cu-player-loading strong{font-size:13px;font-weight:650}
 body.cu-active .cu-player-loading small{color:#aaa9ad;font-size:11px}
 body.cu-active .cu-player-spinner{border-top-color:#b6aaff}
@@ -522,18 +524,18 @@ body.cu-active .cu-watch-page{
 
 /* Pemutar Drive di HP: digambar lebih besar lalu dikecilkan, supaya kontrolnya tidak menutupi video */
 @media(max-width:899px){
-  body.cu-active .cu-player-frame iframe{right:auto;bottom:auto;width:166.667%;height:166.667%;transform:scale(.6);transform-origin:0 0}
+  body.cu-active .cu-player-frame video{right:auto;bottom:auto;width:166.667%;height:166.667%;transform:scale(.6);transform-origin:0 0}
 }
 /* Layar penuh tiruan (iPhone) */
 .cu-tutup-penuh{display:none}
 body.cu-layar>nav,body.cu-layar>footer{display:none!important}
 body.cu-layar{overflow:hidden}
 body.cu-active .cu-player-frame.cu-penuh{position:fixed;z-index:200;inset:0;width:auto;height:auto;aspect-ratio:auto;border:0;border-radius:0;background:#000;animation:cu-penuh .25s ease both}
-body.cu-active .cu-player-frame.cu-penuh iframe{inset:0;width:100%;height:100%;transform:none}
+body.cu-active .cu-player-frame.cu-penuh video{inset:0;width:100%;height:100%;transform:none}
 body.cu-active .cu-penuh .cu-tutup-penuh{display:block;position:absolute;z-index:5;top:10px;left:10px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:1rem}
 @media(orientation:portrait){
   body.cu-active .cu-player-frame.cu-penuh{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
-  body.cu-active .cu-player-frame.cu-penuh iframe{left:env(safe-area-inset-top);right:env(safe-area-inset-bottom);width:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  body.cu-active .cu-player-frame.cu-penuh video{left:env(safe-area-inset-top);right:env(safe-area-inset-bottom);width:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
   body.cu-active .cu-penuh .cu-tutup-penuh{left:calc(10px + env(safe-area-inset-top))}
 }
 @keyframes cu-penuh{from{opacity:0}to{opacity:1}}
