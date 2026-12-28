@@ -5,8 +5,8 @@ Dokumen ini menjelaskan cara mengisi video untuk lagu di `bank.json` yang belum 
 ## Kondisi awal yang diaudit
 
 - Lagu di `bank.json`: 233
-- Video di `video.json`: 172
-- Lagu yang belum mempunyai pasangan video: 61
+- Video di `video.json`: 223 (snapshot 28 Desember 2026)
+- Lagu yang belum mempunyai pasangan video: 10 (snapshot 28 Desember 2026)
 
 Daftar awal ada di [video_lama_report.txt](video_lama_report.txt). Angka pada laporan akan berubah otomatis setelah skrip dijalankan dan katalog diperbarui.
 
