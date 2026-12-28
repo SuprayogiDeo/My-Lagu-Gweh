@@ -62,7 +62,7 @@ try {
   assert.equal(rangeForwarded, 'bytes=0-7');
   assert.deepEqual([...new Uint8Array(await rangeResponse.arrayBuffer())], [0,1,2,3,4,5,6,7]);
 
-  const invalidId = await worker.fetch(new Request('https://worker.example/video?id=not-in-catalog'), {}, ctx);
+  const invalidId = await worker.fetch(new Request('https://worker.example/video?id=bad%21'), {}, ctx);
   assert.equal(invalidId.status, 400);
 
   const unknownId = await worker.fetch(new Request('https://worker.example/video?id=unknown-file-123456'), {}, ctx);
