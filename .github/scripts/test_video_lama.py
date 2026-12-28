@@ -124,6 +124,39 @@ class VideoBackfillMatchingTests(unittest.TestCase):
         self.assertEqual(chosen["id"], "right")
         self.assertTrue(report[0]["accepted"])
 
+    def test_queue_prioritizes_recovery_then_pending_then_retries(self):
+        recovery = ("Hindia", "Upload Pending")
+        pending = ("Hindia", "Belum Dicoba")
+        failed = ("Hindia", "HTTP 403")
+        review = ("Hindia", "Butuh Review")
+        state = {
+            module.kunci_state(*recovery): {"status": "upload_pending"},
+            module.kunci_state(*pending): {"status": "pending"},
+            module.kunci_state(*failed): {"status": "download_failed"},
+            module.kunci_state(*review): {"status": "needs_review"},
+        }
+        ordered = module.susun_antrean([review, failed, pending, recovery], state, {})
+        self.assertEqual(ordered, [recovery, pending, failed, review])
+
+    def test_manual_override_moves_review_item_to_front(self):
+        pending = ("Hindia", "Pending")
+        review = ("Hindia", "Perlu Manual")
+        state = {
+            module.kunci_state(*pending): {"status": "pending"},
+            module.kunci_state(*review): {"status": "needs_review"},
+        }
+        overrides = {module.kunci(*review): "https://youtu.be/abc123"}
+        ordered = module.susun_antrean([pending, review], state, overrides)
+        self.assertEqual(ordered, [review, pending])
+        self.assertFalse(module.harus_ditinjau_manual(*review, state, overrides))
+
+    def test_review_candidates_are_not_searched_again_without_approval(self):
+        song = ("Hildir Svensson, Six Dior", "Innocence")
+        state = {module.kunci_state(*song): {"status": "needs_review"}}
+        self.assertTrue(module.harus_ditinjau_manual(*song, state, {}))
+        overrides = {module.kunci(*song): "https://youtu.be/abc123"}
+        self.assertFalse(module.harus_ditinjau_manual(*song, state, overrides))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
