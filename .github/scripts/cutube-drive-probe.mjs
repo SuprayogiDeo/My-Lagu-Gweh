@@ -119,6 +119,6 @@ try {
 console.log(JSON.stringify({ sample: { title: sample.title, artist: sample.artist, gdriveId: sample.gdrive_id, catalogDuration: sample.video_duration }, rangeInfo, mediaInfo }, null, 2));
 
 assert.equal(rangeInfo.status, 206, 'Google Drive should support byte-range requests.');
-assert.match(rangeInfo.contentType || '', /^video\\/mp4/i, 'Google Drive should return an MP4 response.');
+assert.match(rangeInfo.contentType || '', /^video\/mp4/i, 'Google Drive should return an MP4 response.');
 assert.match(rangeInfo.disposition || '', /attachment/i, 'The current Drive endpoint should expose the attachment header that blocks direct HTML5 playback.');
 console.log('Confirmed: Google Drive byte ranges work, but its download response is marked as an attachment. CuTube needs the inline streaming Worker before switching to HTML5.');
