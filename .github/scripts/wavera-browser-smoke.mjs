@@ -635,6 +635,7 @@ try {
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').count(), 1, 'Selecting a featured video should open the native Watch View player');
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('controls'), '');
+    await page.evaluate(() => { window.__waveraIsMobile = /mobile|android/i.test(navigator.userAgent) || window.innerWidth < 600; });
     assert((await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('src')).includes('/video?id=drive-test-1'), 'Native player should use the Cloudflare Worker stream URL');
     assert.equal(await page.locator('#cutubeRoot .cu-player-tools, #cutubeRoot .cu-open-drive, #cutubeRoot .cu-fullscreen').count(), 0, 'Extra Drive and fullscreen buttons must be removed');
     assert.equal(await page.locator('#cutubeRoot .cu-player-loading strong, #cutubeRoot .cu-player-loading small').count(), 0, 'Buffering overlay must not contain explanatory text');
@@ -642,6 +643,44 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-autonext').count(), 0, 'Automatic next should run without a visible panel or countdown');
     await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
     assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed stream should expose a retry action');
+    assert.equal(await page.locator('#cutubeRoot .cu-seek-feedback .cu-seek-flash').count(), 2, 'Watch View must expose left and right seek feedback');
+    const seekResults=await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => {
+      let current=35;
+      Object.defineProperty(media,'readyState',{configurable:true,get:()=>4});
+      Object.defineProperty(media,'duration',{configurable:true,get:()=>100});
+      Object.defineProperty(media,'currentTime',{configurable:true,get:()=>current,set:value=>{current=value}});
+      const rect=media.getBoundingClientRect();
+      if (window.__waveraIsMobile) {
+        const tap=(side)=>{
+          const event=new PointerEvent('pointerup',{
+            bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,
+            clientX:rect.left+rect.width*(side==='right'?.78:.22),
+            clientY:rect.top+rect.height*.45
+          });
+          media.dispatchEvent(event);
+        };
+        tap('right');tap('right');
+        const forward=current;
+        tap('left');tap('left');
+        return {forward,backward:current,mode:'touch'};
+      }
+      media.dispatchEvent(new MouseEvent('dblclick',{
+        bubbles:true,cancelable:true,clientX:rect.left+rect.width*.78,clientY:rect.top+rect.height*.45
+      }));
+      const forward=current;
+      media.dispatchEvent(new MouseEvent('dblclick',{
+        bubbles:true,cancelable:true,clientX:rect.left+rect.width*.22,clientY:rect.top+rect.height*.45
+      }));
+      return {forward,backward:current,mode:'mouse'};
+    });
+    assert.equal(seekResults.forward,45, 'A double tap/click on the right half must seek forward exactly 10 seconds');
+    assert.equal(seekResults.backward,35, 'A double tap/click on the left half must seek backward exactly 10 seconds');
+    const seekStyles=await page.locator('#cutubeRoot .cu-seek-feedback').evaluate(el=>({
+      pointerEvents:getComputedStyle(el).pointerEvents,
+      left:getComputedStyle(el.querySelector('.cu-seek-flash-left')).width,
+      right:getComputedStyle(el.querySelector('.cu-seek-flash-right')).width
+    }));
+    assert.equal(seekStyles.pointerEvents,'none','Seek feedback must not block native video controls');
     const requestsBeforeRetry=workerRequests;
     const retryRequest=page.waitForRequest(request => request.url().startsWith('https://wavera-cutube-stream.mycutubes.workers.dev/video?id='));
     await page.locator('#cutubeRoot .cu-player-retry').click();
