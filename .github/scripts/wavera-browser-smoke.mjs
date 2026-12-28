@@ -534,6 +534,9 @@ try {
     // Empty catalog: only the agreed invitation is shown.
     await page.evaluate(() => {
       localStorage.removeItem('wavera-cutube-history-v1');
+      localStorage.removeItem('wavera-cutube-favorites-v1');
+      localStorage.removeItem('wavera-cutube-watch-later-v1');
+      localStorage.removeItem('wavera-cutube-queue-v1');
       window.cuTubeSetVideos([]);
     });
     assert.equal(await page.locator('#cutubeRoot .cu-empty-copy h2').textContent(), 'Ruang untuk video musikmu.');
@@ -568,8 +571,41 @@ try {
     await page.locator('#cutubeRoot .cu-grid .cu-thumb img').first().evaluate(image => image.decode());
     assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
     assert.equal(await page.locator('#cutubeRoot .cu-feature-title').textContent(), 'Video Pilihan Uji', 'Featured video should display the real selected catalog title');
-    assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
+    assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Continue watching should be hidden before playback progress exists');
     assert.equal(await page.locator('#cutubeRoot video').count(), 0, 'Featured video must not autoplay');
+    assert.equal(await page.locator('#cutubeRoot .cu-library-shortcut').count(), 4, 'Personal library shortcuts should expose all videos, favorites, watch later and queue');
+
+    // Favorites and Watch Later are private, persistent library shelves.
+    await page.locator('#cutubeRoot .cu-grid .cu-action-favorite').first().click();
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-favorites-v1')||'[]')),['drive-test-1']);
+    await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="favorites"]').click();
+    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Favorit');
+    assert.equal(await page.locator('#cutubeRoot .cu-grid .cu-card-title').first().textContent(),'Video Pilihan Uji');
+    await page.locator('#cutubeRoot .cu-grid .cu-action-favorite').first().click();
+    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(),'Belum ada video favorit','Removing a favorite should update its shelf immediately');
+
+    await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="home"]').click();
+    await page.locator('#cutubeRoot .cu-grid .cu-action-later').nth(1).click();
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-watch-later-v1')||'[]')),['drive-test-2']);
+    await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="later"]').click();
+    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Tonton nanti');
+    assert.equal(await page.locator('#cutubeRoot .cu-grid .cu-card-title').first().textContent(),'Video Kedua Uji');
+
+    await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="home"]').click();
+    await page.locator('#cutubeRoot .cu-grid .cu-action-queue').first().click();
+    await page.locator('#cutubeRoot .cu-grid .cu-action-queue').nth(1).click();
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-queue-v1')||'[]')),['drive-test-1','drive-test-2']);
+    await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="queue"]').click();
+    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Antrean video');
+    assert.deepEqual(await page.locator('#cutubeRoot .cu-grid .cu-card-title').allTextContents(),['Video Pilihan Uji','Video Kedua Uji']);
+    await page.locator('#cutubeRoot .cu-queue-card-controls .cu-queue-move').nth(1).click();
+    assert.deepEqual(await page.locator('#cutubeRoot .cu-grid .cu-card-title').allTextContents(),['Video Kedua Uji','Video Pilihan Uji'],'Queue ordering should be editable');
+    await page.locator('#cutubeRoot .cu-queue-remove').first().click();
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-queue-v1')||'[]')),['drive-test-1']);
+    await page.locator('#cutubeRoot .cu-queue-remove').first().click();
+    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(),'Antrean video masih kosong');
+
+    await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="home"]').click();
 
     // Mobile search must not turn into a blank screen when the field is first focused.
     if (viewport.mobile) {
@@ -699,12 +735,34 @@ try {
     await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
     assert(workerRequests>requestsBeforeRetry, 'Retry should request the stream from Cloudflare again');
     assert.equal(await page.locator('#cutubeRoot .cu-lyrics-panel, #cutubeRoot .cu-sync-box').count(), 0, 'CuTube is video only');
+    await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => {
+      media.dispatchEvent(new Event('timeupdate'));
+      media.dispatchEvent(new Event('pause'));
+    });
     const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('wavera-cutube-history-v1')||'[]'));
     assert.equal(savedHistory[0]?.id, 'drive-test-1', 'Opening a video should save it to watch history');
+    assert.equal(savedHistory[0]?.currentTime, 35, 'Watch history should save the actual media position');
+    assert.equal(savedHistory[0]?.progress, 0.35, 'Watch history should save the playback percentage');
     await page.locator('#cutubeRoot .cu-back').click();
     await page.locator('#cutubeRoot .cu-featured').waitFor({state:'visible'});
-    assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), false, 'Watch history should appear after a video has been opened');
+    assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), false, 'Continue watching should appear when a partial playback position exists');
     assert.equal(await page.locator('#cutubeRoot .cu-history-card .cu-card-title').first().textContent(), 'Video Pilihan Uji');
+    assert.equal(await page.locator('#cutubeRoot .cu-history-card .cu-thumb-progress-fill').first().evaluate(el=>el.style.width),'35%','Continue cards should display a visible progress bar');
+
+    await page.locator('#cutubeRoot .cu-history-card .cu-thumb').first().click();
+    await page.locator('#cutubeRoot .cu-player-retry').waitFor({state:'visible',timeout:10000});
+    const resumedAt=await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media=>{
+      let current=0;
+      Object.defineProperty(media,'readyState',{configurable:true,get:()=>1});
+      Object.defineProperty(media,'duration',{configurable:true,get:()=>100});
+      Object.defineProperty(media,'currentTime',{configurable:true,get:()=>current,set:value=>{current=value}});
+      media.dispatchEvent(new Event('loadedmetadata'));
+      media.dispatchEvent(new Event('seeked'));
+      return current;
+    });
+    assert.equal(resumedAt,35,'Continue Watching should resume from the saved playback position');
+    await page.locator('#cutubeRoot .cu-back').click();
+    await page.locator('#cutubeRoot .cu-featured').waitFor({state:'visible'});
 
     // Keep the player retry/history checks independent from the short auto-next fixture.
     await page.evaluate(() => window.cuTubeSetVideos([
