@@ -1,0 +1,28 @@
+name: CuTube iPhone WebKit streaming probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/cutube-ios-webkit-probe.mjs'
+      - '.github/workflows/cutube-ios-webkit-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webkit-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright browsers
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Compare real Drive streams in Chromium and WebKit
+        run: node .github/scripts/cutube-ios-webkit-probe.mjs
