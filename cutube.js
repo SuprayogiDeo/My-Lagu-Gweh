@@ -18,7 +18,11 @@
     }catch{}
   }
   const HISTORY_KEY='wavera-cutube-history-v1';
-  let selected=null, search='', activeMedia=null, autoplayOnOpen=false;
+  const FAVORITES_KEY='wavera-cutube-favorites-v1';
+  const LATER_KEY='wavera-cutube-watch-later-v1';
+  const QUEUE_KEY='wavera-cutube-queue-v1';
+  let selected=null, search='', activeMedia=null, autoplayOnOpen=false, pendingResume=null;
+  let lastProgressWrite=0;
   function stopCuTubeMedia(){
     const media=activeMedia;
     activeMedia=null;
@@ -90,26 +94,110 @@
     else renderCatalog(host,videos);
   }
 
-  function readVideoHistory(videos){
+  function readHistoryRecords(){
     try{
       const raw=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
       if(!Array.isArray(raw))return [];
-      const byId=new Map(videos.map(song=>[String(song.id),song]));
       const seen=new Set();
-      return raw.map(item=>typeof item==='string'?item:item?.id)
-        .filter(id=>id!=null&&!seen.has(String(id))&&(seen.add(String(id)),true))
-        .map(id=>byId.get(String(id))).filter(Boolean).slice(0,8);
+      return raw.map(item=>{
+        if(typeof item==='string')return {id:item,watchedAt:0,currentTime:0,duration:0,progress:0};
+        if(!item||item.id==null)return null;
+        return {
+          ...item,id:String(item.id),
+          watchedAt:Number(item.watchedAt)||0,
+          currentTime:Math.max(0,Number(item.currentTime)||0),
+          duration:Math.max(0,Number(item.duration)||0),
+          progress:Math.max(0,Math.min(1,Number(item.progress)||0))
+        };
+      }).filter(item=>item&&!seen.has(item.id)&&(seen.add(item.id),true));
     }catch{return []}
   }
-  function rememberVideo(song){
-    if(!song?.id)return;
+  function readStoredIds(key){
     try{
-      const raw=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
-      const old=Array.isArray(raw)?raw:[];
-      const next=[{id:String(song.id),watchedAt:Date.now()},
-        ...old.filter(item=>String(typeof item==='string'?item:item?.id)!==String(song.id))].slice(0,20);
-      localStorage.setItem(HISTORY_KEY,JSON.stringify(next));
+      const raw=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(raw))return [];
+      const seen=new Set();
+      return raw.map(String).filter(id=>id&& !seen.has(id)&&(seen.add(id),true));
+    }catch{return []}
+  }
+  const writeStoredIds=(key,ids)=>{
+    try{localStorage.setItem(key,JSON.stringify([...new Set(ids.map(String))]))}catch{}
+  };
+  const songKey=song=>String(song?.id??song?.gdrive_id??'');
+  const isFavorite=song=>readStoredIds(FAVORITES_KEY).includes(songKey(song));
+  const isWatchLater=song=>readStoredIds(LATER_KEY).includes(songKey(song));
+  const queueIds=()=>readStoredIds(QUEUE_KEY);
+  function toggleStoredSong(key,song){
+    const id=songKey(song);if(!id)return false;
+    const ids=readStoredIds(key);
+    const exists=ids.includes(id);
+    writeStoredIds(key,exists?ids.filter(value=>value!==id):[id,...ids]);
+    return !exists;
+  }
+  function addToQueue(song){
+    const id=songKey(song);if(!id||selected&&songKey(selected)===id)return false;
+    const ids=queueIds();if(ids.includes(id))return false;
+    writeStoredIds(QUEUE_KEY,[...ids,id]);return true;
+  }
+  function removeFromQueue(songOrId){
+    const id=typeof songOrId==='object'?songKey(songOrId):String(songOrId);
+    writeStoredIds(QUEUE_KEY,queueIds().filter(value=>value!==id));
+  }
+  function moveQueue(songOrId,delta){
+    const id=typeof songOrId==='object'?songKey(songOrId):String(songOrId);
+    const ids=queueIds(),index=ids.indexOf(id),target=index+delta;
+    if(index<0||target<0||target>=ids.length)return;
+    [ids[index],ids[target]]=[ids[target],ids[index]];
+    writeStoredIds(QUEUE_KEY,ids);
+  }
+  function readQueue(videos){
+    const byId=new Map(videos.map(song=>[songKey(song),song]));
+    const ids=queueIds(),valid=ids.filter(id=>byId.has(id));
+    if(valid.length!==ids.length)writeStoredIds(QUEUE_KEY,valid);
+    return valid.map(id=>byId.get(id));
+  }
+  function readVideoHistory(videos){
+    const byId=new Map(videos.map(song=>[songKey(song),song]));
+    return readHistoryRecords().map(item=>byId.get(item.id)).filter(Boolean).slice(0,20);
+  }
+  function readContinueWatching(videos){
+    const byId=new Map(videos.map(song=>[songKey(song),song]));
+    return readHistoryRecords().filter(item=>item.currentTime>=5&&item.duration>0&&item.progress>=.02&&item.progress<.95)
+      .map(item=>byId.has(item.id)?{song:byId.get(item.id),record:item}:null)
+      .filter(Boolean).slice(0,10);
+  }
+  function progressFor(song){
+    return readHistoryRecords().find(item=>item.id===songKey(song))||null;
+  }
+  function rememberVideo(song,resume=false){
+    const id=songKey(song);if(!id)return;
+    try{
+      const old=readHistoryRecords();
+      const previous=old.find(item=>item.id===id);
+      const record=resume&&previous?{...previous,watchedAt:Date.now()}:{
+        id,watchedAt:Date.now(),currentTime:0,duration:Number(song.video_duration)||0,progress:0
+      };
+      localStorage.setItem(HISTORY_KEY,JSON.stringify([record,...old.filter(item=>item.id!==id)].slice(0,30)));
     }catch{}
+  }
+  function saveVideoProgress(song,media,complete=false,force=false){
+    const id=songKey(song);if(!id||!media)return;
+    const now=Date.now();
+    if(!force&&!complete&&now-lastProgressWrite<2500)return;
+    lastProgressWrite=now;
+    const duration=Number(media.duration)||0;
+    const currentTime=complete&&duration?duration:Math.max(0,Number(media.currentTime)||0);
+    if(!complete&&currentTime<1)return;
+    const progress=duration>0?Math.max(0,Math.min(1,currentTime/duration)):0;
+    const old=readHistoryRecords();
+    const previous=old.find(item=>item.id===id);
+    const record={
+      id,watchedAt:previous?.watchedAt||now,updatedAt:now,
+      currentTime,duration,progress
+    };
+    if(complete||progress>=.95)record.completedAt=now;
+    const next=[record,...old.filter(item=>item.id!==id)].slice(0,30);
+    try{localStorage.setItem(HISTORY_KEY,JSON.stringify(next))}catch{}
   }
   function renderCatalog(host,videos){
     const page=text('section','cu-page cu-catalog');
@@ -190,13 +278,33 @@
     main.append(featured);
 
     const recentSongs=readVideoHistory(videos);
+    const continueSongs=readContinueWatching(videos);
+    const favoriteSongs=videos.filter(isFavorite);
+    const laterSongs=videos.filter(isWatchLater);
+    const queuedSongs=readQueue(videos);
+    const shortcutBar=text('div','cu-library-shortcuts');
+    const shortcut=(key,label,icon,countValue)=>{
+      const b=button('', 'cu-library-shortcut',()=>{
+        mode=key;chip='Semua';search=input.value='';draw(true);scrollToEl(null);
+      });
+      b.dataset.mode=key;
+      b.append(text('span','cu-shortcut-icon',icon),text('span','cu-shortcut-label',label),text('span','cu-shortcut-count',String(countValue)));
+      shortcutBar.append(b);
+    };
+    shortcut('favorites','Favorit','♥',favoriteSongs.length);
+    shortcut('later','Tonton nanti','▣',laterSongs.length);
+    shortcut('queue','Antrean','☷',queuedSongs.length);
+    main.append(shortcutBar);
+
     let historySection=null;
     if(videos.length){
       historySection=text('section','cu-history');
-      historySection.append(text('h2','','Lanjutkan Menonton'));
+      const historyHead=text('div','cu-history-head');
+      historyHead.append(text('h2','','Lanjutkan Menonton'));
+      historyHead.append(text('span','cu-history-note',continueSongs.length?continueSongs.length+' sedang berjalan':''));
       const historyTrack=text('div','cu-history-track');
-      recentSongs.forEach(song=>historyTrack.append(videoCard(song,true)));
-      historySection.append(historyTrack);main.append(historySection);
+      continueSongs.forEach(({song})=>historyTrack.append(videoCard(song,true,{resume:true})));
+      historySection.append(historyHead,historyTrack);main.append(historySection);
     }
 
     const collection=text('section','cu-collection');
@@ -213,23 +321,37 @@
     };
     sideButton('home','⌂','Beranda',()=>{mode='home';chip='Semua';search=input.value='';draw(true);scrollToEl(null)});
     sideButton('history','◷','Riwayat',()=>{mode='history';chip='Semua';draw(true);scrollToEl(null)});
+    sideButton('favorites','♥','Favorit',()=>{mode='favorites';chip='Semua';draw(true);scrollToEl(null)});
+    sideButton('later','▣','Tonton nanti',()=>{mode='later';chip='Semua';draw(true);scrollToEl(null)});
+    sideButton('queue','☷','Antrean',()=>{mode='queue';chip='Semua';draw(true);scrollToEl(null)});
     sideButton('collection','▤','Koleksi video',()=>{mode='collection';chip='Semua';draw(true);scrollToEl(null)});
     side.append(text('hr'));
     sideButton('back','♫︎','Kembali ke WAVERA',()=>{if(typeof buka==='function')buka(window.cuTubePreviousView??'beranda')});
 
     function draw(animate){
       const q=search.trim().toLocaleLowerCase('id');
-      const base=mode==='history'?recentSongs:videos;
+      const queueNow=readQueue(videos);
+      const favoritesNow=videos.filter(isFavorite);
+      const laterNow=videos.filter(isWatchLater);
+      const base=mode==='history'?recentSongs:mode==='favorites'?favoritesNow:mode==='later'?laterNow:mode==='queue'?queueNow:videos;
       const found=base.filter(CHIPS[chip]).filter(song=>(String(song.title||'')+' '+String(song.artist||'')).toLocaleLowerCase('id').includes(q));
       const home=mode==='home'&&chip==='Semua'&&!q;
       pageHeading.hidden=!videos.length||!!q;
       chips.hidden=!videos.length;
+      shortcutBar.hidden=!videos.length||!!q;
       featured.hidden=!home||!videos.length;
       head.hidden=!videos.length||!!q;
-      if(historySection)historySection.hidden=!home||!recentSongs.length;
+      if(historySection)historySection.hidden=!home||!continueSongs.length;
+      shortcutBar.querySelectorAll('.cu-library-shortcut').forEach(b=>{
+        const key=b.dataset.mode;
+        const countValue=key==='favorites'?favoritesNow.length:key==='later'?laterNow.length:queueNow.length;
+        b.querySelector('.cu-shortcut-count').textContent=String(countValue);
+        b.classList.toggle('is-active',key===mode);
+      });
       chips.querySelectorAll('.cu-chip').forEach(b=>{const on=b.textContent===chip;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',on)});
       side.querySelectorAll('.cu-side-item').forEach(b=>b.classList.toggle('is-active',b.dataset.key===mode));
-      sectionTitle.textContent=q?'Hasil pencarian':mode==='history'?'Riwayat':mode==='collection'?'Koleksi video':'Video untukmu';
+      const titles={home:'Video untukmu',history:'Riwayat tontonan',favorites:'Favorit',later:'Tonton nanti',queue:'Antrean video',collection:'Koleksi video'};
+      sectionTitle.textContent=q?'Hasil pencarian':titles[mode]||'Video untukmu';
       count.textContent=found.length+' video';
       headingCount.textContent=videos.length+' video';
       grid.replaceChildren();
@@ -239,10 +361,23 @@
         grid.append(empty);
       }else if(!found.length){
         const empty=text('div','cu-empty');
-        empty.append(text('strong','',mode==='history'&&!recentSongs.length?'Belum ada riwayat tonton':'Tidak ada video yang cocok'));
+        const emptyCopy=mode==='history'?'Belum ada riwayat tonton':mode==='favorites'?'Belum ada video favorit':mode==='later'?'Daftar Tonton Nanti masih kosong':mode==='queue'?'Antrean video masih kosong':'Tidak ada video yang cocok';
+        empty.append(text('strong','',emptyCopy));
+        if(mode==='favorites'||mode==='later'||mode==='queue')empty.append(text('p','','Tambahkan video dari kartu koleksi atau saat menonton.'));
         grid.append(empty);
       }else found.forEach((song,i)=>{
-        const card=videoCard(song);card.style.setProperty('--i',Math.min(i,6));grid.append(card);
+        const card=videoCard(song, false, {fromQueue:mode==='queue'});
+        if(mode==='queue'){
+          const ids=queueIds(),position=ids.indexOf(songKey(song));
+          const controls=text('div','cu-queue-card-controls');
+          const up=button('↑','cu-queue-move',()=>{moveQueue(song,-1);draw(true)});
+          up.disabled=position<=0;up.setAttribute('aria-label','Pindahkan ke atas');
+          const down=button('↓','cu-queue-move',()=>{moveQueue(song,1);draw(true)});
+          down.disabled=position<0||position===ids.length-1;down.setAttribute('aria-label','Pindahkan ke bawah');
+          const remove=button('Hapus','cu-queue-remove',()=>{removeFromQueue(song);draw(true);toast('Dihapus dari antrean')});
+          controls.append(up,down,remove);card.append(controls);
+        }
+        card.style.setProperty('--i',Math.min(i,6));grid.append(card);
       });
       if(animate){main.classList.remove('cu-masuk');void main.offsetWidth;main.classList.add('cu-masuk')}
     }
@@ -325,17 +460,53 @@
     window.scrollTo({top:Math.max(0,top),behavior:calm()?'auto':'smooth'});
   }
 
-  function videoCard(song,compact=false){
+  function libraryAction(song,kind){
+    const actions={
+      favorite:{key:FAVORITES_KEY,on:'♥',off:'♡',labelOn:'Hapus dari Favorit',labelOff:'Simpan ke Favorit'},
+      later:{key:LATER_KEY,on:'▣',off:'▢',labelOn:'Hapus dari Tonton Nanti',labelOff:'Simpan ke Tonton Nanti'},
+      queue:{key:QUEUE_KEY,on:'✓',off:'＋',labelOn:'Sudah di antrean',labelOff:'Tambahkan ke antrean'}
+    };
+    const config=actions[kind];
+    const isOn=kind==='favorite'?isFavorite(song):kind==='later'?isWatchLater(song):queueIds().includes(songKey(song));
+    const b=button(isOn?config.on:config.off,'cu-card-action cu-action-'+kind,()=>{
+      if(kind==='queue'){
+        if(addToQueue(song))toast('Ditambahkan ke antrean');
+        else toast('Video sudah ada di antrean atau sedang diputar');
+      }else{
+        const on=toggleStoredSong(config.key,song);
+        toast(on?(kind==='favorite'?'Ditambahkan ke Favorit':'Ditambahkan ke Tonton Nanti'):(kind==='favorite'?'Dihapus dari Favorit':'Dihapus dari Tonton Nanti'));
+      }
+      const current=kind==='favorite'?isFavorite(song):kind==='later'?isWatchLater(song):queueIds().includes(songKey(song));
+      b.textContent=current?config.on:config.off;
+      b.setAttribute('aria-pressed',String(current));
+      b.setAttribute('aria-label',current?config.labelOn:config.labelOff);
+      b.classList.toggle('is-active',current);
+    });
+    b.setAttribute('aria-label',isOn?config.labelOn:config.labelOff);
+    b.setAttribute('aria-pressed',String(isOn));
+    b.title=isOn?config.labelOn:config.labelOff;
+    if(isOn)b.classList.add('is-active');
+    return b;
+  }
+  function videoCard(song,compact=false,options={}){
     const card=text('article',compact?'cu-card cu-history-card':'cu-card');
-    const cover=button('','cu-thumb',()=>openVideo(song,cover));
+    const cover=button('','cu-thumb',()=>openVideo(song,cover,true,options.resume?{resume:true}:{}));
     const img=text('img');img.loading='lazy';img.alt='';
     setThumbnail(img,song,()=>cover.classList.add('cu-no-thumb'));
     cover.append(img,text('span','cu-duration',safeDuration(song.video_duration)),
-      text('span','cu-play-overlay','▶'));
+      text('span','cu-play-overlay',options.resume?'↻':'▶'));
+    const record=progressFor(song);
+    if(record&&record.progress>0&&record.progress<.95){
+      const progress=text('span','cu-thumb-progress');
+      const fill=text('span','cu-thumb-progress-fill');
+      fill.style.width=(record.progress*100)+'%';progress.append(fill);cover.append(progress);
+    }
     const details=text('div','cu-card-info');
     details.append(text('strong','cu-card-title',song.title||'Tanpa judul'),
       text('span','cu-card-artist',song.artist||'Artis tidak diketahui'));
-    card.append(cover,details);
+    const actions=text('div','cu-card-actions');
+    actions.append(libraryAction(song,'favorite'),libraryAction(song,'later'),libraryAction(song,'queue'));
+    card.append(cover,details,actions);
     return card;
   }
 
@@ -357,12 +528,16 @@
     t.finished.then(beres,beres);
   }
 
-  function openVideo(song,asal,autoplay=true){
+  function openVideo(song,asal,autoplay=true,options={}){
     if(!song||!song.gdrive_id)return;
     if(!navigator.onLine){toast('Video butuh koneksi internet.');return}
+    const resume=options===true||!!options?.resume;
+    const previous=resume?progressFor(song):null;
+    pendingResume=resume&&previous?.currentTime>5?{id:songKey(song),time:previous.currentTime}:null;
     try{if(typeof stopCuplikan==='function')stopCuplikan(false)}catch{}
     try{audio.pause()}catch{}
-    rememberVideo(song);
+    rememberVideo(song,resume);
+    removeFromQueue(song);
     transisi(()=>{
       selected=song;autoplayOnOpen=!!autoplay;
       renderCuTube();window.scrollTo(0,0);
@@ -372,8 +547,11 @@
   function renderWatch(host,videos){
     const song=selected;
     const currentIndex=videos.findIndex(v=>v.gdrive_id===song.gdrive_id);
-    const following=currentIndex<0?[]:[...videos.slice(currentIndex+1),...videos.slice(0,currentIndex)]
-      .filter(v=>v.gdrive_id&&v.gdrive_id!==song.gdrive_id).slice(0,10);
+    const queueAhead=readQueue(videos).filter(v=>songKey(v)!==songKey(song));
+    const defaultFollowing=currentIndex<0?[]:[...videos.slice(currentIndex+1),...videos.slice(0,currentIndex)]
+      .filter(v=>v.gdrive_id&&songKey(v)!==songKey(song));
+    const queuedIds=new Set(queueAhead.map(songKey));
+    const following=[...queueAhead,...defaultFollowing.filter(v=>!queuedIds.has(songKey(v)))].slice(0,10);
     const page=text('section','cu-page cu-watch-page');
     const top=text('div','cu-watch-top');
     top.append(button('‹ Semua video','cu-back',()=>{
@@ -388,6 +566,9 @@
     frame.setAttribute('aria-busy','true');
     const shouldAutoplay=autoplayOnOpen;
     autoplayOnOpen=false;
+    const resumeState=pendingResume&&pendingResume.id===songKey(song)?pendingResume:null;
+    pendingResume=null;
+    let resumeSeeking=false;
     const video=text('video','cu-native-video');
     video.title='Video '+(song.title||'CuTube');
     video.controls=true;
@@ -492,11 +673,25 @@
       },22000);
     }
     function attemptAutoplay(){
-      if(!shouldAutoplay||autoplayAttempted||video.readyState<2)return;
+      if(!shouldAutoplay||autoplayAttempted||resumeSeeking||video.readyState<2)return;
       autoplayAttempted=true;
       video.play().catch(()=>{
         toast('Video siap diputar. Tekan tombol Play untuk memulai.');
       });
+    }
+    function applyResume(){
+      if(!resumeState||resumeSeeking||video.readyState<1)return;
+      const target=Math.min(resumeState.time,Math.max(0,(video.duration||resumeState.time)-2));
+      if(target<5)return;
+      resumeSeeking=true;
+      try{
+        video.currentTime=target;
+        video.addEventListener('seeked',()=>{
+          resumeSeeking=false;
+          toast('Dilanjutkan dari '+safeDuration(target));
+          attemptAutoplay();
+        },{once:true});
+      }catch{resumeSeeking=false}
     }
     function loadVideo(){
       window.clearTimeout(loadTimer);
@@ -510,7 +705,10 @@
     video.addEventListener('loadstart',()=>{
       if(video.readyState<1)showLoading(false);
     });
-    video.addEventListener('loadedmetadata',hideLoading);
+    video.addEventListener('loadedmetadata',()=>{
+      applyResume();
+      if(!resumeSeeking)hideLoading();
+    });
     video.addEventListener('loadeddata',()=>{
       hideLoading();
       attemptAutoplay();
@@ -520,6 +718,9 @@
       attemptAutoplay();
     });
     video.addEventListener('playing',hideLoading);
+    video.addEventListener('timeupdate',()=>saveVideoProgress(song,video));
+    video.addEventListener('pause',()=>saveVideoProgress(song,video,false,true));
+    video.addEventListener('seeked',()=>saveVideoProgress(song,video,false,true));
     video.addEventListener('waiting',()=>{
       if(!video.paused)showLoading(false);
     });
@@ -533,6 +734,7 @@
       retry.hidden=false;
     });
     video.addEventListener('ended',()=>{
+      saveVideoProgress(song,video,true,true);
       if(nextSong)openVideo(nextSong,null,true);
     });
 
@@ -543,7 +745,9 @@
     const title=text('div','cu-video-heading');
     title.append(text('h1','',song.title||'Tanpa judul'),
       text('p','',song.artist||'Artis tidak diketahui'));
-    left.append(player,title);
+    const watchActions=text('div','cu-watch-actions');
+    watchActions.append(libraryAction(song,'favorite'),libraryAction(song,'later'),libraryAction(song,'queue'));
+    left.append(player,title,watchActions);
 
     const right=text('aside','cu-watch-side');
     const next=text('section','cu-next-panel');
@@ -556,6 +760,7 @@
       const info=text('span','cu-next-info');
       info.append(text('strong','',item.title||'Tanpa judul'),
         text('small','',item.artist||'Artis tidak diketahui'));
+      if(queuedIds.has(songKey(item)))info.append(text('em','cu-queue-label','Antrean'));
       row.append(image,info,text('span','cu-next-arrow','›'));nextList.append(row);
     }
     next.append(nextList);right.append(next);
