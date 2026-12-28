@@ -540,7 +540,7 @@ try {
       status:200,contentType:'image/png',body:testPixel
     }));
     let workerRequests=0;
-    await page.route(url => url.startsWith('https://wavera-cutube-stream.mycutubes.workers.dev/video?id='), async route => {
+    await page.route(url => url.href.startsWith('https://wavera-cutube-stream.mycutubes.workers.dev/video?id='), async route => {
       workerRequests++;
       await route.fulfill({status:404,contentType:'application/json',body:JSON.stringify({error:'smoke-test fixture'})});
     });
