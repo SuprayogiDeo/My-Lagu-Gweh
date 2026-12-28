@@ -87,12 +87,15 @@ try {
           });
           const interactionReady = await page.evaluate(async () => {
             try {
-              const [gestureRes, cutubeRes] = await Promise.all([
+              const [gestureRes, cutubeRes, cutubeCssRes] = await Promise.all([
                 fetch('animasi.js?browser-smoke=' + Date.now(), { cache: 'no-store' }),
-                fetch('cutube.js?browser-smoke=' + Date.now(), { cache: 'no-store' })
+                fetch('cutube.js?browser-smoke=' + Date.now(), { cache: 'no-store' }),
+                fetch('cutube.css?browser-smoke=' + Date.now(), { cache: 'no-store' })
               ]);
-              const [gestureSource, cutubeSource] = await Promise.all([gestureRes.text(), cutubeRes.text()]);
-              return gestureRes.ok && cutubeRes.ok
+              const [gestureSource, cutubeSource, cutubeCssSource] = await Promise.all([gestureRes.text(), cutubeRes.text(), cutubeCssRes.text()]);
+              return gestureRes.ok && cutubeRes.ok && cutubeCssRes.ok
+                && cutubeCssSource.includes('.cu-seek-feedback')
+                && cutubeCssSource.includes('pointer-events:none!important')
                 && gestureSource.includes('const AMBANG_GESER=10, DOMINASI_GESER=1.18')
                 && gestureSource.includes("e.type==='touchcancel'")
                 && cutubeSource.includes('Ruang untuk video musikmu.')
