@@ -1,8 +1,11 @@
 LAPORAN BACKFILL CUTUBE
-Diperbarui: 2026-12-28T21:15:11+07:00
+Diperbarui: 2026-12-28T21:21:27+07:00
+Python: 3.15.3
+yt-dlp: 2026.12.12
+Deno: tidak ditemukan
 Lagu di bank.json: 233
-Video tercatat: 211
-Belum memiliki pasangan video: 22
+Video tercatat: 221
+Belum memiliki pasangan video: 12
 
 DAFTAR YANG BELUM SELESAI
 - Rex Orange County — Best Friend [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
@@ -10,7 +13,6 @@ DAFTAR YANG BELUM SELESAI
     kandidat: Daniel Ceaser - Best Part (Lyrics) Feat. H.E.R | Lost Panda | skor 0.656 | judul tidak cukup cocok (0.66) | https://www.youtube.com/watch?v=nqxab2zNbgs
     kandidat: Daniel Caesar - Best Part (Audio) ft. H.E.R. | H.E.R. | skor 0.621 | judul tidak cukup cocok (0.62) | https://www.youtube.com/watch?v=vBy7FaapGRo
     kandidat: Best Part - H.E.R. ft. Daniel Caesar | Luna Dalaga | skor 0.577 | judul tidak cukup cocok (0.58) | https://www.youtube.com/watch?v=gqniceBhp1Y
-- Tyla — CHANEL [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - The Weeknd, Ariana Grande — Die For You (with Ariana Grande) - Remix [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
     kandidat: Die For You (Remix) - The Weeknd & Ariana Grande [Lirik Lagu & Terjemahan] | 1001 LYRICS | skor 0.611 | judul tidak cukup cocok (0.61) | https://www.youtube.com/watch?v=Tivcx73hhzw
     kandidat: The Weeknd & Ariana Grande - Die For You (Remix) | LatinHype | skor 0.561 | judul tidak cukup cocok (0.56) | https://www.youtube.com/watch?v=_MQjVzZSLNw
@@ -22,25 +24,16 @@ DAFTAR YANG BELUM SELESAI
     kandidat: Bring Me The Horizon - Drown (Lyrics) | Cactus Rock | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=OCSlMnVojuo
     kandidat: BRING ME THE HORIZON - Drown (Album Version) | art | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=XSoOCHLlyeM
 - Henry Moodie — drunk text [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- Hindia — Evaluasi [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- NIKI — Every Summertime [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- Coldplay — Fix You [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Hildir Svensson, Six Dior — Innocence [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
     kandidat: Innocence | Hildir Svensson - Topic | skor 0.89 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=ykQ_nwlcvrM
     kandidat: Hildin Svensson, Six Dior - Innocence (Sub Español) | lowercase letters translated | skor 0.859 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=9rWmK0Faz9Y
     kandidat: Innocence by Hildir Svensson spotify lyrics #music #peak | Grnat the great | skor 0.859 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=L7GDOzbyYUk
-- Bleachers — Isimo [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- Nadhif Basalamah — penjaga hati [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- HIVI! — Remaja [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- Feby Putri & Fiersa Besari — Runtuh [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Bernadya — Satu Bulan [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Hindia — Secukupnya [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- eńau & Ari Lesmana — Sesi Potret [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- Aziz Hedra — Somebody's Pleasure [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Conan Gray — The Cut That Always Bleeds [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - My Chemical Romance — Welcome to the Black Parade [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 
 RINGKASAN STATUS
-- download_failed: 17
+- download_failed: 7
 - needs_review: 4
 - search_failed: 1
