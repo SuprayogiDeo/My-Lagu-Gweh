@@ -186,10 +186,19 @@ class VideoBackfillMatchingTests(unittest.TestCase):
         bank_keys = {module.kunci(item.get("artist", ""), item.get("title", "")) for item in bank}
         catalog_keys = {module.kunci(item.get("artist", ""), item.get("title", "")) for item in catalog}
         self.assertTrue(expected.issubset(bank_keys), "Every override must match a real bank.json song.")
-        self.assertTrue(expected.isdisjoint(catalog_keys), "Overrides must only target songs still missing from video.json.")
-        existing_ids = {str(item.get("youtube_id", "")) for item in catalog}
-        override_ids = {url.split("v=", 1)[-1].split("&", 1)[0] for url in overrides.values()}
-        self.assertTrue(override_ids.isdisjoint(existing_ids), "Manual YouTube IDs must not already exist in video.json.")
+        self.assertTrue(expected.issubset(catalog_keys), "Every approved override must now be present in video.json.")
+        by_youtube_id = {str(item.get("youtube_id", "")): item for item in catalog}
+        for item in data:
+            video_id = item["youtube_url"].split("v=", 1)[-1].split("&", 1)[0]
+            self.assertIn(video_id, by_youtube_id, f"Approved YouTube source {video_id} is missing from video.json.")
+            entry = by_youtube_id[video_id]
+            self.assertEqual(
+                module.kunci(entry.get("artist", ""), entry.get("title", "")),
+                module.kunci(item["artist"], item["title"]),
+                f"YouTube source {video_id} is attached to the wrong artist/title.",
+            )
+        youtube_ids = [str(item.get("youtube_id", "")) for item in catalog]
+        self.assertEqual(len(youtube_ids), len(set(youtube_ids)), "video.json must not contain duplicate YouTube IDs.")
 
 
 if __name__ == "__main__":
