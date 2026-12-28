@@ -19,6 +19,16 @@
   }
   const HISTORY_KEY='wavera-cutube-history-v1';
   let selected=null, search='';
+  let autoNextTimer=0, autoNextTicker=0, autoNextVisibility=null;
+  function clearAutoNextTimer(){
+    if(autoNextTimer)window.clearTimeout(autoNextTimer);
+    if(autoNextTicker)window.clearInterval(autoNextTicker);
+    autoNextTimer=0;autoNextTicker=0;
+    if(autoNextVisibility){
+      document.removeEventListener('visibilitychange',autoNextVisibility);
+      autoNextVisibility=null;
+    }
+  }
   let chip='Semua', mode='home';
   const CARI_KEY='wavera-cutube-cari-v1';
   let kembaliCari=null;
@@ -74,6 +84,7 @@
   const drivePreview=id=>'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview';
 
   function renderCuTube(){
+    clearAutoNextTimer();
     const host=root();
     if(!host)return;
     host.hidden=false;host.replaceChildren();
@@ -351,6 +362,7 @@
   }
 
   function openVideo(song,asal){
+    clearAutoNextTimer();
     if(!song||!song.gdrive_id)return;
     if(!navigator.onLine){toast('Video butuh koneksi internet.');return}
     try{if(typeof stopCuplikan==='function')stopCuplikan(false)}catch{}
@@ -361,6 +373,9 @@
 
   function renderWatch(host,videos){
     const song=selected;
+    const currentIndex=videos.findIndex(v=>v.gdrive_id===song.gdrive_id);
+    const following=currentIndex<0?[]:[...videos.slice(currentIndex+1),...videos.slice(0,currentIndex)]
+      .filter(v=>v.gdrive_id&&v.gdrive_id!==song.gdrive_id).slice(0,10);
     const page=text('section','cu-page cu-watch-page');
     const top=text('div','cu-watch-top');
     top.append(button('‹ Semua video','cu-back',()=>{
@@ -399,6 +414,55 @@
     });
 
     let loadTimer=0;
+    let autoNextStarted=false;
+    const autoNextPanel=text('section','cu-autonext');
+    autoNextPanel.hidden=true;
+    autoNextPanel.setAttribute('aria-live','polite');
+    const autoNextCopy=text('div','cu-autonext-copy');
+    autoNextCopy.append(text('span','cu-autonext-kicker','PUTAR OTOMATIS BERIKUTNYA'));
+    const autoNextTitle=text('strong','cu-autonext-title',following[0]?.title||'');
+    const autoNextArtist=text('small','cu-autonext-artist',following[0]?.artist||'');
+    autoNextCopy.append(autoNextTitle,autoNextArtist);
+    const autoNextControls=text('div','cu-autonext-controls');
+    const autoNextCountdown=text('span','cu-autonext-countdown','Menunggu pemutar…');
+    const autoNextCancel=button('Batalkan','cu-autonext-cancel',()=>{
+      clearAutoNextTimer();
+      autoNextStarted=true;
+      autoNextCountdown.textContent='Dibatalkan';
+      autoNextCancel.hidden=true;
+    });
+    autoNextControls.append(autoNextCountdown,autoNextCancel);
+    autoNextPanel.append(autoNextCopy,autoNextControls);
+
+    function mulaiAutoNext(){
+      const duration=Number(song.video_duration);
+      const nextSong=following[0];
+      if(autoNextStarted||!nextSong||!Number.isFinite(duration)||duration<=0)return;
+      clearAutoNextTimer();
+      autoNextStarted=true;
+      autoNextPanel.hidden=false;
+      const deadline=Date.now()+Math.max(1,Math.round(duration*1000));
+      const updateCountdown=()=>{
+        if(!page.isConnected||!selected||selected.gdrive_id!==song.gdrive_id){
+          clearAutoNextTimer();return;
+        }
+        const remaining=Math.max(0,deadline-Date.now());
+        const seconds=Math.ceil(remaining/1000);
+        autoNextCountdown.textContent='Berikutnya dalam '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+        if(remaining<=0){
+          clearAutoNextTimer();
+          autoNextCountdown.textContent='Membuka video berikutnya…';
+          autoNextCancel.hidden=true;
+          openVideo(nextSong);
+        }
+      };
+      autoNextVisibility=updateCountdown;
+      document.addEventListener('visibilitychange',autoNextVisibility);
+      autoNextTicker=window.setInterval(updateCountdown,250);
+      autoNextTimer=window.setTimeout(updateCountdown,Math.max(1,Math.round(duration*1000))+60);
+      updateCountdown();
+    }
+
     const armTimeout=()=>{
       window.clearTimeout(loadTimer);
       loadTimer=window.setTimeout(()=>{
@@ -413,6 +477,8 @@
     };
     function loadPreview(){
       window.clearTimeout(loadTimer);
+      clearAutoNextTimer();autoNextStarted=false;autoNextPanel.hidden=true;
+      autoNextCancel.hidden=false;autoNextCountdown.textContent='Menunggu pemutar…';
       loading.hidden=false;loading.classList.remove('is-delayed');
       spinner.hidden=false;retry.hidden=true;
       loadingTitle.textContent='Membuka video dari Google Drive…';
@@ -432,9 +498,11 @@
       frame.setAttribute('aria-busy','false');
       iframe.style.pointerEvents='auto';
       loading.hidden=true;
+      mulaiAutoNext();
     });
     iframe.addEventListener('error',()=>{
       window.clearTimeout(loadTimer);
+      clearAutoNextTimer();autoNextStarted=false;autoNextPanel.hidden=true;
       frame.setAttribute('aria-busy','false');
       iframe.style.pointerEvents='none';
       loading.classList.add('is-delayed');
@@ -456,15 +524,12 @@
     const title=text('div','cu-video-heading');
     title.append(text('h1','',song.title||'Tanpa judul'),
       text('p','',song.artist||'Artis tidak diketahui'));
-    left.append(player,title);
+    left.append(player,title,autoNextPanel);
 
     const right=text('aside','cu-watch-side');
     const next=text('section','cu-next-panel');
     next.append(text('h2','','Video Berikutnya'));
     const nextList=text('div','cu-next-list');
-    const currentIndex=videos.findIndex(v=>v.gdrive_id===song.gdrive_id);
-    const following=currentIndex<0?[]:[...videos.slice(currentIndex+1),...videos.slice(0,currentIndex)]
-      .filter(v=>v.gdrive_id&&v.gdrive_id!==song.gdrive_id).slice(0,10);
     if(!following.length)nextList.append(text('p','cu-muted','Belum ada video lain.'));
     for(const item of following){
       const row=button('','cu-next-item',()=>openVideo(item,row.querySelector('img')));
@@ -521,6 +586,7 @@
   window.cuTubeVideoActive=()=>!!selected;
   window.cuTubeKembali=()=>keluarPenuh()||!!kembaliCari?.();
   window.closeCuTube=()=>{
+    clearAutoNextTimer();
     selected=null;
     kembaliCari=null;document.body.classList.remove('cu-cari','cu-layar');
     const host=root();if(host)host.replaceChildren();
