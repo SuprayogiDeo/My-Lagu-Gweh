@@ -29,10 +29,11 @@ async function run(engine,name,video,crossOrigin){
     });
     page.on('response',res=>{
       if(res.url().includes('/video?id=')){
-        network.push({type:'response',status:res.status(),headers:res.headers().then(h=>({
+        const h=res.headers();
+        network.push({type:'response',status:res.status(),headers:{
           contentType:h['content-type'],contentLength:h['content-length'],contentRange:h['content-range'],
           acceptRanges:h['accept-ranges'],disposition:h['content-disposition'],accessControl:h['access-control-allow-origin']
-        }))});
+        }});
       }
     });
     page.on('requestfailed',req=>{
@@ -76,15 +77,46 @@ async function run(engine,name,video,crossOrigin){
       return meta;
     },{src:WORKER+'/video?id='+encodeURIComponent(video.id),crossOrigin});
     const hydrated=[];
-    for(const entry of network){
-      if(entry.headers)hydrated.push({...entry,headers:await entry.headers});
-      else hydrated.push(entry);
-    }
+    for(const entry of network)hydrated.push(entry);
     const report={browser:name,video:video.title,crossOrigin,result,network:hydrated,consoleErrors};
     console.log(JSON.stringify(report));
     return report;
   }finally{await browser.close()}
 }
+
+const rangeDiagnostics=[];
+for(const range of ['bytes=0-1','bytes=0-1023','bytes=-512']){
+  const response=await fetch(WORKER+'/video?id='+encodeURIComponent(videos[0].id),{
+    headers:{Range:range,Origin:APP}
+  });
+  const item={
+    range,status:response.status,
+    contentType:response.headers.get('content-type'),
+    contentLength:response.headers.get('content-length'),
+    contentRange:response.headers.get('content-range'),
+    acceptRanges:response.headers.get('accept-ranges')
+  };
+  if(range==='bytes=0-1'&&response.ok){
+    const bytes=await response.arrayBuffer();item.receivedBytes=bytes.byteLength;
+  }else if(response.body){
+    const reader=response.body.getReader();
+    try{const part=await reader.read();item.firstChunkBytes=part.value?.byteLength||0;}
+    finally{await reader.cancel().catch(()=>{});}
+  }
+  rangeDiagnostics.push(item);
+}
+console.log('RANGE_DIAGNOSTICS '+JSON.stringify(rangeDiagnostics));
+
+const headResponse=await fetch(WORKER+'/video?id='+encodeURIComponent(videos[0].id),{
+  method:'HEAD',headers:{Origin:APP}
+});
+console.log('HEAD_DIAGNOSTIC '+JSON.stringify({
+  status:headResponse.status,
+  contentType:headResponse.headers.get('content-type'),
+  contentLength:headResponse.headers.get('content-length'),
+  acceptRanges:headResponse.headers.get('accept-ranges'),
+  contentRange:headResponse.headers.get('content-range')
+}));
 
 const all=[];
 for(const video of videos){
