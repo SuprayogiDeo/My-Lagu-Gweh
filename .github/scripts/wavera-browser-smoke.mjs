@@ -714,6 +714,8 @@ try {
     timeout: 60000
   });
   await livePage.waitForFunction(() => typeof window.cuTubeSetVideos === 'function', null, {timeout:15000});
+  await livePage.locator('nav button[data-tab="cutube"]').click();
+  await livePage.waitForFunction(() => document.body.classList.contains('cu-active'));
   const realSongs = {
     first: {
       id: '1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4',
