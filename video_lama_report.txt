@@ -1,25 +1,21 @@
 LAPORAN BACKFILL CUTUBE
-Status awal hasil audit repository; skrip video_lama.py akan memperbarui laporan ini setelah dijalankan.
+Diperbarui: 2026-12-28T20:49:55+07:00
 Lagu di bank.json: 233
-Video tercatat: 172
-Belum memiliki pasangan video: 61
+Video tercatat: 182
+Belum memiliki pasangan video: 51
 
 DAFTAR YANG BELUM SELESAI
-- Sal Priadi — Ada titik-titik di ujung doa [pending]
-- Joji — ATTENTION [pending]
-- Hindia — Berdansalah, Karir Ini Tak Ada Artinya [pending]
-- Nadhif Basalamah — bergema sampai selamanya [pending]
-- Rex Orange County — Best Friend [pending]
-- Daniel Caesar, H.E.R. — Best Part (feat. H.E.R.) [pending]
-- Killing Me Inside — Biarlah [pending]
-- Tyla — CHANEL [pending]
-- Ziva Magnolya — Cukup [pending]
-- SAMSONS — Di Ujung Jalan [pending]
-- The Weeknd, Ariana Grande — Die For You (with Ariana Grande) - Remix [pending]
-- MASDO — Dinda [pending]
-- My Chemical Romance — Disenchanted [pending]
-- Arctic Monkeys — Do I Wanna Know? [pending]
-- Oasis — Don't Go Away [pending]
+- Rex Orange County — Best Friend [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+- Daniel Caesar, H.E.R. — Best Part (feat. H.E.R.) [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
+    kandidat: Daniel Ceaser - Best Part (Lyrics) Feat. H.E.R | Lost Panda | skor 0.656 | judul tidak cukup cocok (0.66) | https://www.youtube.com/watch?v=nqxab2zNbgs
+    kandidat: Daniel Caesar - Best Part (Audio) ft. H.E.R. | H.E.R. | skor 0.621 | judul tidak cukup cocok (0.62) | https://www.youtube.com/watch?v=vBy7FaapGRo
+    kandidat: Best Part - H.E.R. ft. Daniel Caesar | Luna Dalaga | skor 0.577 | judul tidak cukup cocok (0.58) | https://www.youtube.com/watch?v=gqniceBhp1Y
+- Tyla — CHANEL [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+- The Weeknd, Ariana Grande — Die For You (with Ariana Grande) - Remix [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
+    kandidat: Die For You (Remix) - The Weeknd & Ariana Grande [Lirik Lagu & Terjemahan] | 1001 LYRICS | skor 0.611 | judul tidak cukup cocok (0.61) | https://www.youtube.com/watch?v=Tivcx73hhzw
+    kandidat: The Weeknd & Ariana Grande - Die For You (Remix) | LatinHype | skor 0.561 | judul tidak cukup cocok (0.56) | https://www.youtube.com/watch?v=_MQjVzZSLNw
+    kandidat: The Weeknd & Ariana Grande - Die For You Remix (Lyrics) | Rap Samurai | skor 0.517 | judul tidak cukup cocok (0.52) | https://www.youtube.com/watch?v=XD_4VkgwaQA
+- MASDO — Dinda [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Olivia Rodrigo — drivers license [pending]
 - Bring Me The Horizon — Drown (New) [pending]
 - Henry Moodie — drunk text [pending]
@@ -66,3 +62,8 @@ DAFTAR YANG BELUM SELESAI
 - Aisha Retno — WHUT [pending]
 - Katy Perry — Wide Awake [pending]
 - Seventeen — Yang Tlah Merelakanmu [pending]
+
+RINGKASAN STATUS
+- download_failed: 3
+- needs_review: 2
+- pending: 46
