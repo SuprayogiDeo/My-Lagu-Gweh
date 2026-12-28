@@ -170,6 +170,7 @@ assert(!/cu-autonext|autoNextCountdown|Batalkan/.test(cutube), 'Automatic next m
 assert(!/cu-open-drive|cu-fullscreen|Buka di Drive|Fullscreen Landscape/.test(cutube), 'CuTube must not add duplicate Drive or fullscreen controls');
 assert(!/cu-autonext|cu-open-drive|cu-fullscreen|cu-player-tools/.test(read('cutube.css')), 'Removed CuTube controls must not retain styling hooks');
 assert(!cutube.includes('drivePreview') && !cutube.includes('iframe'), 'CuTube must use the native HTML5 video player instead of the Drive iframe');
+assert(cutube.includes('Safari/iOS needs the media element attached before its source is assigned') && cutube.indexOf('host.append(page);') < cutube.lastIndexOf('video.src=streamUrl;'), 'CuTube must attach the video element before assigning the MP4 source for iOS Safari');
 assert(!/Timer lirik|cu-lyric|bank\.json|lirik\//.test(cutube), 'CuTube must stay video only, without lyrics');
 assert(cutube.includes("HISTORY_KEY='wavera-cutube-history-v1'") && cutube.includes('function readVideoHistory(videos)') && cutube.includes("text('h2','','Lanjutkan Menonton')"), 'CuTube watch history should persist and render conditionally');
 assert(cutube.includes('const featuredSong=videos[0]') && cutube.includes('cu-featured-media'), 'CuTube Discovery should automatically select a static featured video');
