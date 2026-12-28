@@ -1,8 +1,8 @@
 LAPORAN BACKFILL CUTUBE
-Diperbarui: 2026-12-28T20:49:55+07:00
+Diperbarui: 2026-12-28T20:59:14+07:00
 Lagu di bank.json: 233
-Video tercatat: 182
-Belum memiliki pasangan video: 51
+Video tercatat: 192
+Belum memiliki pasangan video: 41
 
 DAFTAR YANG BELUM SELESAI
 - Rex Orange County — Best Friend [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
@@ -16,24 +16,20 @@ DAFTAR YANG BELUM SELESAI
     kandidat: The Weeknd & Ariana Grande - Die For You (Remix) | LatinHype | skor 0.561 | judul tidak cukup cocok (0.56) | https://www.youtube.com/watch?v=_MQjVzZSLNw
     kandidat: The Weeknd & Ariana Grande - Die For You Remix (Lyrics) | Rap Samurai | skor 0.517 | judul tidak cukup cocok (0.52) | https://www.youtube.com/watch?v=XD_4VkgwaQA
 - MASDO — Dinda [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- Olivia Rodrigo — drivers license [pending]
-- Bring Me The Horizon — Drown (New) [pending]
-- Henry Moodie — drunk text [pending]
-- Adele — Easy On Me [pending]
-- Sabrina Carpenter — Espresso [pending]
-- Hindia — Evaluasi [pending]
-- NIKI — Every Summertime [pending]
-- Coldplay — Fix You [pending]
-- Olivia Rodrigo — honeybee [pending]
-- Stephanie Poetri — I Love You 3000 [pending]
-- Hildir Svensson, Six Dior — Innocence [pending]
-- Bleachers — Isimo [pending]
-- Bernadya — Kini Mereka Tahu [pending]
-- Green Day — Last Night On Earth [pending]
-- Kaash Paige — Love Songs - Bonus [pending]
-- wave to earth — love. [pending]
-- Hindia, Rara Sekar — Membasuh [pending]
-- Sal Priadi — Mesra-mesraannya kecil-kecilan dulu [pending]
+- Olivia Rodrigo — drivers license [search_failed] — [0;31mERROR:[0m [youtube] 14GETHdCJbs: Sign in to confirm your age. This video may be inappropriate for some users. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+- Bring Me The Horizon — Drown (New) [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
+    kandidat: Bring Me The Horizon - Drown | Bring Me The Horizon | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=TkV5709EG5M
+    kandidat: Bring Me The Horizon - Drown (Lyrics) | Cactus Rock | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=OCSlMnVojuo
+    kandidat: BRING ME THE HORIZON - Drown (Album Version) | art | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=XSoOCHLlyeM
+- Henry Moodie — drunk text [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+- Hindia — Evaluasi [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+- NIKI — Every Summertime [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+- Coldplay — Fix You [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+- Hildir Svensson, Six Dior — Innocence [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
+    kandidat: Innocence | Hildir Svensson - Topic | skor 0.89 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=ykQ_nwlcvrM
+    kandidat: Hildin Svensson, Six Dior - Innocence (Sub Español) | lowercase letters translated | skor 0.859 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=9rWmK0Faz9Y
+    kandidat: Innocence by Hildir Svensson spotify lyrics #music #peak | Grnat the great | skor 0.859 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=L7GDOzbyYUk
+- Bleachers — Isimo [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Cup of Joe — Multo [pending]
 - Hindia — Nabi Palsu [pending]
 - .Feast — o,Tuan [pending]
@@ -64,6 +60,7 @@ DAFTAR YANG BELUM SELESAI
 - Seventeen — Yang Tlah Merelakanmu [pending]
 
 RINGKASAN STATUS
-- download_failed: 3
-- needs_review: 2
-- pending: 46
+- download_failed: 8
+- needs_review: 4
+- pending: 28
+- search_failed: 1
