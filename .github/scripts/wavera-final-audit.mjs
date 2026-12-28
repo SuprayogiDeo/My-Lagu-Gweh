@@ -22,7 +22,7 @@ assert(videoCatalog.every(v => v && v.youtube_id && v.gdrive_id), 'Every publish
 const videoPairs = videoCatalog.map(v => (v.artist || '').trim().toLowerCase() + '|' + (v.title || '').trim().toLowerCase());
 assert.equal(new Set(videoPairs).size, videoPairs.length, 'CuTube catalog must not contain duplicate artist/title pairs');
 assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search must show useful content before a query is typed');
-assert(cutube.includes('cu-player-loading') && cutube.includes('Buka di Drive') && cutube.includes('22000'), 'CuTube player must provide loading, retry, and Drive fallback states');
+assert(cutube.includes('cu-player-loading') && cutube.includes('cu-player-spinner') && cutube.includes('cu-player-retry') && cutube.includes('22000'), 'CuTube player must provide spinner-only loading and retry states');
 assert(backfill.includes('continuedl') && backfill.includes('upload_pending') && backfill.includes('needs_review'), 'Legacy video backfill must resume downloads, preserve upload-pending files, and report uncertain search matches');
 assert(!backfill.includes('for sisa in FOLDER.iterdir()') && !backfill.includes('BATAS_GAGAL'), 'Legacy video backfill must never clear all temporary files or stop after consecutive per-track failures');
 
@@ -164,8 +164,11 @@ assert(player.includes('function statusPutar(status)') && player.includes("audio
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
 assert(cutube.includes('Ruang untuk video musikmu.') && !cutube.includes('CuTube sudah siap') && !cutube.includes('cu-add-guide'), 'CuTube empty state should contain only its concise title');
 assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search should not open to a blank state');
-assert(cutube.includes('cu-player-loading') && cutube.includes('Buka di Drive'), 'CuTube player loading and recovery UI is missing');
-assert(cutube.includes('STREAM_WORKER') && cutube.includes("video.addEventListener('ended'") && cutube.includes("video.addEventListener('waiting'") && cutube.includes('cu-autonext-countdown') && cutube.includes('openVideo(nextSong,null,true)'), 'CuTube must use native media events for buffering and automatic next playback');
+assert(cutube.includes('cu-player-loading') && cutube.includes('cu-player-spinner') && cutube.includes('loading.append(spinner,retry)'), 'CuTube must use a spinner-only loading overlay');
+assert(cutube.includes('STREAM_WORKER') && cutube.includes("video.addEventListener('ended'") && cutube.includes("video.addEventListener('waiting'") && cutube.includes('openVideo(nextSong,null,true)'), 'CuTube must use native media events for buffering and silent automatic next playback');
+assert(!/cu-autonext|autoNextCountdown|Batalkan/.test(cutube), 'Automatic next must not expose a countdown or visible panel');
+assert(!/cu-open-drive|cu-fullscreen|Buka di Drive|Fullscreen Landscape/.test(cutube), 'CuTube must not add duplicate Drive or fullscreen controls');
+assert(!/cu-autonext|cu-open-drive|cu-fullscreen|cu-player-tools/.test(read('cutube.css')), 'Removed CuTube controls must not retain styling hooks');
 assert(!cutube.includes('drivePreview') && !cutube.includes('iframe'), 'CuTube must use the native HTML5 video player instead of the Drive iframe');
 assert(!/Timer lirik|cu-lyric|bank\.json|lirik\//.test(cutube), 'CuTube must stay video only, without lyrics');
 assert(cutube.includes("HISTORY_KEY='wavera-cutube-history-v1'") && cutube.includes('function readVideoHistory(videos)') && cutube.includes("text('h2','','Lanjutkan Menonton')"), 'CuTube watch history should persist and render conditionally');
