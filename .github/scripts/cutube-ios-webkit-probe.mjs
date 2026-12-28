@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chromium, webkit } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 
 const WORKER='https://wavera-cutube-stream.mycutubes.workers.dev';
 const APP='https://suprayogideo.github.io';
@@ -124,6 +124,82 @@ for(const video of videos){
   all.push(await run(webkit,'WebKit iPhone',video,null));
   all.push(await run(webkit,'WebKit iPhone',video,'anonymous'));
 }
+
+const appContext=await (await webkit.launch({headless:true})).newContext({
+  ...devices['iPhone 13'],
+  serviceWorkers:'block'
+});
+const appPage=await appContext.newPage();
+const appNetwork=[];
+appPage.on('request',async req=>{
+  if(req.url().includes('/video?id=')){
+    const h=await req.allHeaders();
+    appNetwork.push({type:'request',range:h.range||null,origin:h.origin||null,accept:h.accept||null});
+  }
+});
+appPage.on('response',res=>{
+  if(res.url().includes('/video?id=')){
+    const h=res.headers();
+    appNetwork.push({type:'response',status:res.status(),contentType:h['content-type'],contentLength:h['content-length'],contentRange:h['content-range']});
+  }
+});
+appPage.on('requestfailed',req=>{
+  if(req.url().includes('/video?id='))appNetwork.push({type:'failed',failure:req.failure()?.errorText});
+});
+const appUrl='https://suprayogideo.github.io/My-Lagu-Gweh/';
+let appReady=false;
+for(let attempt=0;attempt<24;attempt++){
+  await appPage.goto(appUrl+'?webkit-ios-probe='+Date.now(),{waitUntil:'domcontentloaded',timeout:60000});
+  appReady=await appPage.evaluate(async()=>{
+    try{
+      const html=await (await fetch('index.html?probe='+Date.now(),{cache:'no-store'})).text();
+      const js=await (await fetch('cutube.js?probe='+Date.now(),{cache:'no-store'})).text();
+      return html.includes('cutube.js?v=119')
+        && js.includes('Safari/iOS needs the media element attached')
+        && typeof window.cuTubeSetVideos==='function';
+    }catch{return false}
+  });
+  if(appReady)break;
+  await appPage.waitForTimeout(10000);
+}
+assert(appReady,'The updated iOS-compatible CuTube frontend has not been published yet.');
+await appPage.locator('nav button[data-tab="cutube"]').click();
+await appPage.waitForFunction(()=>document.body.classList.contains('cu-active'));
+const appSongs=[
+  {id:'yellow-ios-probe',title:'Yellow',artist:'Coldplay',album:'Parachutes',pop:100,gdrive_id:'1x-swdokHqm5aGU1bktfvWkaJqT6itv1S',youtube_id:'ejgHw50M_Ck',video_duration:267,url:'https://example.test/yellow.mp3',isBank:true},
+  {id:'505-ios-probe',title:'505',artist:'Arctic Monkeys',album:'Favourite Worst Nightmare',pop:90,gdrive_id:'1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4',youtube_id:'CKI8iQTgZKU',video_duration:252,url:'https://example.test/505.mp3',isBank:true}
+];
+const appResults=[];
+for(const song of appSongs){
+  await appPage.evaluate(({songs,selected})=>{
+    window.cuTubeSetVideos(songs);
+    window.openCuTubeVideo(selected);
+  },{songs:appSongs,selected:song});
+  await appPage.locator('#cutubeRoot .cu-player-frame video').waitFor({state:'attached',timeout:15000});
+  await appPage.waitForFunction(()=>{
+    const video=document.querySelector('#cutubeRoot .cu-player-frame video');
+    return video&&(video.readyState>=1||video.error);
+  },null,{timeout:60000});
+  const result=await appPage.locator('#cutubeRoot .cu-player-frame video').evaluate(video=>({
+    readyState:video.readyState,
+    duration:Number.isFinite(video.duration)?video.duration:null,
+    width:video.videoWidth,height:video.videoHeight,
+    error:video.error?{code:video.error.code,message:video.error.message}:null,
+    source:video.currentSrc,
+    attached:video.isConnected,
+    events:video.__probeEvents||[]
+  }));
+  appResults.push({title:song.title,result});
+  if(result.error||result.readyState<1){
+    console.log('APP_WEBKIT_FAILED '+JSON.stringify({title:song.title,result,network:appNetwork}));
+    break;
+  }
+}
+console.log('APP_WEBKIT_RESULTS '+JSON.stringify({userAgent:await appPage.evaluate(()=>navigator.userAgent),results:appResults,network:appNetwork}));
+assert(appResults.length===2&&appResults.every(x=>x.result.readyState>=1&&!x.result.error),
+  'The published CuTube Watch View did not load Yellow and 505 in an iPhone WebKit context.');
+await appContext.close();
+
 const yellow=all.filter(x=>x.video==='Yellow'&&x.browser==='WebKit iPhone');
 if(!yellow.some(x=>x.result.ready&&x.result.canPlay)){
   console.log('DIAGNOSIS: Yellow did not reach canplay in WebKit. Inspect HTTP range/CORS/network diagnostics above.');
