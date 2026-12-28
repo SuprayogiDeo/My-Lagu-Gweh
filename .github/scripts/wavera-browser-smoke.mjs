@@ -104,6 +104,9 @@ try {
                 && cutubeSource.includes('openVideo(nextSong,null,true)')
                 && cutubeSource.includes('player.append(cahaya(song),frame);')
                 && cutubeSource.includes('loading.append(spinner,retry)')
+                && cutubeSource.includes('function seekByGesture(delta)')
+                && cutubeSource.includes("video.addEventListener('dblclick'")
+                && cutubeSource.includes("video.addEventListener('pointerup'")
                 && cutubeSource.includes('left.append(player,title);')
                 && !cutubeSource.includes('cu-autonext')
                 && !cutubeSource.includes('cu-open-drive')
@@ -635,7 +638,7 @@ try {
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').count(), 1, 'Selecting a featured video should open the native Watch View player');
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('controls'), '');
-    await page.evaluate(() => { window.__waveraIsMobile = /mobile|android/i.test(navigator.userAgent) || window.innerWidth < 600; });
+    await page.evaluate(isMobile => { window.__waveraIsMobile = isMobile; }, viewport.mobile);
     assert((await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('src')).includes('/video?id=drive-test-1'), 'Native player should use the Cloudflare Worker stream URL');
     assert.equal(await page.locator('#cutubeRoot .cu-player-tools, #cutubeRoot .cu-open-drive, #cutubeRoot .cu-fullscreen').count(), 0, 'Extra Drive and fullscreen buttons must be removed');
     assert.equal(await page.locator('#cutubeRoot .cu-player-loading strong, #cutubeRoot .cu-player-loading small').count(), 0, 'Buffering overlay must not contain explanatory text');
