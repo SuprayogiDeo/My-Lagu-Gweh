@@ -6,20 +6,31 @@ echo [1/4] Mengambil versi terbaru repository...
 git pull --rebase --autostash
 if errorlevel 1 goto gagal
 
-echo [2/4] Memeriksa Python 3.10 atau lebih baru...
-python -c "import sys; raise SystemExit(0 if sys.version_info >= (3,10) else 1)" >nul 2>&1
+echo [2/4] Memeriksa Python 3.11 atau lebih baru...
+python -c "import sys; raise SystemExit(0 if sys.version_info >= (3,11) else 1)" >nul 2>&1
 if errorlevel 1 (
-  echo Python 3.10 atau lebih baru belum tersedia.
-  echo Instal Python 3.10+ lalu pastikan perintah python dapat digunakan.
+  echo Python 3.11 atau lebih baru belum tersedia.
+  echo yt-dlp terbaru sudah tidak mendukung Python 3.10.
+  echo Instal Python 3.11+ lalu pastikan perintah python mengarah ke versi tersebut.
   goto gagal
 )
 
-echo [3/4] Memeriksa yt-dlp dan rclone...
+echo [3/4] Memperbarui yt-dlp beserta komponen EJS...
+python -m pip install --upgrade "yt-dlp[default]"
+if errorlevel 1 (
+  echo PERINGATAN: pembaruan yt-dlp gagal. Versi yang sudah terpasang akan dicoba.
+)
 python -c "import yt_dlp" >nul 2>&1
 if errorlevel 1 (
-  echo Paket yt-dlp belum terpasang. Jalankan:
-  echo python -m pip install --upgrade yt-dlp
+  echo Paket yt-dlp belum tersedia untuk Python yang aktif.
   goto gagal
+)
+python -c "from yt_dlp.version import __version__; print('yt-dlp:', __version__)"
+where deno >nul 2>&1
+if errorlevel 1 (
+  echo PERINGATAN: Deno tidak ditemukan.
+  echo YouTube dapat menolak sebagian unduhan dengan HTTP 403 tanpa JavaScript runtime.
+  echo Disarankan memasang Deno 2.3.0 atau lebih baru dan menambahkannya ke PATH.
 )
 if not exist "rclone.exe" (
   echo rclone.exe tidak ditemukan di folder utama repository.
