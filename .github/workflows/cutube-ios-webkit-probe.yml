@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/scripts/cutube-ios-webkit-probe.mjs'
       - '.github/workflows/cutube-ios-webkit-probe.yml'
+      - 'cutube.js'
+      - 'index.html'
+      - 'sw.js'
   workflow_dispatch:
 
 permissions:
