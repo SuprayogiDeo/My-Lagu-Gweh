@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=116', { cache: 'no-store' });
+              const res = await fetch('app.js?v=117', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -100,8 +100,8 @@ try {
                 && cutubeSource.includes('wavera-cutube-history-v1')
                 && cutubeSource.includes('const thumbnailSources=video=>')
                 && cutubeSource.includes('https://i.ytimg.com/vi/')
-                && cutubeSource.includes('function mulaiAutoNext()')
-                && cutubeSource.includes('openVideo(nextSong)')
+                && cutubeSource.includes("video.addEventListener('ended'")
+                && cutubeSource.includes('openVideo(nextSong,null,true)')
                 && cutubeSource.includes('cu-autonext-countdown');
             } catch { return false; }
           });
@@ -131,7 +131,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v116'");
+              return res.ok && (await res.text()).includes("const C='wavera-v117'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -529,7 +529,7 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-featured').count(), 1);
     assert.equal(await page.locator('#cutubeRoot .cu-history').count(), 0);
     assert.equal(await page.locator('nav button[data-tab="cutube"] .nav-label').isVisible(), false, 'CuTube tab should remain icon-only');
-    assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Empty CuTube should not create a video player');
+    assert.equal(await page.locator('#cutubeRoot video').count(), 0, 'Empty CuTube should not create a video player');
 
     // Use a known-valid raster image so Chromium can decode thumbnails consistently.
     const testPixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwSJjwHwAEBAIg5PKlggAAAABJRU5ErkJggg==', 'base64');
@@ -539,10 +539,11 @@ try {
     await page.route('https://drive.google.com/thumbnail**', route => route.fulfill({
       status:200,contentType:'image/png',body:testPixel
     }));
-    await page.route('https://drive.google.com/file/**/preview', route => route.fulfill({
-      status:200,contentType:'text/html',
-      body:'<!doctype html><html><body style="background:#101116;color:white">CuTube player test frame</body></html>'
-    }));
+    let workerRequests=0;
+    await page.route(url => url.startsWith('https://wavera-cutube-stream.mycutubes.workers.dev/video?id='), async route => {
+      workerRequests++;
+      await route.fulfill({status:404,contentType:'application/json',body:JSON.stringify({error:'smoke-test fixture'})});
+    });
 
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
@@ -556,7 +557,7 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-featured-media').count(), 1, 'Discovery must include one featured static video');
     assert.equal(await page.locator('#cutubeRoot .cu-feature-title').textContent(), 'Video Pilihan Uji', 'Featured video should display the real selected catalog title');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Watch history should be hidden before the first view');
-    assert.equal(await page.locator('#cutubeRoot iframe').count(), 0, 'Featured video must not autoplay');
+    assert.equal(await page.locator('#cutubeRoot video').count(), 0, 'Featured video must not autoplay');
 
     // Mobile search must not turn into a blank screen when the field is first focused.
     if (viewport.mobile) {
@@ -649,8 +650,17 @@ try {
     // Automatic next should follow the stored duration and open the next catalog item by itself.
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
-    await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
     await page.locator('#cutubeRoot .cu-autonext').waitFor({state:'visible',timeout:3000});
+    assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').count(), 1);
+    await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
+    await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => {
+      Object.defineProperty(media,'duration',{configurable:true,value:2});
+      Object.defineProperty(media,'currentTime',{configurable:true,value:1.2});
+      media.dispatchEvent(new Event('loadedmetadata'));
+      media.dispatchEvent(new Event('timeupdate'));
+    });
+    assert.equal(await page.locator('#cutubeRoot .cu-autonext-countdown').textContent(), 'Berikutnya dalam 0:01');
+    await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => media.dispatchEvent(new Event('ended')));
     assert.equal(await page.locator('#cutubeRoot .cu-autonext-title').textContent(), 'Video Kedua Uji');
     await page.waitForFunction(
       () => document.querySelector('#cutubeRoot .cu-video-heading h1')?.textContent === 'Video Kedua Uji',
