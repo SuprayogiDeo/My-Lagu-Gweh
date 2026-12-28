@@ -14,8 +14,9 @@ Daftar awal ada di [video_lama_report.txt](video_lama_report.txt). Angka pada la
 
 Jalankan proses ini di komputer yang menyimpan clone repository WAVERA dan memiliki:
 
-- Python 3.10 atau lebih baru.
-- Paket Python `yt-dlp`.
+- Python 3.11 atau lebih baru.
+- Paket Python `yt-dlp[default]` (diperbarui otomatis oleh `video_lama.bat`).
+- Deno 2.3.0 atau lebih baru di `PATH` untuk menjalankan JavaScript challenge solver YouTube (disarankan).
 - `rclone.exe` di folder utama repository.
 - FFmpeg tersedia melalui PATH (`ffmpeg`) atau `ffmpeg.exe` di folder utama repository.
 - Konfigurasi Rclone dengan remote `gdrive1`, `gdrive2`, dan/atau `gdrive3`, yang sudah bisa mengakses Google Drive.
@@ -28,7 +29,8 @@ Untuk backfill video dari lagu lama, FFmpeg diperlukan bila YouTube menyediakan 
 2. Buka folder repository tersebut.
 3. Klik dua kali `video_lama.bat`.
 4. Biarkan skrip memeriksa daftar lagu, mencari kandidat YouTube, mengunduh MP4, dan mengunggahnya ke folder `Video_Laguku` pada remote Drive yang tersedia.
-5. Setelah satu batch selesai, skrip akan memperbarui `video.json` dan `video_lama_report.txt`, lalu mencoba mengirim keduanya ke GitHub.
+5. Skrip akan memperbarui `yt-dlp` beserta komponen EJS, lalu memproses antrean dengan urutan pemulihan upload, lagu pending, dan retry kegagalan.
+6. Setelah satu batch selesai, skrip akan memperbarui `video.json` dan `video_lama_report.txt`, lalu mencoba mengirim keduanya ke GitHub.
 
 Jangan memindahkan `rclone.exe` ke folder lain. File konfigurasi Rclone harus tersedia bagi proses Rclone di komputer tersebut.
 
@@ -50,7 +52,7 @@ File lokal sementara berada di `temp_video/lama/`. Jangan menghapus folder terse
 - `download_failed`: kandidat sudah dipilih tetapi MP4 gagal diunduh; file parsial dipertahankan.
 - `upload_pending`: MP4 sudah tersedia tetapi upload Drive gagal; jalankan ulang setelah koneksi/kuota pulih.
 - `catalog_pending`: upload sudah berhasil, tetapi pencatatan katalog belum selesai; jalankan ulang untuk memulihkan dari sidecar.
-- `needs_review`: hasil yang ditemukan belum cukup meyakinkan berdasarkan judul dan artis. Skrip sengaja tidak mengunduh kandidat yang berisiko salah.
+- `needs_review`: hasil yang ditemukan belum cukup meyakinkan berdasarkan judul dan artis. Skrip sengaja tidak mengunduh kandidat yang berisiko salah dan tidak akan mengulang pencarian otomatis sampai URL manual disetujui.
 - `id_conflict`: YouTube ID sudah dipakai oleh entri lain dan tidak akan didaftarkan ulang secara diam-diam.
 
 Skrip menampilkan kandidat, skor, dan alasan penolakan untuk status yang perlu diperiksa. Lagu dengan status `needs_review` harus dicocokkan manual sebelum dimasukkan ke katalog.
