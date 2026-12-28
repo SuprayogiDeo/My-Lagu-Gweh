@@ -657,6 +657,10 @@ try {
       Object.defineProperty(media,'currentTime',{configurable:true,get:()=>current,set:value=>{current=value}});
       const rect=media.getBoundingClientRect();
       if (window.__waveraIsMobile) {
+        media.dispatchEvent(new MouseEvent('dblclick',{
+          bubbles:true,cancelable:true,clientX:rect.left+rect.width*.78,clientY:rect.top+rect.height*.45
+        }));
+        const syntheticClick=current;
         const tap=(side)=>{
           const event=new PointerEvent('pointerup',{
             bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,
@@ -668,7 +672,7 @@ try {
         tap('right');tap('right');
         const forward=current;
         tap('left');tap('left');
-        return {forward,backward:current,mode:'touch'};
+        return {syntheticClick,forward,backward:current,mode:'touch'};
       }
       media.dispatchEvent(new MouseEvent('dblclick',{
         bubbles:true,cancelable:true,clientX:rect.left+rect.width*.78,clientY:rect.top+rect.height*.45
@@ -679,6 +683,7 @@ try {
       }));
       return {forward,backward:current,mode:'mouse'};
     });
+    if (seekResults.mode==='touch') assert.equal(seekResults.syntheticClick,35, 'Synthetic dblclick must not duplicate touch double-tap seeking');
     assert.equal(seekResults.forward,45, 'A double tap/click on the right half must seek forward exactly 10 seconds');
     assert.equal(seekResults.backward,35, 'A double tap/click on the left half must seek backward exactly 10 seconds');
     const seekStyles=await page.locator('#cutubeRoot .cu-seek-feedback').evaluate(el=>({
