@@ -794,6 +794,13 @@
   addEventListener('offline',()=>{
     if(typeof view!=='undefined'&&view==='cutube'&&!selected)renderCuTube();
   });
+  addEventListener('pagehide',()=>{
+    if(activeMedia&&selected)saveVideoProgress(selected,activeMedia,false,true);
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'&&activeMedia&&selected)saveVideoProgress(selected,activeMedia,false,true);
+  });
+
   window.renderCuTube=renderCuTube;
   window.openCuTubeVideo=openVideo;
   window.cuTubeSetVideos=list=>{pakaiDaftar(list);renderCuTube()};
