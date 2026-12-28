@@ -587,3 +587,5 @@ body.cu-active .cu-side-item[data-key="queue"] .cu-side-icon{color:#9ec8b7}
   body.cu-active .cu-watch-actions .cu-card-action{min-height:35px;padding:0 12px}
 }
 @media(prefers-reduced-motion:reduce){body.cu-active .cu-card-action{transition:none!important}}
+
+body.cu-active .cu-library-shortcuts[hidden]{display:none!important}
