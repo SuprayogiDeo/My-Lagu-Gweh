@@ -110,7 +110,7 @@ try {
                 && cutubeSource.includes('function seekByGesture(delta)')
                 && cutubeSource.includes("video.addEventListener('dblclick'")
                 && cutubeSource.includes("video.addEventListener('pointerup'")
-                && cutubeSource.includes('left.append(player,title);')
+                && cutubeSource.includes('left.append(player,title,watchActions);')
                 && !cutubeSource.includes('cu-autonext')
                 && !cutubeSource.includes('cu-open-drive')
                 && !cutubeSource.includes('cu-fullscreen');

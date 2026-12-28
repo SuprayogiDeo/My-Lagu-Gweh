@@ -24,7 +24,8 @@ call :kirim Laguku-Musik-2
 if errorlevel 1 goto gagal
 
 echo [5/5] Mengirim daftar ke GitHub...
-git add daftar_lagu.txt sampul bank.json video.json
+if not exist lirik mkdir lirik
+git add daftar_lagu.txt sampul bank.json video.json lirik
 git diff --cached --quiet || git commit -m "Update lagu otomatis"
 git pull --rebase --autostash -X theirs
 if errorlevel 1 goto gagal

@@ -127,6 +127,28 @@ def cari_sampul_itunes(judul: str, artis: str):
                 return x["artworkUrl100"].replace("100x100", "500x500")
     return None
 
+def simpan_lirik(query, nama_aman, rel_mp3):
+    """Simpan lirik bertiming ke lirik/. Hanya versi yang durasinya cocok (selisih <= 3 detik)."""
+    tujuan = os.path.join("lirik", nama_aman + ".txt")
+    artis, pisah, judul = query.replace(" – ", " - ").partition(" - ")
+    if not pisah or os.path.exists(tujuan):
+        return
+    durasi = os.path.getsize(rel_mp3) * 8 / 192000  # MP3 selalu 192 kbps
+    q = urllib.parse.urlencode({"track_name": judul.strip(), "artist_name": artis.strip()})
+    try:
+        minta = urllib.request.Request("https://lrclib.net/api/search?" + q, headers={"User-Agent": "WAVERA"})
+        with urllib.request.urlopen(minta, timeout=20) as r:
+            hasil = [x for x in json.load(r) if x.get("syncedLyrics") and abs((x.get("duration") or 0) - durasi) <= 3]
+        if not hasil:
+            print("  Lirik yang cocok belum ada:", query)
+            return
+        os.makedirs("lirik", exist_ok=True)
+        with open(tujuan, "w", encoding="utf-8") as f:
+            f.write(min(hasil, key=lambda x: abs(x["duration"] - durasi))["syncedLyrics"] + "\n")
+        print("  Lirik tersimpan:", query)
+    except Exception as e:
+        print("Gagal lirik:", query, e)
+
 # Muat katalog bank.json yang sudah ada agar data 26 lagu lama tidak berubah
 data_lama = json.load(open(FILE_KATALOG, encoding="utf-8")) if os.path.exists(FILE_KATALOG) else []
 katalog_map = {item["url"]: item for item in data_lama}
@@ -168,8 +190,9 @@ for query in daftar_judul:
         with yt_dlp.YoutubeDL(opsi) as ydl:
             ydl.download([query])
 
-    # 2. Daftarkan ke bank.json + ambil sampul resmi 500x500 (lirik otomatis diambil app.js via lrclib)
+    # 2. Daftarkan ke bank.json + ambil sampul resmi 500x500 (lirik disimpan di atas)
     if baru and os.path.exists(rel_mp3):
+        simpan_lirik(query, nama_aman, rel_mp3)
         rel_mp3 = simpan_ke_gudang(rel_mp3)
         if rel_mp3 is None:
             continue
