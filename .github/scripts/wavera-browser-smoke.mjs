@@ -573,7 +573,7 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-feature-title').textContent(), 'Video Pilihan Uji', 'Featured video should display the real selected catalog title');
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), true, 'Continue watching should be hidden before playback progress exists');
     assert.equal(await page.locator('#cutubeRoot video').count(), 0, 'Featured video must not autoplay');
-    assert.equal(await page.locator('#cutubeRoot .cu-library-shortcut').count(), 4, 'Personal library shortcuts should expose all videos, favorites, watch later and queue');
+    assert.equal(await page.locator('#cutubeRoot .cu-library-shortcut').count(), 5, 'Personal library shortcuts should expose all videos, history, favorites, watch later and queue');
 
     // Favorites and Watch Later are private, persistent library shelves.
     await page.locator('#cutubeRoot .cu-grid .cu-action-favorite').first().click();
