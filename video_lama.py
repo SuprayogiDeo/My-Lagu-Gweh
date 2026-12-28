@@ -242,6 +242,25 @@ def versi_deno() -> str:
         return "gagal diperiksa"
 
 
+def versi_po_token_provider() -> str:
+    try:
+        from yt_dlp_plugins.extractor.getpot_bgutil import __version__
+        return str(__version__)
+    except Exception:
+        return "tidak terpasang"
+
+
+def opsi_youtube_403() -> dict:
+    """Gunakan mweb dengan PO Token Provider untuk GVS yang membutuhkan attestation."""
+    return {
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["mweb"],
+            }
+        }
+    }
+
+
 def ambil_metadata_url(url: str) -> dict | None:
     opsi = {
         "quiet": True,
@@ -313,6 +332,9 @@ def buat_opsi_download() -> dict:
         "ffmpeg_location": ffmpeg,
         "format": isi_bank.FORMAT_VIDEO,
         "merge_output_format": "mp4",
+        **opsi_youtube_403(),
+        "quiet": False,
+        "no_warnings": False,
         "noplaylist": True,
         "ignoreerrors": False,
         "continuedl": True,
@@ -378,6 +400,7 @@ def tulis_laporan(daftar_video: list[dict], katalog: list[dict], state: dict) ->
         f"Python: {platform.python_version()}",
         f"yt-dlp: {versi_yt_dlp()}",
         f"Deno: {versi_deno()}",
+        f"PO Token Provider: {versi_po_token_provider()}",
         f"Lagu di bank.json: {len(katalog)}",
         f"Video tercatat: {len(daftar_video)}",
         f"Belum memiliki pasangan video: {len(missing)}",
@@ -469,7 +492,10 @@ def main() -> None:
     print(f"{len(daftar)} video sudah tercatat di CuTube.")
     print(f"{len(antre)} lagu masih perlu video.")
     print(f"Python {platform.python_version()} | yt-dlp {versi_yt_dlp()} | Deno {versi_deno()}")
+    print(f"PO Token Provider: {versi_po_token_provider()} | YouTube client: mweb")
     print("Urutan: pemulihan upload → lagu pending → retry unduhan/pencarian.")
+    if versi_po_token_provider() == "tidak terpasang":
+        print("PERINGATAN: PO Token Provider belum terpasang; unduhan 403 mungkin tetap gagal.")
     print("Kandidat needs_review/id_conflict ditahan sampai ada URL manual.")
     print("File MP4/metadata yang sudah ada akan dilanjutkan, bukan dihapus.")
     print("Hentikan kapan saja dengan Ctrl+C; hasil sementara tetap disimpan.")
