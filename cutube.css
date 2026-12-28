@@ -517,7 +517,7 @@ body.cu-active .cu-feature-layout{box-shadow:0 24px 48px rgba(0,0,0,.5),0 4px 12
 body.cu-active .cu-thumb{box-shadow:0 16px 30px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.1)}
 .cu-player-frame{box-shadow:0 22px 44px rgba(0,0,0,.55)}
 /* tekan terasa empuk */
-body.cu-active :is(.cu-thumb,.cu-featured-media,.cu-next-item,.cu-chip,.cu-feature-cta,.cu-back,.cu-saran-pilih){transition:transform .25s cubic-bezier(.34,1.56,.2,1),background-color .25s}
+body.cu-active :is(.cu-thumb,.cu-featured-media,.cu-next-item,.cu-chip,.cu-feature-cta,.cu-back,.cu-saran-pilih){transition:transform .25s cubic-bezier(.34,1.56,0,1),background-color .25s}
 body.cu-active :is(.cu-thumb,.cu-featured-media,.cu-next-item,.cu-chip,.cu-feature-cta,.cu-back,.cu-saran-pilih):active{transform:scale(.96);transition-duration:.08s}
 /* masuk bergiliran */
 .cu-grid>.cu-card,.cu-next-list>.cu-next-item{animation:cu-naik .42s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
