@@ -546,3 +546,44 @@ body.cu-active :is(.cu-thumb,.cu-featured-media,.cu-next-item,.cu-chip,.cu-featu
 }
 /* Cahaya dekoratif tetap berada di belakang konten. */
 .cu-video-heading,.cu-watch-side,.cu-page-heading,.cu-main>.cu-chips,.cu-history,.cu-collection{position:relative;z-index:1}
+
+/* Personal library: progress, favorites, watch-later and editable queue. */
+body.cu-active .cu-library-shortcuts{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;margin:-5px 0 22px;padding:0 0 3px}
+body.cu-active .cu-library-shortcuts::-webkit-scrollbar{display:none}
+body.cu-active .cu-library-shortcut{display:inline-flex;align-items:center;gap:8px;min-height:35px;flex:none;padding:7px 10px;border:1px solid #34353e;border-radius:7px;background:#1a1b22;color:#c4c2c9;font-size:11px;white-space:nowrap}
+body.cu-active .cu-library-shortcut:hover{background:#23242c;border-color:#4c485b;color:#f1efe9}
+body.cu-active .cu-library-shortcut.is-active{background:#2b2935;border-color:#514968;color:#e9e2ff}
+body.cu-active .cu-shortcut-icon{color:#b6aaff;font-size:13px}
+body.cu-active .cu-shortcut-count{min-width:17px;padding:2px 5px;border-radius:10px;background:#2b2c34;color:#a9a8b0;text-align:center;font-size:9px;font-variant-numeric:tabular-nums}
+body.cu-active .cu-history-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:13px}
+body.cu-active .cu-history-head h2{margin:0}
+body.cu-active .cu-history-note{color:#858791;font-size:10px}
+body.cu-active .cu-thumb-progress{position:absolute;z-index:2;left:0;right:0;bottom:0;height:3px;background:#ffffff42;pointer-events:none}
+body.cu-active .cu-thumb-progress-fill{display:block;height:100%;background:#b6aaff;box-shadow:0 0 8px #b6aaff65}
+body.cu-active .cu-card-actions{display:flex;align-items:center;gap:5px;margin-top:7px;min-height:28px}
+body.cu-active .cu-card-action{display:inline-grid;place-items:center;min-width:29px;height:27px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#898a93;font-size:13px;line-height:1;transition:background .16s,border-color .16s,color .16s}
+body.cu-active .cu-card-action:hover{border-color:#393943;background:#22232a;color:#eeeaf8}
+body.cu-active .cu-card-action.is-active{color:#c6b9ff}
+body.cu-active .cu-action-favorite.is-active{color:#e6a6c1}
+body.cu-active .cu-action-queue.is-active{color:#a8d5c2}
+body.cu-active .cu-queue-card-controls{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #292b33}
+body.cu-active .cu-queue-move,body.cu-active .cu-queue-remove{min-width:30px;height:28px;padding:0 9px;border:1px solid #393b44;border-radius:6px;background:#202128;color:#c4c2c9;font-size:11px}
+body.cu-active .cu-queue-move:disabled{opacity:.3;cursor:default}
+body.cu-active .cu-queue-remove{margin-left:auto;color:#c99aa8}
+body.cu-active .cu-watch-actions{display:flex;align-items:center;gap:7px;margin:-7px 0 18px}
+body.cu-active .cu-watch-actions .cu-card-action{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border-color:#353640;background:#1b1c23;font-size:11px}
+body.cu-active .cu-watch-actions .cu-card-action:focus-visible,body.cu-active .cu-library-shortcut:focus-visible,body.cu-active .cu-card-action:focus-visible,body.cu-active .cu-queue-move:focus-visible,body.cu-active .cu-queue-remove:focus-visible{outline:2px solid #b6aaff;outline-offset:2px}
+body.cu-active .cu-queue-label{display:inline-block;margin-top:4px;color:#b7a9e8;font-size:9px;font-style:normal;letter-spacing:.02em}
+body.cu-active .cu-side-item[data-key="favorites"] .cu-side-icon{color:#d9a5bf}
+body.cu-active .cu-side-item[data-key="later"] .cu-side-icon{color:#aaa6cc}
+body.cu-active .cu-side-item[data-key="queue"] .cu-side-icon{color:#9ec8b7}
+@media(max-width:899px){
+  body.cu-active .cu-library-shortcuts{margin:-2px 0 18px;gap:6px}
+  body.cu-active .cu-library-shortcut{min-height:34px;padding:6px 9px}
+  body.cu-active .cu-card-actions{margin-top:7px;gap:4px}
+  body.cu-active .cu-card-action{min-width:34px;height:31px}
+  body.cu-active .cu-queue-card-controls{margin-top:9px}
+  body.cu-active .cu-watch-actions{margin:-5px 0 15px;gap:6px}
+  body.cu-active .cu-watch-actions .cu-card-action{min-height:35px;padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){body.cu-active .cu-card-action{transition:none!important}}
