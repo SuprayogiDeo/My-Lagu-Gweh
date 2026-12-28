@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=117', { cache: 'no-store' });
+              const res = await fetch('app.js?v=118', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -136,7 +136,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v117'");
+              return res.ok && (await res.text()).includes("const C='wavera-v118'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -547,6 +547,7 @@ try {
     let workerRequests=0;
     await page.route(url => url.href.startsWith('https://wavera-cutube-stream.mycutubes.workers.dev/video?id='), async route => {
       workerRequests++;
+      await new Promise(resolve => setTimeout(resolve, 350));
       await route.fulfill({status:404,contentType:'application/json',body:JSON.stringify({error:'smoke-test fixture'})});
     });
 
