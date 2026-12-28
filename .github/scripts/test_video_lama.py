@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import sys
 import types
 import unittest
@@ -166,6 +167,28 @@ class VideoBackfillMatchingTests(unittest.TestCase):
         self.assertTrue(module.harus_ditinjau_manual(*song, state, {}))
         overrides = {module.kunci(*song): "https://youtu.be/abc123"}
         self.assertFalse(module.harus_ditinjau_manual(*song, state, overrides))
+
+    def test_committed_manual_overrides_match_all_remaining_tracks(self):
+        override_path = ROOT / "video_lama_overrides.json"
+        self.assertTrue(override_path.exists(), "Approved manual override file must be committed.")
+        data = json.loads(override_path.read_text(encoding="utf-8"))
+        overrides = module.parse_overrides(data)
+        expected = {
+            module.kunci("Daniel Caesar, H.E.R.", "Best Part (feat. H.E.R.)"),
+            module.kunci("The Weeknd, Ariana Grande", "Die For You (with Ariana Grande) - Remix"),
+            module.kunci("Bring Me The Horizon", "Drown (New)"),
+            module.kunci("Hildir Svensson, Six Dior", "Innocence"),
+        }
+        self.assertEqual(set(overrides), expected)
+        bank = json.loads((ROOT / "bank.json").read_text(encoding="utf-8"))
+        catalog = json.loads((ROOT / "video.json").read_text(encoding="utf-8"))
+        bank_keys = {module.kunci(item.get("artist", ""), item.get("title", "")) for item in bank}
+        catalog_keys = {module.kunci(item.get("artist", ""), item.get("title", "")) for item in catalog}
+        self.assertTrue(expected.issubset(bank_keys), "Every override must match a real bank.json song.")
+        self.assertTrue(expected.isdisjoint(catalog_keys), "Overrides must only target songs still missing from video.json.")
+        existing_ids = {str(item.get("youtube_id", "")) for item in catalog}
+        override_ids = {url.split("v=", 1)[-1].split("&", 1)[0] for url in overrides.values()}
+        self.assertTrue(override_ids.isdisjoint(existing_ids), "Manual YouTube IDs must not already exist in video.json.")
 
 
 if __name__ == "__main__":
