@@ -480,8 +480,6 @@
 
     activeMedia=video;
     frame.append(video,loading);
-    video.src=streamUrl;
-    armTimeout();
 
     player.append(cahaya(song),frame);
     const title=text('div','cu-video-heading');
@@ -504,6 +502,11 @@
     }
     next.append(nextList);right.append(next);
     grid.append(left,right);page.append(grid);host.append(page);
+
+    // Safari/iOS needs the media element attached before its source is assigned.
+    video.src=streamUrl;
+    video.load();
+    armTimeout();
   }
 
   // Kunci orientasi layar ketika pemutar video memenuhi layar.
