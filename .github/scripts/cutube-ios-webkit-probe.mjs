@@ -155,7 +155,7 @@ for(let attempt=0;attempt<24;attempt++){
     try{
       const html=await (await fetch('index.html?probe='+Date.now(),{cache:'no-store'})).text();
       const js=await (await fetch('cutube.js?probe='+Date.now(),{cache:'no-store'})).text();
-      return html.includes('cutube.js?v=120')
+      return html.includes('cutube.js?v=121')
         && js.includes('Safari/iOS needs the media element attached')
         && typeof window.cuTubeSetVideos==='function';
     }catch{return false}
