@@ -292,6 +292,7 @@
       shortcutBar.append(b);
     };
     shortcut('home','Semua video','▤',videos.length);
+    shortcut('history','Riwayat','◷',recentSongs.length);
     shortcut('favorites','Favorit','♥',favoriteSongs.length);
     shortcut('later','Tonton nanti','▣',laterSongs.length);
     shortcut('queue','Antrean','☷',queuedSongs.length);
@@ -345,7 +346,7 @@
       if(historySection)historySection.hidden=!home||!continueSongs.length;
       shortcutBar.querySelectorAll('.cu-library-shortcut').forEach(b=>{
         const key=b.dataset.mode;
-        const countValue=key==='favorites'?favoritesNow.length:key==='later'?laterNow.length:queueNow.length;
+        const countValue=key==='home'?videos.length:key==='history'?recentSongs.length:key==='favorites'?favoritesNow.length:key==='later'?laterNow.length:queueNow.length;
         b.querySelector('.cu-shortcut-count').textContent=String(countValue);
         b.classList.toggle('is-active',key===mode);
       });
@@ -752,7 +753,7 @@
     title.append(text('h1','',song.title||'Tanpa judul'),
       text('p','',song.artist||'Artis tidak diketahui'));
     const watchActions=text('div','cu-watch-actions');
-    watchActions.append(libraryAction(song,'favorite'),libraryAction(song,'later'),libraryAction(song,'queue'));
+    watchActions.append(libraryAction(song,'favorite'),libraryAction(song,'later'));
     left.append(player,title,watchActions);
 
     const right=text('aside','cu-watch-side');
