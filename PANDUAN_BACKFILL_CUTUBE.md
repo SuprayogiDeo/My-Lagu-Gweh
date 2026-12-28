@@ -16,7 +16,8 @@ Jalankan proses ini di komputer yang menyimpan clone repository WAVERA dan memil
 
 - Python 3.11 atau lebih baru.
 - Paket Python `yt-dlp[default]` (diperbarui otomatis oleh `video_lama.bat`).
-- Deno 2.3.0 atau lebih baru di `PATH` untuk menjalankan JavaScript challenge solver YouTube (disarankan).
+- Deno 2.4.3 atau lebih baru (dipasang otomatis oleh `video_lama.bat` jika belum tersedia).
+- BgUtils PO Token Provider 2.0.2 (dipasang dan disiapkan otomatis oleh `video_lama.bat`).
 - `rclone.exe` di folder utama repository.
 - FFmpeg tersedia melalui PATH (`ffmpeg`) atau `ffmpeg.exe` di folder utama repository.
 - Konfigurasi Rclone dengan remote `gdrive1`, `gdrive2`, dan/atau `gdrive3`, yang sudah bisa mengakses Google Drive.
@@ -29,8 +30,10 @@ Untuk backfill video dari lagu lama, FFmpeg diperlukan bila YouTube menyediakan 
 2. Buka folder repository tersebut.
 3. Klik dua kali `video_lama.bat`.
 4. Biarkan skrip memeriksa daftar lagu, mencari kandidat YouTube, mengunduh MP4, dan mengunggahnya ke folder `Video_Laguku` pada remote Drive yang tersedia.
-5. Skrip akan memperbarui `yt-dlp` beserta komponen EJS, lalu memproses antrean dengan urutan pemulihan upload, lagu pending, dan retry kegagalan.
-6. Setelah satu batch selesai, skrip akan memperbarui `video.json` dan `video_lama_report.txt`, lalu mencoba mengirim keduanya ke GitHub.
+5. Skrip memperbarui `yt-dlp[default]` dan memasang BgUtils PO Token Provider 2.0.2.
+6. Jika belum tersedia, skrip memasang Deno 2.4.3+, mengunduh sumber provider versi 2.0.2 ke folder profil Windows, dan menyiapkan dependensinya. Provider dijalankan lokal oleh yt-dlp saat diperlukan.
+7. Unduhan YouTube memakai client `mweb` yang meminta PO Token untuk stream video yang memerlukannya. Pada output yt-dlp, periksa pesan `Generating a gvs PO Token` untuk memastikan provider benar-benar digunakan.
+8. Setelah satu batch selesai, skrip memperbarui `video.json` dan `video_lama_report.txt`, lalu mencoba mengirim keduanya ke GitHub.
 
 Jangan memindahkan `rclone.exe` ke folder lain. File konfigurasi Rclone harus tersedia bagi proses Rclone di komputer tersebut.
 
@@ -45,11 +48,21 @@ Tekan `Ctrl+C` untuk menghentikan proses. MP4 dan metadata yang belum selesai ak
 
 File lokal sementara berada di `temp_video/lama/`. Jangan menghapus folder tersebut ketika masih ada status tertunda.
 
+### Tentang HTTP 403 dan PO Token
+
+YouTube dapat menolak URL stream dengan HTTP 403 jika permintaan tidak menyertakan Proof-of-Origin Token. Dokumentasi yt-dlp merekomendasikan PO Token Provider dan saat ini menyebut client `mweb` untuk token GVS. Karena token terikat ke video, provider membuat token ketika tiap unduhan memerlukannya; token tidak disimpan permanen di repository.
+
+- BgUtils provider lokal menggunakan Deno dan berjalan hanya pada proses unduhan komputer ini. Tidak ada HTTP port yang dibuka ke jaringan.
+- Baris `Generating a gvs PO Token` di output yt-dlp menandakan generator dipanggil.
+- Jika 403 masih terjadi setelah token dibuat, YouTube mungkin juga membatasi IP atau meminta sesi yang masuk. Jangan kirim file cookie, password, atau token ke GitHub/chat. Kirimkan baris error dan bagian laporan yang sudah disamarkan untuk diagnosis lanjutan.
+
+Provider pihak ketiga ini tidak berafiliasi dengan yt-dlp; ketersediaan token tidak menjamin setiap 403 akan hilang.
+
 ## Status laporan
 
 - `uploaded`: video sudah diunggah dan dicatat di `video.json`.
 - `search_failed`: YouTube tidak dapat ditelusuri saat proses berlangsung; boleh dicoba lagi.
-- `download_failed`: kandidat sudah dipilih tetapi MP4 gagal diunduh; file parsial dipertahankan.
+- `download_failed`: kandidat sudah dipilih tetapi MP4 gagal diunduh; file parsial dipertahankan. Retry sekarang menggunakan client `mweb` dan BgUtils PO Token Provider. PO Token dapat mengatasi persyaratan attestation GVS, tetapi tidak menjamin menghilangkan blokir IP atau permintaan login YouTube.
 - `upload_pending`: MP4 sudah tersedia tetapi upload Drive gagal; jalankan ulang setelah koneksi/kuota pulih.
 - `catalog_pending`: upload sudah berhasil, tetapi pencatatan katalog belum selesai; jalankan ulang untuk memulihkan dari sidecar.
 - `needs_review`: hasil yang ditemukan belum cukup meyakinkan berdasarkan judul dan artis. Skrip sengaja tidak mengunduh kandidat yang berisiko salah dan tidak akan mengulang pencarian otomatis sampai URL manual disetujui.
