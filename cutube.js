@@ -435,6 +435,8 @@
       return x<rect.width/2?-10:10;
     }
     video.addEventListener('dblclick',event=>{
+      // Touch devices use pointerup double-tap only; avoid synthetic dblclick double-seeking.
+      if(navigator.maxTouchPoints>0)return;
       const delta=arahKetukVideo(event);
       if(!delta)return;
       event.preventDefault();
