@@ -103,8 +103,11 @@ try {
                 && cutubeSource.includes("video.addEventListener('ended'")
                 && cutubeSource.includes('openVideo(nextSong,null,true)')
                 && cutubeSource.includes('player.append(cahaya(song),frame);')
-                && cutubeSource.includes('left.append(player,title,autoNextPanel);')
-                && cutubeSource.includes('cu-autonext-countdown');
+                && cutubeSource.includes('loading.append(spinner,retry)')
+                && cutubeSource.includes('left.append(player,title);')
+                && !cutubeSource.includes('cu-autonext')
+                && !cutubeSource.includes('cu-open-drive')
+                && !cutubeSource.includes('cu-fullscreen');
             } catch { return false; }
           });
           const motionReady = await page.evaluate(async () => {
@@ -632,7 +635,10 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').count(), 1, 'Selecting a featured video should open the native Watch View player');
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('controls'), '');
     assert((await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('src')).includes('/video?id=drive-test-1'), 'Native player should use the Cloudflare Worker stream URL');
-    assert.equal(await page.locator('#cutubeRoot .cu-open-drive').isVisible(), true, 'The user must be able to open the source video directly in Drive');
+    assert.equal(await page.locator('#cutubeRoot .cu-player-tools, #cutubeRoot .cu-open-drive, #cutubeRoot .cu-fullscreen').count(), 0, 'Extra Drive and fullscreen buttons must be removed');
+    assert.equal(await page.locator('#cutubeRoot .cu-player-loading strong, #cutubeRoot .cu-player-loading small').count(), 0, 'Buffering overlay must not contain explanatory text');
+    assert.equal(await page.locator('#cutubeRoot .cu-player-spinner').isVisible(), true, 'Buffering should be represented by the spinner only');
+    assert.equal(await page.locator('#cutubeRoot .cu-autonext').count(), 0, 'Automatic next should run without a visible panel or countdown');
     await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
     assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed stream should expose a retry action');
     const requestsBeforeRetry=workerRequests;
@@ -654,20 +660,12 @@ try {
       {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',youtube_id:'yt-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
       {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:2,url:'https://example.test/one.mp3',isBank:true}
     ]));
-    // Automatic next should follow the stored duration and open the next catalog item by itself.
+    // Automatic next should react to the real media ended event without showing a countdown panel.
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
-    await page.locator('#cutubeRoot .cu-autonext').waitFor({state:'visible',timeout:3000});
+    assert.equal(await page.locator('#cutubeRoot .cu-autonext, #cutubeRoot .cu-autonext-countdown').count(), 0, 'Automatic next must stay in the background');
     assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').count(), 1);
     await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
-    await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => {
-      Object.defineProperty(media,'duration',{configurable:true,value:2});
-      Object.defineProperty(media,'currentTime',{configurable:true,value:1.2});
-      media.dispatchEvent(new Event('loadedmetadata'));
-      media.dispatchEvent(new Event('timeupdate'));
-    });
-    assert.equal(await page.locator('#cutubeRoot .cu-autonext-countdown').textContent(), 'Berikutnya dalam 0:01');
-    assert.equal(await page.locator('#cutubeRoot .cu-autonext-title').textContent(), 'Video Kedua Uji');
     await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => media.dispatchEvent(new Event('ended')));
     await page.waitForFunction(
       () => document.querySelector('#cutubeRoot .cu-video-heading h1')?.textContent === 'Video Kedua Uji',
