@@ -99,7 +99,7 @@ try {
                 && cutubeSource.includes('cu-featured-media')
                 && cutubeSource.includes('wavera-cutube-history-v1')
                 && cutubeSource.includes('const thumbnailSources=video=>')
-                && cutubeSource.includes('https://i.ytimg.com/vi/');
+                && cutubeSource.includes('https://i.ytimg.com/vi/')
                 && cutubeSource.includes('function mulaiAutoNext()')
                 && cutubeSource.includes('openVideo(nextSong)')
                 && cutubeSource.includes('cu-autonext-countdown');
