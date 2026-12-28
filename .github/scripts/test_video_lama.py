@@ -169,10 +169,11 @@ class VideoBackfillMatchingTests(unittest.TestCase):
         self.assertFalse(module.harus_ditinjau_manual(*song, state, overrides))
 
     def test_committed_manual_overrides_match_all_remaining_tracks(self):
-        override_path = ROOT / "video_lama_overrides.json"
+        override_path = ROOT / "video_lama_overrides.approved.json"
         self.assertTrue(override_path.exists(), "Approved manual override file must be committed.")
         data = json.loads(override_path.read_text(encoding="utf-8"))
         overrides = module.parse_overrides(data)
+        self.assertEqual(module.baca_overrides(), overrides, "The loader must read shared approved overrides.")
         expected = {
             module.kunci("Daniel Caesar, H.E.R.", "Best Part (feat. H.E.R.)"),
             module.kunci("The Weeknd, Ariana Grande", "Die For You (with Ariana Grande) - Remix"),
