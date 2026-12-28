@@ -582,7 +582,7 @@
     if(!frame.querySelector('.cu-tutup-penuh')){
       const tutup=button('✕','cu-tutup-penuh',keluarPenuh);
       tutup.setAttribute('aria-label','Keluar dari layar penuh');
-      frame.append(tutup); // iframe tidak dipindah, jadi video tidak mengulang
+      frame.append(tutup); // elemen video tetap berada di tempatnya, jadi pemutaran tidak diulang
     }
     frame.classList.add('cu-penuh');document.body.classList.add('cu-layar');
   }
@@ -591,7 +591,7 @@
     try{await frame.requestFullscreen()}catch{penuhTiruan(frame)}
   }
 
-  // Berlaku juga untuk tombol layar penuh milik pemutar Drive (yang penuh adalah iframe-nya).
+  // Kunci orientasi layar ketika pemutar video memenuhi layar.
   document.addEventListener('fullscreenchange',()=>{
     const el=document.fullscreenElement;
     try{
