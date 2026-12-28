@@ -1,8 +1,8 @@
 LAPORAN BACKFILL CUTUBE
-Diperbarui: 2026-12-28T21:07:57+07:00
+Diperbarui: 2026-12-28T21:15:11+07:00
 Lagu di bank.json: 233
-Video tercatat: 202
-Belum memiliki pasangan video: 31
+Video tercatat: 211
+Belum memiliki pasangan video: 22
 
 DAFTAR YANG BELUM SELESAI
 - Rex Orange County — Best Friend [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
@@ -37,20 +37,10 @@ DAFTAR YANG BELUM SELESAI
 - Hindia — Secukupnya [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - eńau & Ari Lesmana — Sesi Potret [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Aziz Hedra — Somebody's Pleasure [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
-- Olivia Rodrigo — the cure [pending]
-- Conan Gray — The Cut That Always Bleeds [pending]
-- Taylor Swift — The Fate of Ophelia [pending]
-- New West — Those Eyes [pending]
-- Payung Teduh — Untuk Perempuan Yang Sedang Di Pelukan [pending]
-- Bruno Mars — Versace on the Floor [pending]
-- My Chemical Romance — Welcome to the Black Parade [pending]
-- Oasis — Whatever [pending]
-- Aisha Retno — WHUT [pending]
-- Katy Perry — Wide Awake [pending]
-- Seventeen — Yang Tlah Merelakanmu [pending]
+- Conan Gray — The Cut That Always Bleeds [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
+- My Chemical Romance — Welcome to the Black Parade [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 
 RINGKASAN STATUS
-- download_failed: 15
+- download_failed: 17
 - needs_review: 4
-- pending: 11
 - search_failed: 1
