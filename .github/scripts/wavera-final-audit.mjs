@@ -24,6 +24,9 @@ assert.equal(new Set(videoPairs).size, videoPairs.length, 'CuTube catalog must n
 assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search must show useful content before a query is typed');
 assert(cutube.includes('cu-player-loading') && cutube.includes('cu-player-spinner') && cutube.includes('cu-player-retry') && cutube.includes('22000'), 'CuTube player must provide spinner-only loading and retry states');
 assert(backfill.includes('continuedl') && backfill.includes('upload_pending') && backfill.includes('needs_review'), 'Legacy video backfill must resume downloads, preserve upload-pending files, and report uncertain search matches');
+assert(backfill.includes('def opsi_youtube_403()') && backfill.includes('"player_client": ["mweb"]') && backfill.includes('versi_po_token_provider'), 'HTTP 403 recovery must use the mweb PO Token provider and report its version');
+assert(cutube.includes("video.addEventListener('dblclick'") && cutube.includes("video.addEventListener('pointerup'") && cutube.includes('function seekByGesture(delta)'), 'CuTube must support mouse double-click and mobile double-tap seek gestures');
+assert(read('cutube.css').includes('.cu-seek-flash-left') && read('cutube.css').includes('.cu-seek-flash-right') && read('cutube.css').includes('pointer-events:none'), 'Double-tap seek feedback must be visible without blocking native video controls');
 assert(!backfill.includes('for sisa in FOLDER.iterdir()') && !backfill.includes('BATAS_GAGAL'), 'Legacy video backfill must never clear all temporary files or stop after consecutive per-track failures');
 
 assert.equal(manifest.name, 'WAVERA', 'PWA name should match the app identity');
