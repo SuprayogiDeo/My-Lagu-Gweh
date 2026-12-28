@@ -16,6 +16,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
+import platform
 
 import yt_dlp
 import isi_bank
@@ -185,6 +186,62 @@ def baca_overrides() -> dict[tuple[str, str], str]:
     return parse_overrides(baca_json(OVERRIDE_FILE, []))
 
 
+STATUS_PRIORITAS = {
+    "upload_pending": 0,
+    "catalog_pending": 0,
+    "pending": 1,
+    "download_failed": 2,
+    "search_failed": 3,
+    "needs_review": 4,
+    "id_conflict": 5,
+}
+
+
+def susun_antrean(antre: list[tuple[str, str]], state: dict, overrides: dict) -> list[tuple[str, str]]:
+    """Pulihkan upload, proses yang belum dicoba, lalu retry error yang bisa diulang."""
+    posisi = {kunci_state(artist, title): index for index, (artist, title) in enumerate(antre)}
+
+    def urutan(pair):
+        artist, title = pair
+        key = kunci_state(artist, title)
+        if kunci(artist, title) in overrides:
+            return (-1, posisi[key])
+        status = state.get(key, {}).get("status", "pending")
+        return (STATUS_PRIORITAS.get(status, 3), posisi[key])
+
+    return sorted(antre, key=urutan)
+
+
+def harus_ditinjau_manual(artist: str, title: str, state: dict, overrides: dict) -> bool:
+    """Jangan mengulang pencarian otomatis untuk kandidat yang sudah ditolak."""
+    if kunci(artist, title) in overrides:
+        return False
+    status = state.get(kunci_state(artist, title), {}).get("status", "")
+    return status in {"needs_review", "id_conflict"}
+
+
+def versi_yt_dlp() -> str:
+    try:
+        from yt_dlp.version import __version__
+        return str(__version__)
+    except Exception:
+        return "tidak diketahui"
+
+
+def versi_deno() -> str:
+    executable = shutil.which("deno")
+    if not executable:
+        return "tidak ditemukan"
+    try:
+        result = subprocess.run(
+            [executable, "--version"], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=8, check=False
+        )
+        return (result.stdout or result.stderr).splitlines()[0].strip()
+    except (OSError, subprocess.SubprocessError, IndexError):
+        return "gagal diperiksa"
+
+
 def ambil_metadata_url(url: str) -> dict | None:
     opsi = {
         "quiet": True,
@@ -318,6 +375,9 @@ def tulis_laporan(daftar_video: list[dict], katalog: list[dict], state: dict) ->
     lines = [
         "LAPORAN BACKFILL CUTUBE",
         f"Diperbarui: {datetime.now().astimezone().isoformat(timespec='seconds')}",
+        f"Python: {platform.python_version()}",
+        f"yt-dlp: {versi_yt_dlp()}",
+        f"Deno: {versi_deno()}",
         f"Lagu di bank.json: {len(katalog)}",
         f"Video tercatat: {len(daftar_video)}",
         f"Belum memiliki pasangan video: {len(missing)}",
@@ -403,10 +463,14 @@ def main() -> None:
 
     state = baca_state()
     overrides = baca_overrides()
+    antre = susun_antrean(antre, state, overrides)
     print(f"{len(overrides)} persetujuan URL manual dimuat.")
     print(f"{len(katalog)} lagu di bank.json.")
     print(f"{len(daftar)} video sudah tercatat di CuTube.")
     print(f"{len(antre)} lagu masih perlu video.")
+    print(f"Python {platform.python_version()} | yt-dlp {versi_yt_dlp()} | Deno {versi_deno()}")
+    print("Urutan: pemulihan upload → lagu pending → retry unduhan/pencarian.")
+    print("Kandidat needs_review/id_conflict ditahan sampai ada URL manual.")
     print("File MP4/metadata yang sudah ada akan dilanjutkan, bukan dihapus.")
     print("Hentikan kapan saja dengan Ctrl+C; hasil sementara tetap disimpan.")
 
@@ -420,6 +484,10 @@ def main() -> None:
 
             sidecar, info = cari_sidecar(artist, title)
             mp4 = FOLDER / f"{info.get('youtube_id')}.mp4" if info else None
+
+            if not info and harus_ditinjau_manual(artist, title, state, overrides):
+                print("Ditahan untuk pemeriksaan manual; tidak mengulang pencarian kandidat.")
+                continue
 
             # Jika Drive sudah menerima file pada proses sebelumnya, lanjutkan
             # pencatatan katalog tanpa mengunggah file yang sama lagi.
