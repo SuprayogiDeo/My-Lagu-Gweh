@@ -552,6 +552,18 @@
     video.src=streamUrl;
     armTimeout();
 
+    player.append(cahaya(song),frame);
+    const playerTools=text('div','cu-player-tools');
+    playerTools.append(
+      button('⛶ Fullscreen Landscape','cu-fullscreen',()=>fullscreenLandscape(frame)),
+      openDrive
+    );
+    player.append(playerTools);
+    const title=text('div','cu-video-heading');
+    title.append(text('h1','',song.title||'Tanpa judul'),
+      text('p','',song.artist||'Artis tidak diketahui'));
+    left.append(player,title,autoNextPanel);
+
     const right=text('aside','cu-watch-side');
     const next=text('section','cu-next-panel');
     next.append(text('h2','','Video Berikutnya'));
