@@ -663,8 +663,8 @@ try {
       media.dispatchEvent(new Event('timeupdate'));
     });
     assert.equal(await page.locator('#cutubeRoot .cu-autonext-countdown').textContent(), 'Berikutnya dalam 0:01');
-    await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => media.dispatchEvent(new Event('ended')));
     assert.equal(await page.locator('#cutubeRoot .cu-autonext-title').textContent(), 'Video Kedua Uji');
+    await page.locator('#cutubeRoot .cu-player-frame video').evaluate(media => media.dispatchEvent(new Event('ended')));
     await page.waitForFunction(
       () => document.querySelector('#cutubeRoot .cu-video-heading h1')?.textContent === 'Video Kedua Uji',
       null,
