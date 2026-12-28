@@ -543,6 +543,7 @@
     pendingResume=resume&&previous?.currentTime>5?{id:songKey(song),time:previous.currentTime}:null;
     try{if(typeof stopCuplikan==='function')stopCuplikan(false)}catch{}
     try{audio.pause()}catch{}
+    stopCuTubeMedia();
     rememberVideo(song,resume);
     removeFromQueue(song);
     transisi(()=>{
