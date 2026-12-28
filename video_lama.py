@@ -25,7 +25,8 @@ ROOT = Path(isi_bank.ROOT)
 FOLDER = Path(isi_bank.FOLDER_VIDEO) / "lama"
 STATE_FILE = ROOT / ".video_lama_state.json"
 REPORT_FILE = ROOT / "video_lama_report.txt"
-OVERRIDE_FILE = ROOT / "video_lama_overrides.json"
+OVERRIDE_FILE = ROOT / "video_lama_overrides.json"  # Pilihan lokal, tetap diabaikan oleh Git.
+APPROVED_OVERRIDE_FILE = ROOT / "video_lama_overrides.approved.json"  # Persetujuan bersama di repository.
 BANK_FILE = ROOT / "bank.json"
 VIDEO_FILE = ROOT / "video.json"
 
@@ -181,9 +182,14 @@ def parse_overrides(data) -> dict[tuple[str, str], str]:
 
 
 def baca_overrides() -> dict[tuple[str, str], str]:
-    if not OVERRIDE_FILE.exists():
-        return {}
-    return parse_overrides(baca_json(OVERRIDE_FILE, []))
+    # Persetujuan bersama dimuat lebih dulu; override lokal milik pengguna
+    # boleh menggantinya tanpa pernah dikirim atau ditimpa oleh Git.
+    overrides = {}
+    if APPROVED_OVERRIDE_FILE.exists():
+        overrides.update(parse_overrides(baca_json(APPROVED_OVERRIDE_FILE, [])))
+    if OVERRIDE_FILE.exists():
+        overrides.update(parse_overrides(baca_json(OVERRIDE_FILE, [])))
+    return overrides
 
 
 STATUS_PRIORITAS = {
