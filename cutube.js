@@ -291,6 +291,7 @@
       b.append(text('span','cu-shortcut-icon',icon),text('span','cu-shortcut-label',label),text('span','cu-shortcut-count',String(countValue)));
       shortcutBar.append(b);
     };
+    shortcut('home','Semua video','▤',videos.length);
     shortcut('favorites','Favorit','♥',favoriteSongs.length);
     shortcut('later','Tonton nanti','▣',laterSongs.length);
     shortcut('queue','Antrean','☷',queuedSongs.length);
