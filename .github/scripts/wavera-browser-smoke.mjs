@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=115', { cache: 'no-store' });
+              const res = await fetch('app.js?v=116', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -128,7 +128,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v115'");
+              return res.ok && (await res.text()).includes("const C='wavera-v116'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -545,7 +545,7 @@ try {
     await page.evaluate(() => {
       window.cuTubeSetVideos([
         {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',youtube_id:'yt-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
-        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true}
+        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:2,url:'https://example.test/one.mp3',isBank:true}
       ]);
     });
     await page.locator('#cutubeRoot .cu-featured-media img').evaluate(image => image.decode());
@@ -637,6 +637,18 @@ try {
     await page.locator('#cutubeRoot .cu-featured').waitFor({state:'visible'});
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), false, 'Watch history should appear after a video has been opened');
     assert.equal(await page.locator('#cutubeRoot .cu-history-card .cu-card-title').first().textContent(), 'Video Pilihan Uji');
+
+    // Automatic next should follow the stored duration and open the next catalog item by itself.
+    await page.locator('#cutubeRoot .cu-featured-media').click();
+    await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
+    await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
+    await page.locator('#cutubeRoot .cu-autonext').waitFor({state:'visible',timeout:3000});
+    assert.equal(await page.locator('#cutubeRoot .cu-autonext-title').textContent(), 'Video Kedua Uji');
+    await page.waitForFunction(
+      () => document.querySelector('#cutubeRoot .cu-video-heading h1')?.textContent === 'Video Kedua Uji',
+      null,
+      {timeout:6000}
+    );
     const beforeCutubeExit = await page.evaluate(() => window.__waveraViewTransitions);
     const motionBeforeCutubeExit = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.locator('nav button[data-tab="playlist"]').click();
