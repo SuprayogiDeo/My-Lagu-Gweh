@@ -1,0 +1,30 @@
+name: CuTube Google Drive media compatibility probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/cutube-drive-probe.mjs'
+      - '.github/workflows/cutube-drive-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright and Chromium
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Probe a real public CuTube Google Drive video
+        run: node .github/scripts/cutube-drive-probe.mjs
