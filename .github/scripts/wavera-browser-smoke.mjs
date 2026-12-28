@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=121', { cache: 'no-store' });
+              const res = await fetch('app.js?v=122', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
