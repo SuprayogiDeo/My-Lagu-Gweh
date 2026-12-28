@@ -481,6 +481,11 @@
       b.setAttribute('aria-pressed',String(current));
       b.setAttribute('aria-label',current?config.labelOn:config.labelOff);
       b.classList.toggle('is-active',current);
+      if(!selected){
+        const y=window.scrollY;
+        renderCuTube();
+        requestAnimationFrame(()=>window.scrollTo(0,y));
+      }
     });
     b.setAttribute('aria-label',isOn?config.labelOn:config.labelOff);
     b.setAttribute('aria-pressed',String(isOn));
