@@ -124,6 +124,16 @@ class VideoBackfillMatchingTests(unittest.TestCase):
         self.assertEqual(chosen["id"], "right")
         self.assertTrue(report[0]["accepted"])
 
+    def test_403_downloads_use_mweb_po_token_client(self):
+        options = module.opsi_youtube_403()
+        self.assertEqual(options, {
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["mweb"],
+                }
+            }
+        })
+
     def test_queue_prioritizes_recovery_then_pending_then_retries(self):
         recovery = ("Hindia", "Upload Pending")
         pending = ("Hindia", "Belum Dicoba")
