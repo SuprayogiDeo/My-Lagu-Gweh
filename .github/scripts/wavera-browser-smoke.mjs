@@ -634,7 +634,9 @@ try {
     await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
     assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed stream should expose a retry action');
     const requestsBeforeRetry=workerRequests;
+    const retryRequest=page.waitForRequest(request => request.url().startsWith('https://wavera-cutube-stream.mycutubes.workers.dev/video?id='));
     await page.locator('#cutubeRoot .cu-player-retry').click();
+    await retryRequest;
     await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
     assert(workerRequests>requestsBeforeRetry, 'Retry should request the stream from Cloudflare again');
     assert.equal(await page.locator('#cutubeRoot .cu-lyrics-panel, #cutubeRoot .cu-sync-box').count(), 0, 'CuTube is video only');
@@ -752,12 +754,14 @@ try {
   assert(liveMetadata.duration>0, 'Native video metadata must be available through the Worker');
 
   await livePage.locator('#cutubeRoot video').evaluate(async media => {
+    media.pause();
     media.playbackRate=16;
-    media.currentTime=Math.max(0,media.duration-1.5);
-    await new Promise((resolve,reject) => {
+    const seeked=new Promise((resolve,reject) => {
       const timeout=setTimeout(()=>reject(new Error('Timed out seeking near the end of the real MP4')),30000);
       media.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()}, {once:true});
     });
+    media.currentTime=Math.max(0,media.duration-1.5);
+    await seeked;
     await media.play();
   });
   await livePage.waitForFunction(
