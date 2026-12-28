@@ -84,7 +84,7 @@
     const host=root();
     if(!host)return;
     host.hidden=false;host.replaceChildren();
-    kembaliCari=null;document.body.classList.remove('cu-cari','cu-layar');
+    kembaliCari=null;document.body.classList.remove('cu-cari');
     const videos=allVideos();
     if(selected)renderWatch(host,videos);
     else renderCatalog(host,videos);
@@ -401,63 +401,21 @@
 
     const loading=text('div','cu-player-loading');
     loading.setAttribute('role','status');
-    loading.setAttribute('aria-live','polite');
+    loading.setAttribute('aria-label','Video sedang memuat');
     const spinner=text('span','cu-player-spinner');
     spinner.setAttribute('aria-hidden','true');
-    const loadingTitle=text('strong','','Menghubungkan ke penyimpanan video…');
-    const loadingHint=text('small','','Menyiapkan video untuk diputar.');
     const retry=button('Coba lagi','cu-player-retry',()=>loadVideo());
     retry.hidden=true;
-    loading.append(spinner,loadingTitle,loadingHint,retry);
-    const poster=text('img','cu-player-poster');poster.alt='';
-    poster.addEventListener('load',()=>{if(poster.src)video.poster=poster.src});
-    setThumbnail(poster,song);
-    loading.prepend(poster);
-
-    const openDrive=button('↗ Buka di Drive','cu-open-drive',()=>{
-      window.open('https://drive.google.com/file/d/'+encodeURIComponent(song.gdrive_id)+'/view','_blank','noopener,noreferrer');
-    });
+    loading.append(spinner,retry);
 
     let loadTimer=0;
-    let autoNextCancelled=false;
     let autoplayAttempted=false;
     const nextSong=following[0]||null;
-    const autoNextPanel=text('section','cu-autonext');
-    autoNextPanel.hidden=!nextSong;
-    autoNextPanel.setAttribute('aria-live','polite');
-    const autoNextCopy=text('div','cu-autonext-copy');
-    autoNextCopy.append(text('span','cu-autonext-kicker','PUTAR OTOMATIS BERIKUTNYA'));
-    const autoNextTitle=text('strong','cu-autonext-title',nextSong?.title||'');
-    const autoNextArtist=text('small','cu-autonext-artist',nextSong?.artist||'');
-    autoNextCopy.append(autoNextTitle,autoNextArtist);
-    const autoNextControls=text('div','cu-autonext-controls');
-    const autoNextCountdown=text('span','cu-autonext-countdown',nextSong?'Setelah video selesai':'');
-    const autoNextCancel=button('Batalkan','cu-autonext-cancel',()=>{
-      autoNextCancelled=true;
-      autoNextCountdown.textContent='Dibatalkan';
-      autoNextCancel.hidden=true;
-    });
-    autoNextCancel.hidden=!nextSong;
-    autoNextControls.append(autoNextCountdown,autoNextCancel);
-    autoNextPanel.append(autoNextCopy,autoNextControls);
 
-    function updateAutoNext(){
-      if(!nextSong||autoNextCancelled)return;
-      const duration=Number(video.duration);
-      if(!Number.isFinite(duration)||duration<=0){
-        autoNextCountdown.textContent='Setelah video selesai';
-        return;
-      }
-      const remaining=Math.max(0,Math.ceil(duration-video.currentTime));
-      autoNextCountdown.textContent='Berikutnya dalam '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
-    }
-
-    function showLoading(title,hint,delayed=false){
+    function showLoading(delayed=false){
       loading.hidden=false;
       loading.classList.toggle('is-delayed',delayed);
       spinner.hidden=delayed;
-      loadingTitle.textContent=title;
-      loadingHint.textContent=hint;
       frame.setAttribute('aria-busy','true');
     }
     function hideLoading(){
@@ -471,11 +429,7 @@
       window.clearTimeout(loadTimer);
       loadTimer=window.setTimeout(()=>{
         if(video.readyState>=1||video.error)return;
-        showLoading(
-          'Pemutar belum merespons.',
-          'Periksa koneksi atau akses Google Drive, lalu coba lagi.',
-          true
-        );
+        showLoading(true);
         retry.hidden=false;
       },22000);
     }
@@ -489,22 +443,16 @@
     function loadVideo(){
       window.clearTimeout(loadTimer);
       retry.hidden=true;
-      autoNextCancelled=false;
-      autoNextCountdown.textContent=nextSong?'Setelah video selesai':'';
-      autoNextCancel.hidden=!nextSong;
-      showLoading('Menghubungkan ke penyimpanan video…','Mengambil data video secara bertahap.');
+      showLoading(false);
       video.src=streamUrl;
       video.load();
       armTimeout();
     }
 
     video.addEventListener('loadstart',()=>{
-      if(video.readyState<1)showLoading('Menghubungkan ke penyimpanan video…','Menyiapkan video untuk diputar.');
+      if(video.readyState<1)showLoading(false);
     });
-    video.addEventListener('loadedmetadata',()=>{
-      hideLoading();
-      updateAutoNext();
-    });
+    video.addEventListener('loadedmetadata',hideLoading);
     video.addEventListener('loadeddata',()=>{
       hideLoading();
       attemptAutoplay();
@@ -515,36 +463,19 @@
     });
     video.addEventListener('playing',hideLoading);
     video.addEventListener('waiting',()=>{
-      if(!video.paused)showLoading('Video sedang buffering…','Pemutaran akan berlanjut otomatis setelah data tersedia.');
+      if(!video.paused)showLoading(false);
     });
     video.addEventListener('stalled',()=>{
-      if(!video.paused)showLoading('Koneksi video melambat…','Menunggu data berikutnya dari penyimpanan.');
+      if(!video.paused)showLoading(false);
     });
-    video.addEventListener('timeupdate',updateAutoNext);
-    video.addEventListener('durationchange',updateAutoNext);
-    video.addEventListener('seeking',updateAutoNext);
-    video.addEventListener('seeked',updateAutoNext);
-    video.addEventListener('pause',updateAutoNext);
     video.addEventListener('error',()=>{
       window.clearTimeout(loadTimer);
       loadTimer=0;
-      showLoading('Video tidak dapat dimuat.','Periksa koneksi atau izin berbagi file Drive, lalu coba lagi.',true);
+      showLoading(true);
       retry.hidden=false;
     });
     video.addEventListener('ended',()=>{
-      if(!nextSong){
-        autoNextCountdown.textContent='Koleksi selesai';
-        autoNextCancel.hidden=true;
-        return;
-      }
-      if(autoNextCancelled){
-        autoNextCountdown.textContent='Dibatalkan';
-        autoNextCancel.hidden=true;
-        return;
-      }
-      autoNextCountdown.textContent='Membuka video berikutnya…';
-      autoNextCancel.hidden=true;
-      openVideo(nextSong,null,true);
+      if(nextSong)openVideo(nextSong,null,true);
     });
 
     activeMedia=video;
@@ -553,16 +484,10 @@
     armTimeout();
 
     player.append(cahaya(song),frame);
-    const playerTools=text('div','cu-player-tools');
-    playerTools.append(
-      button('⛶ Fullscreen Landscape','cu-fullscreen',()=>fullscreenLandscape(frame)),
-      openDrive
-    );
-    player.append(playerTools);
     const title=text('div','cu-video-heading');
     title.append(text('h1','',song.title||'Tanpa judul'),
       text('p','',song.artist||'Artis tidak diketahui'));
-    left.append(player,title,autoNextPanel);
+    left.append(player,title);
 
     const right=text('aside','cu-watch-side');
     const next=text('section','cu-next-panel');
@@ -579,27 +504,6 @@
     }
     next.append(nextList);right.append(next);
     grid.append(left,right);page.append(grid);host.append(page);
-  }
-
-  // Layar penuh tiruan untuk browser tanpa Fullscreen API (iPhone): pemutar diputar 90 derajat.
-  function keluarPenuh(){
-    const f=document.querySelector('.cu-player-frame.cu-penuh');
-    document.body.classList.remove('cu-layar');
-    if(!f)return false;
-    f.classList.remove('cu-penuh');
-    return true;
-  }
-  function penuhTiruan(frame){
-    if(!frame.querySelector('.cu-tutup-penuh')){
-      const tutup=button('✕','cu-tutup-penuh',keluarPenuh);
-      tutup.setAttribute('aria-label','Keluar dari layar penuh');
-      frame.append(tutup); // elemen video tetap berada di tempatnya, jadi pemutaran tidak diulang
-    }
-    frame.classList.add('cu-penuh');document.body.classList.add('cu-layar');
-  }
-  async function fullscreenLandscape(frame){
-    if(!frame.requestFullscreen){penuhTiruan(frame);return}
-    try{await frame.requestFullscreen()}catch{penuhTiruan(frame)}
   }
 
   // Kunci orientasi layar ketika pemutar video memenuhi layar.
@@ -621,11 +525,11 @@
   window.openCuTubeVideo=openVideo;
   window.cuTubeSetVideos=list=>{pakaiDaftar(list);renderCuTube()};
   window.cuTubeVideoActive=()=>!!selected;
-  window.cuTubeKembali=()=>keluarPenuh()||!!kembaliCari?.();
+  window.cuTubeKembali=()=>!!kembaliCari?.();
   window.closeCuTube=()=>{
     stopCuTubeMedia();
     selected=null;
-    kembaliCari=null;document.body.classList.remove('cu-cari','cu-layar');
+    kembaliCari=null;document.body.classList.remove('cu-cari');
     const host=root();if(host)host.replaceChildren();
   };
   muatVideo();
