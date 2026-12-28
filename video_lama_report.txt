@@ -1,14 +1,14 @@
 LAPORAN BACKFILL CUTUBE
-Diperbarui: 2026-12-28T21:30:31+07:00
+Diperbarui: 2026-12-28T22:01:54+07:00
 Python: 3.15.3
 yt-dlp: 2026.12.12
-Deno: tidak ditemukan
+Deno: deno 2.9.10 (long term support, release, x86_64-pc-windows-msvc)
+PO Token Provider: 2.0.2
 Lagu di bank.json: 233
-Video tercatat: 226
-Belum memiliki pasangan video: 7
+Video tercatat: 229
+Belum memiliki pasangan video: 4
 
 DAFTAR YANG BELUM SELESAI
-- Rex Orange County — Best Friend [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Daniel Caesar, H.E.R. — Best Part (feat. H.E.R.) [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
     kandidat: Daniel Ceaser - Best Part (Lyrics) Feat. H.E.R | Lost Panda | skor 0.656 | judul tidak cukup cocok (0.66) | https://www.youtube.com/watch?v=nqxab2zNbgs
     kandidat: Daniel Caesar - Best Part (Audio) ft. H.E.R. | H.E.R. | skor 0.621 | judul tidak cukup cocok (0.62) | https://www.youtube.com/watch?v=vBy7FaapGRo
@@ -17,17 +17,14 @@ DAFTAR YANG BELUM SELESAI
     kandidat: Die For You (Remix) - The Weeknd & Ariana Grande [Lirik Lagu & Terjemahan] | 1001 LYRICS | skor 0.611 | judul tidak cukup cocok (0.61) | https://www.youtube.com/watch?v=Tivcx73hhzw
     kandidat: The Weeknd & Ariana Grande - Die For You (Remix) | LatinHype | skor 0.561 | judul tidak cukup cocok (0.56) | https://www.youtube.com/watch?v=_MQjVzZSLNw
     kandidat: The Weeknd & Ariana Grande - Die For You Remix (Lyrics) | Rap Samurai | skor 0.517 | judul tidak cukup cocok (0.52) | https://www.youtube.com/watch?v=XD_4VkgwaQA
-- MASDO — Dinda [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Bring Me The Horizon — Drown (New) [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
     kandidat: Bring Me The Horizon - Drown | Bring Me The Horizon | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=TkV5709EG5M
     kandidat: Bring Me The Horizon - Drown (Lyrics) | Cactus Rock | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=OCSlMnVojuo
     kandidat: BRING ME THE HORIZON - Drown (Album Version) | art | skor 0.286 | judul tidak cukup cocok (0.29) | https://www.youtube.com/watch?v=XSoOCHLlyeM
-- Henry Moodie — drunk text [download_failed] — [0;31mERROR:[0m unable to download video data: HTTP Error 403: Forbidden
 - Hildir Svensson, Six Dior — Innocence [needs_review] — Tidak ada kandidat dengan judul dan artis yang cukup cocok.
     kandidat: Innocence | Hildir Svensson - Topic | skor 0.89 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=ykQ_nwlcvrM
     kandidat: Hildin Svensson, Six Dior - Innocence (Sub Español) | lowercase letters translated | skor 0.859 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=9rWmK0Faz9Y
     kandidat: Innocence by Hildir Svensson spotify lyrics #music #peak | Grnat the great | skor 0.859 | identitas artis tidak lengkap (1/2) | https://www.youtube.com/watch?v=L7GDOzbyYUk
 
 RINGKASAN STATUS
-- download_failed: 3
 - needs_review: 4
