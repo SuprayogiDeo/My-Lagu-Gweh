@@ -9,7 +9,7 @@ const viewports = [
   { name: 'compact-mobile', width: 360, height: 780, mobile: true }
 ];
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
 const report = [];
 
 try {
@@ -627,13 +627,16 @@ try {
     }
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
-    assert.equal(await page.locator('#cutubeRoot .cu-player-frame iframe').count(), 1, 'Selecting a featured video should open Watch View');
-    await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
-    assert.equal(await page.locator('#cutubeRoot .cu-open-drive').isVisible(), true, 'The user must be able to open the video directly in Drive');
-    await page.locator('#cutubeRoot .cu-player-frame iframe').evaluate(iframe => iframe.dispatchEvent(new Event('error')));
-    assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed player load should expose a retry action');
+    assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').count(), 1, 'Selecting a featured video should open the native Watch View player');
+    assert.equal(await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('controls'), '');
+    assert((await page.locator('#cutubeRoot .cu-player-frame video').getAttribute('src')).includes('/video?id=drive-test-1'), 'Native player should use the Cloudflare Worker stream URL');
+    assert.equal(await page.locator('#cutubeRoot .cu-open-drive').isVisible(), true, 'The user must be able to open the source video directly in Drive');
+    await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
+    assert.equal(await page.locator('#cutubeRoot .cu-player-retry').isVisible(), true, 'A failed stream should expose a retry action');
+    const requestsBeforeRetry=workerRequests;
     await page.locator('#cutubeRoot .cu-player-retry').click();
-    await page.locator('#cutubeRoot .cu-player-loading').waitFor({state:'hidden',timeout:10000});
+    await page.waitForFunction(() => Boolean(document.querySelector('#cutubeRoot .cu-player-frame video')?.error), null, {timeout:10000});
+    assert(workerRequests>requestsBeforeRetry, 'Retry should request the stream from Cloudflare again');
     assert.equal(await page.locator('#cutubeRoot .cu-lyrics-panel, #cutubeRoot .cu-sync-box').count(), 0, 'CuTube is video only');
     const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('wavera-cutube-history-v1')||'[]'));
     assert.equal(savedHistory[0]?.id, 'drive-test-1', 'Opening a video should save it to watch history');
@@ -696,6 +699,82 @@ try {
 
     await context.close();
   }
+
+  // End-to-end test against the deployed Cloudflare Worker and two real Drive MP4 files.
+  const liveContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    serviceWorkers: 'block',
+    reducedMotion: 'reduce'
+  });
+  const livePage = await liveContext.newPage();
+  const liveErrors = [];
+  livePage.on('pageerror', error => liveErrors.push(error.message));
+  await livePage.goto(site + '?cutube-live-stream=' + Date.now(), {
+    waitUntil: 'domcontentloaded',
+    timeout: 60000
+  });
+  await livePage.waitForFunction(() => typeof window.cuTubeSetVideos === 'function', null, {timeout:15000});
+  const realSongs = {
+    first: {
+      id: '1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4',
+      title: '505',
+      artist: 'Arctic Monkeys',
+      gdrive_id: '1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4',
+      youtube_id: 'CKI8iQTgZKU',
+      video_duration: 252
+    },
+    second: {
+      id: '1rz-P8yqimrtkVmxu5axyvCvPqSE2fgJs',
+      title: 'A Sky Full of Stars',
+      artist: 'Coldplay',
+      gdrive_id: '1rz-P8yqimrtkVmxu5axyvCvPqSE2fgJs',
+      youtube_id: 'VPRjCeoBqrI',
+      video_duration: 254
+    }
+  };
+  await livePage.evaluate(({first,second}) => {
+    window.cuTubeSetVideos([second,first]);
+    window.openCuTubeVideo(first);
+  }, realSongs);
+  await livePage.locator('#cutubeRoot video').waitFor({state:'attached'});
+  await livePage.waitForFunction(() => {
+    const media=document.querySelector('#cutubeRoot video');
+    return media && media.readyState>=1 && Number.isFinite(media.duration) && media.duration>0;
+  }, null, {timeout:45000});
+  const liveMetadata=await livePage.locator('#cutubeRoot video').evaluate(media => ({
+    duration:media.duration,
+    source:media.currentSrc,
+    readyState:media.readyState
+  }));
+  assert(liveMetadata.source.includes('/video?id=1o4BIeSGPwQIhA_nOEHZUqqWPPQu9Qts4'), 'Live player must request the real 505 MP4 from Cloudflare');
+  assert(liveMetadata.duration>0, 'Native video metadata must be available through the Worker');
+
+  await livePage.locator('#cutubeRoot video').evaluate(async media => {
+    media.playbackRate=16;
+    media.currentTime=Math.max(0,media.duration-1.5);
+    await new Promise((resolve,reject) => {
+      const timeout=setTimeout(()=>reject(new Error('Timed out seeking near the end of the real MP4')),30000);
+      media.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()}, {once:true});
+    });
+    await media.play();
+  });
+  await livePage.waitForFunction(
+    () => document.querySelector('#cutubeRoot .cu-video-heading h1')?.textContent==='A Sky Full of Stars',
+    null,
+    {timeout:45000}
+  );
+  await livePage.waitForFunction(() => {
+    const media=document.querySelector('#cutubeRoot video');
+    return media && media.readyState>=1 && Number.isFinite(media.duration) && media.duration>0;
+  }, null, {timeout:45000});
+  const nextMetadata=await livePage.locator('#cutubeRoot video').evaluate(media => ({
+    source:media.currentSrc,
+    duration:media.duration
+  }));
+  assert(nextMetadata.source.includes('/video?id=1rz-P8yqimrtkVmxu5axyvCvPqSE2fgJs'), 'The ended event must open the next real Drive video');
+  assert(nextMetadata.duration>0, 'The next real MP4 must also expose native metadata');
+  assert.deepEqual(liveErrors, [], 'Live CuTube integration raised browser errors: ' + liveErrors.join(' | '));
+  await liveContext.close();
 } finally {
   await browser.close();
 }
