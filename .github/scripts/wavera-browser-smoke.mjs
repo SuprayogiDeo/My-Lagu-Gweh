@@ -545,7 +545,7 @@ try {
     await page.evaluate(() => {
       window.cuTubeSetVideos([
         {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',youtube_id:'yt-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
-        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:2,url:'https://example.test/one.mp3',isBank:true}
+        {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true}
       ]);
     });
     await page.locator('#cutubeRoot .cu-featured-media img').evaluate(image => image.decode());
@@ -638,6 +638,11 @@ try {
     assert.equal(await page.locator('#cutubeRoot .cu-history').isHidden(), false, 'Watch history should appear after a video has been opened');
     assert.equal(await page.locator('#cutubeRoot .cu-history-card .cu-card-title').first().textContent(), 'Video Pilihan Uji');
 
+    // Keep the player retry/history checks independent from the short auto-next fixture.
+    await page.evaluate(() => window.cuTubeSetVideos([
+      {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',youtube_id:'yt-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
+      {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:2,url:'https://example.test/one.mp3',isBank:true}
+    ]));
     // Automatic next should follow the stored duration and open the next catalog item by itself.
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
