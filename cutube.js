@@ -567,7 +567,6 @@
     }
     next.append(nextList);right.append(next);
     grid.append(left,right);page.append(grid);host.append(page);
-    loadPreview();
   }
 
   // Layar penuh tiruan untuk browser tanpa Fullscreen API (iPhone): pemutar diputar 90 derajat.
