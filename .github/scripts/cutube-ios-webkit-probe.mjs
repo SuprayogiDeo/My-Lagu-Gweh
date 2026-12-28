@@ -125,7 +125,8 @@ for(const video of videos){
   all.push(await run(webkit,'WebKit iPhone',video,'anonymous'));
 }
 
-const appContext=await (await webkit.launch({headless:true})).newContext({
+const appBrowser=await webkit.launch({headless:true});
+const appContext=await appBrowser.newContext({
   ...devices['iPhone 13'],
   serviceWorkers:'block'
 });
@@ -199,6 +200,7 @@ console.log('APP_WEBKIT_RESULTS '+JSON.stringify({userAgent:await appPage.evalua
 assert(appResults.length===2&&appResults.every(x=>x.result.readyState>=1&&!x.result.error),
   'The published CuTube Watch View did not load Yellow and 505 in an iPhone WebKit context.');
 await appContext.close();
+await appBrowser.close();
 
 const yellow=all.filter(x=>x.video==='Yellow'&&x.browser==='WebKit iPhone');
 if(!yellow.some(x=>x.result.ready&&x.result.canPlay)){
