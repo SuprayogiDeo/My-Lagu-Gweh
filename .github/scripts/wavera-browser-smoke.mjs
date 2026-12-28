@@ -102,6 +102,8 @@ try {
                 && cutubeSource.includes('https://i.ytimg.com/vi/')
                 && cutubeSource.includes("video.addEventListener('ended'")
                 && cutubeSource.includes('openVideo(nextSong,null,true)')
+                && cutubeSource.includes('player.append(cahaya(song),frame);')
+                && cutubeSource.includes('left.append(player,title,autoNextPanel);')
                 && cutubeSource.includes('cu-autonext-countdown');
             } catch { return false; }
           });
