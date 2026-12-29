@@ -100,7 +100,8 @@
     "title": "Anything You Want",
     "artist": "Reality Club",
     "album": "",
-    "pop": 120682
+    "pop": 120682,
+    "cover": "sampul/3ac2a0ffc6.jpg"
   },
   {
     "url": "musik/Cigarettes After Sex - Apocalypse.mp3",
@@ -194,7 +195,7 @@
     "url": "musik/Nadin Amizah - Bertaut.mp3",
     "title": "Bertaut",
     "artist": "Nadin Amizah",
-    "cover": "sampul/b51f681613.jpg",
+    "cover": "sampul/275bedb94a.jpg",
     "album": "Selamat Ulang Tahun",
     "pop": 149296
   },
@@ -202,7 +203,7 @@
     "url": "musik/Hindia - Besok Mungkin Kita Sampai.mp3",
     "title": "Besok Mungkin Kita Sampai",
     "artist": "Hindia",
-    "cover": "sampul/4fbeb0e810.jpg",
+    "cover": "sampul/b05feec02f.jpg",
     "album": "Menari Dengan Bayangan",
     "pop": 62781
   },
@@ -282,7 +283,7 @@
     "url": "musik/Oasis - Champagne Supernova.mp3",
     "title": "Champagne Supernova",
     "artist": "Oasis",
-    "cover": "sampul/1db1bf8b9c.jpg",
+    "cover": "sampul/4636072bd9.jpg",
     "album": "(What's the Story) Morning Glory?",
     "pop": 736664
   },
@@ -314,7 +315,7 @@
     "url": "musik/Hindia - Cincin.mp3",
     "title": "Cincin",
     "artist": "Hindia",
-    "cover": "sampul/bda505d9c2.jpg",
+    "cover": "sampul/119e0c2d54.jpg",
     "album": "Lagipula Hidup Akan Berakhir",
     "pop": 147386
   },
@@ -338,7 +339,7 @@
     "url": "musik/Radiohead - Creep.mp3",
     "title": "Creep",
     "artist": "Radiohead",
-    "cover": "sampul/9f9353c210.jpg",
+    "cover": "sampul/57159e5edf.jpg",
     "album": "Creep - EP",
     "pop": 978547
   },
@@ -362,7 +363,7 @@
     "title": "Cukup",
     "url": "musik/Cukup - Ziva Magnolya ｜ Lirik Lagu.mp3",
     "artist": "Ziva Magnolya",
-    "cover": "sampul/fed78984fb.jpg",
+    "cover": "sampul/0912f83d2c.jpg",
     "album": "",
     "pop": 87463
   },
@@ -427,7 +428,8 @@
     "title": "Die For You (with Ariana Grande) - Remix",
     "artist": "The Weeknd, Ariana Grande",
     "album": "",
-    "pop": 0
+    "pop": 0,
+    "cover": "sampul/fd9719ce77.jpg"
   },
   {
     "url": "/Laguku-Musik/musik/SIENNA SPIRO - Die On This Hill.mp3",
@@ -473,7 +475,7 @@
     "url": "musik/Oasis - Don't Go Away.mp3",
     "title": "Don't Go Away",
     "artist": "Oasis",
-    "cover": "sampul/019c3f8d21.jpg",
+    "cover": "sampul/abe8c1a12e.jpg",
     "album": "Be Here Now",
     "pop": 563059
   },
@@ -481,7 +483,7 @@
     "url": "musik/Oasis - Don't Look Back in Anger.mp3",
     "title": "Don't Look Back in Anger",
     "artist": "Oasis",
-    "cover": "sampul/3ef0f3fdd3.jpg",
+    "cover": "sampul/4636072bd9.jpg",
     "album": "(What's the Story) Morning Glory?",
     "pop": 905159
   },
@@ -802,7 +804,8 @@
     "title": "Innocence",
     "artist": "Hildir Svensson, Six Dior",
     "album": "",
-    "pop": 609569
+    "pop": 609569,
+    "cover": "sampul/bf7d19fcae.jpg"
   },
   {
     "url": "/Laguku-Musik/musik/Ariana Grande - intro (end of the world).mp3",
