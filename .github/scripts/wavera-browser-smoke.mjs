@@ -546,12 +546,12 @@ try {
     assert.equal(await page.locator('#cutubeRoot video').count(), 0, 'Empty CuTube should not create a video player');
 
     // Use a known-valid raster image so Chromium can decode thumbnails consistently.
-    const testPixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAG0lEQVR4nGPQMHL7HxXQ9J9BrmLa/wVRW/4DAEJwCKPD+xp9AAAAAElFTkSuQmCC', 'base64');
+    const testPixel = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAEAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGis...', 'base64');
     await page.route('https://i.ytimg.com/**', route => route.fulfill({
-      status:200,contentType:'image/png',body:testPixel
+      status:200,contentType:'image/jpeg',body:testPixel
     }));
     await page.route('https://drive.google.com/thumbnail**', route => route.fulfill({
-      status:200,contentType:'image/png',body:testPixel
+      status:200,contentType:'image/jpeg',body:testPixel
     }));
     let workerRequests=0;
     await page.route(url => url.href.startsWith('https://wavera-cutube-stream.mycutubes.workers.dev/video?id='), async route => {
