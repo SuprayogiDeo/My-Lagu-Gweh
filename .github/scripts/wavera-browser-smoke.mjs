@@ -878,7 +878,9 @@ try {
       });
       media.currentTime=35;
       await seeked;
+      const paused=new Promise(resolve=>media.addEventListener('pause',resolve,{once:true}));
       media.pause();
+      await paused;
       return JSON.parse(localStorage.getItem('terakhir')||'null');
     });
     assert.equal(savedAudioPosition?.id,'bank:'+fiveTrack.url,'MP3 playback must persist the active song.');
