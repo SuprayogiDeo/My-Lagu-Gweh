@@ -158,9 +158,9 @@ for(let attempt=0;attempt<24;attempt++){
     try{
       const html=await (await fetch('index.html?probe='+Date.now(),{cache:'no-store'})).text();
       const js=await (await fetch('cutube.js?probe='+Date.now(),{cache:'no-store'})).text();
-      const appVersion=html.match(/<script[^>]*src=["']app[.]js[?]v=(\\d+)["']/i)?.[1]||'';
-      const cutubeVersion=html.match(/<script[^>]*src=["']cutube[.]js[?]v=(\\d+)["']/i)?.[1]||'';
-      const cacheVersion=html.match(/<script[^>]*src=["']cutube[.]js[?]v=(\\d+)["']/i)?.[1]||'';
+      const appVersion=html.match(/<script[^>]*src=["']app[.]js[?]v=(\d+)["']/i)?.[1]||'';
+      const cutubeVersion=html.match(/<script[^>]*src=["']cutube[.]js[?]v=(\d+)["']/i)?.[1]||'';
+      const cacheVersion=html.match(/<script[^>]*src=["']cutube[.]js[?]v=(\d+)["']/i)?.[1]||'';
       const sw=await (await fetch('sw.js?probe='+Date.now(),{cache:'no-store'})).text();
       return Boolean(appVersion&&cutubeVersion&&appVersion===cutubeVersion&&cacheVersion
         && sw.includes('wavera-v'+cacheVersion)
