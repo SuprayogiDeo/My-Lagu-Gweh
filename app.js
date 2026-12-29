@@ -95,10 +95,10 @@ async function pulihkan(){
   clearTimeout(tunggu);
   const s=allSongs().find(x=>x.id===cur); if(!s)return;
   await cekCache();
-  if(bisa(s)&&percobaan<2){
+  if((bisa(s)||navigator.onLine)&&percobaan<2){
     percobaan++; posisiUlang=audio.currentTime||posisiUlang;
     audio.load(); audio.play().catch(()=>{});
-  }else lompat();
+  }else if(audio.error||!navigator.onLine||bisa(s))lompat();
 }
 async function load(){
   songs=await req(store('songs').getAll());
@@ -432,8 +432,27 @@ function susun(){
   else order=queue.includes(cur)?[cur,...kocok(queue.filter(i=>i!==cur))]:kocok([...queue]);
 }
 // lagu berikutnya disiapkan di memori supaya pergantian tanpa jeda saat layar mati
-let siap={};
+let siap={}, sedangSiap=false;
+// ∞ Lanjut: antrean diisi dari sekarang (bukan setelah habis), supaya lagu berikutnya
+// terlihat di antrean dan sudah diunduh sebelum layar mati / keluar dari app
+const otomatis=new Set();
+function isiTakHingga(){
+  if(!lanjut||repeat||cur===null||window.cuTubeVideoActive?.())return;
+  const i=order.indexOf(jangkar); if(i<0||order.length-1-i>=5)return;
+  const ada=allSongs().filter(s=>navigator.onLine||bisa(s)).map(s=>s.id), lewat=new Set([...order,...antre]);
+  let calon=ada.filter(x=>!lewat.has(x));
+  if(!calon.length)calon=ada.filter(x=>!order.slice(i).includes(x)&&!antre.includes(x)); // semua sudah lewat: putaran baru
+  if(!calon.length)return;
+  const baru=kocok(calon).slice(0,10);
+  order=[...order.filter(x=>!baru.includes(x)),...baru]; queue=[...new Set([...queue,...baru])];
+  baru.forEach(x=>otomatis.add(x)); ingat();
+  if(pemutar.classList.contains('antrean'))gambarAntre();
+}
 async function pramuat(){
+  if(sedangSiap)return; sedangSiap=true;
+  try{await siapkanBerikut()}finally{sedangSiap=false}
+}
+async function siapkanBerikut(){
   const i=order.indexOf(jangkar), id=antre[0]??order[i+1]??order[0];
   if(repeat===2||id===cur||id===siap.id)return;
   const s=allSongs().find(x=>x.id===id); if(!s?.isBank||!('caches' in window))return;
@@ -588,8 +607,8 @@ function labelUlang(){const b=$('ulang');b.textContent=['Ulang','Ulang semua','U
 $('ulang').onclick=()=>{repeat=(repeat+1)%3;labelUlang();ingat()};
 addEventListener('online',render); addEventListener('offline',render);
 audio.onerror=pulihkan;
-audio.onwaiting=()=>{clearTimeout(tunggu);tunggu=setTimeout(()=>{if(!audio.paused&&(!navigator.onLine||bisa(allSongs().find(x=>x.id===cur))))pulihkan()},8000)};
-audio.onplaying=()=>{clearTimeout(tunggu);pramuat().catch(()=>{})};
+audio.onwaiting=()=>{clearTimeout(tunggu);tunggu=setTimeout(()=>{if(!audio.paused)pulihkan()},!navigator.onLine||bisa(allSongs().find(x=>x.id===cur))?8000:20000)};
+audio.onplaying=()=>{clearTimeout(tunggu);isiTakHingga();pramuat().catch(()=>{})};
 audio.addEventListener('error',()=>catat('error '+audio.error?.code));
 audio.onloadedmetadata=()=>{if(posisiUlang){audio.currentTime=Math.min(posisiUlang,durasiEfektif());posisiUlang=0}};
 audio.onplay=()=>$('play').textContent='⏸\uFE0E';
@@ -621,7 +640,7 @@ audio.ontimeupdate=()=>{
     audio.pause(); audio.currentTime=d; setelahLaguSelesai(true); return;
   }
   if(!geserAktif){$('geser').value=d>0?Math.min(audio.currentTime,d)/d*100:0;$('lewat').textContent=jam(Math.min(audio.currentTime,d))}
-  if(!audio.paused&&Date.now()-terakhirSimpan>3000)ingat();
+  if(!audio.paused&&Date.now()-terakhirSimpan>3000){ingat();pramuat().catch(()=>{})} // coba lagi kalau unduhan lagu berikutnya sempat gagal
   if(!terhitung&&cur!==null&&audio.currentTime>Math.min(30,d/2)){terhitung=true;hitung[cur]=(hitung[cur]||0)+1;tulis('hitung',hitung)}
 };
 audio.ondurationchange=()=>$('total').textContent=jam(durasiEfektif());
@@ -936,7 +955,15 @@ $('tbAntre').onclick=()=>{
 };
 $('kAcak').onclick=()=>{$('acak').click();ingat();gambarAntre()};
 $('kUlang').onclick=()=>{$('ulang').click();gambarAntre()};
-$('kLanjut').onclick=()=>{tulis('lanjut',lanjut=!lanjut);gambarAntre()};
+$('kLanjut').onclick=()=>{
+  tulis('lanjut',lanjut=!lanjut);
+  if(lanjut)isiTakHingga();
+  else{ // ∞ dimatikan: buang lagu tambahan yang belum diputar
+    const i=order.indexOf(jangkar), buang=new Set(order.slice(i+1).filter(x=>otomatis.has(x)));
+    order=order.filter(x=>!buang.has(x)); queue=queue.filter(x=>!buang.has(x)); ingat();
+  }
+  gambarAntre();
+};
 start().catch(()=>$('lagu').textContent='Penyimpanan browser tidak bisa dibuka. Jangan pakai mode samaran.');
 
 // ---- cuplikan 20 detik saat memilih lagu untuk playlist ----
