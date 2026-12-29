@@ -814,9 +814,10 @@ try {
   assert.equal(mediaBankResponse.status,200,'The published song bank must load for media integration tests.');
   const mediaBank=await mediaBankResponse.json();
   const fiveTrack=mediaBank.find(song=>song.title==='505'&&song.artist==='Arctic Monkeys');
+  const externalTrack=mediaBank.find(song=>song.title==='A Sky Full of Stars'&&song.artist==='Coldplay');
   const sesiTrack=mediaBank.find(song=>song.title==='Sesi Potret'&&song.artist==='eńau & Ari Lesmana');
   const yellowTrack=mediaBank.find(song=>song.title==='Yellow'&&song.artist==='Coldplay');
-  assert(fiveTrack&&sesiTrack&&yellowTrack,'Required MP3/LRC integration samples are missing from bank.json.');
+  assert(fiveTrack&&externalTrack&&sesiTrack&&yellowTrack,'Required MP3/LRC integration samples are missing from bank.json.');
 
   const mediaContext=await browser.newContext({
     viewport:{width:1440,height:900},
