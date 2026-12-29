@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=131', { cache: 'no-store' });
+              const res = await fetch('app.js?v=132', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -142,7 +142,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v131'");
+              return res.ok && (await res.text()).includes("const C='wavera-v132'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -836,7 +836,7 @@ try {
     await mediaPage.goto(site+'?media-integration='+Date.now(),{
       waitUntil:'domcontentloaded',timeout:60000
     });
-    await mediaPage.waitForFunction(()=>typeof bankSongs!=='undefined'&&bankSongs.length===233,null,{timeout:30000});
+    await mediaPage.waitForFunction(count=>typeof bankSongs!=='undefined'&&bankSongs.length===count,mediaBank.length,{timeout:30000});
 
     // Also verify the separate Laguku-Musik MP3 asset repository path.
     await mediaPage.evaluate(id=>play(id),'bank:'+externalTrack.url);
