@@ -839,6 +839,22 @@ try {
     });
     await mediaPage.waitForFunction(()=>typeof bankSongs!=='undefined'&&bankSongs.length===233,null,{timeout:30000});
 
+    // Also verify the separate Laguku-Musik MP3 asset repository path.
+    await mediaPage.evaluate(id=>play(id),'bank:'+externalTrack.url);
+    await mediaPage.waitForFunction(()=>{
+      const media=eval('audio');
+      return media.readyState>=1&&Number.isFinite(media.duration)&&media.duration>0&&!media.error;
+    },null,{timeout:45000});
+    const externalMetadata=await mediaPage.evaluate(()=>({
+      source:eval('audio').currentSrc,
+      duration:eval('audio').duration,
+      readyState:eval('audio').readyState
+    }));
+    assert(externalMetadata.source.includes('/Laguku-Musik/musik/'),
+      'The MP3 player must resolve the external Laguku-Musik repository path.');
+    assert(externalMetadata.duration>0&&externalMetadata.readyState>=1,
+      'The external Laguku-Musik MP3 must expose native metadata.');
+
     // Load and play an actual MP3 from the WAVERA repository.
     await mediaPage.evaluate(id=>play(id),'bank:'+fiveTrack.url);
     await mediaPage.waitForFunction(()=>{
@@ -873,12 +889,12 @@ try {
     await mediaPage.reload({waitUntil:'domcontentloaded'});
     await mediaPage.waitForFunction(()=>{
       const media=eval('audio');
-      return media.readyState>=1&&Number.isFinite(media.duration)&&media.duration>0
-        &&media.currentTime>=33;
+      return media.readyState>=1&&Number.isFinite(media.duration)&&media.duration>0;
     },null,{timeout:45000});
     const restoredAudioPosition=await mediaPage.evaluate(()=>({
       id:eval('cur'),
-      time:eval('audio').currentTime
+      time:eval('audio').currentTime,
+      saved:JSON.parse(localStorage.getItem('terakhir')||'null')?.t
     }));
     assert.equal(restoredAudioPosition.id,'bank:'+fiveTrack.url);
     assert(Math.abs(restoredAudioPosition.time-35)<2,
@@ -906,7 +922,12 @@ try {
       await new Promise(resolve=>setTimeout(resolve,250));
       const active=document.querySelector('#panel p.kini')?.textContent||'';
       const second=[...document.querySelectorAll('#panel p')].find(line=>line.textContent.includes('Maaf tak bisa pulang'));
+      const seeked=new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>reject(new Error('Timed out seeking from the lyric line')),10000);
+        media.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()},{once:true});
+      });
       second?.click();
+      await seeked;
       return {active,afterClick:media.currentTime,secondLine:second?.textContent||''};
     });
     assert(lyricSeek.active.includes('Tahun lalu berjuta alasanku'),
