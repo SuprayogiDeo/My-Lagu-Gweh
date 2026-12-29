@@ -19,6 +19,9 @@ async function run(engine,name,video,crossOrigin){
       ...(name==='WebKit iPhone'?{defaultBrowserType:'webkit'}:{})
     });
     const page=await context.newPage();
+    // Media requests must originate from the real WAVERA origin, not about:blank
+    // (which has Origin: null and correctly fails the Worker allowlist).
+    await page.goto(APP+'/My-Lagu-Gweh/',{waitUntil:'domcontentloaded',timeout:60000});
     const network=[];
     const consoleErrors=[];
     page.on('request',async req=>{
@@ -155,9 +158,16 @@ for(let attempt=0;attempt<24;attempt++){
     try{
       const html=await (await fetch('index.html?probe='+Date.now(),{cache:'no-store'})).text();
       const js=await (await fetch('cutube.js?probe='+Date.now(),{cache:'no-store'})).text();
-      return html.includes('cutube.js?v=122')
+      const appVersion=html.match(/<script[^>]*src=["']app[.]js[?]v=(\\d+)["']/i)?.[1]||'';
+      const cutubeVersion=html.match(/<script[^>]*src=["']cutube[.]js[?]v=(\\d+)["']/i)?.[1]||'';
+      const cacheVersion=html.match(/<script[^>]*src=["']cutube[.]js[?]v=(\\d+)["']/i)?.[1]||'';
+      const sw=await (await fetch('sw.js?probe='+Date.now(),{cache:'no-store'})).text();
+      return Boolean(appVersion&&cutubeVersion&&appVersion===cutubeVersion&&cacheVersion
+        && sw.includes('wavera-v'+cacheVersion)
+        && html.includes('cutube.js?v='+cutubeVersion)
         && js.includes('Safari/iOS needs the media element attached')
-        && typeof window.cuTubeSetVideos==='function';
+        && typeof window.cuTubeSetVideos==='function'
+        && typeof window.openCuTubeVideo==='function');
     }catch{return false}
   });
   if(appReady)break;
@@ -202,9 +212,10 @@ assert(appResults.length===2&&appResults.every(x=>x.result.readyState>=1&&!x.res
 await appContext.close();
 await appBrowser.close();
 
+const corsResults=all.filter(x=>x.crossOrigin==='anonymous');
+assert(corsResults.length===4&&corsResults.every(x=>x.result.ready&&x.result.canPlay&&!x.result.error),
+  'CORS-enabled media requests must load when initiated from the published WAVERA origin.');
 const yellow=all.filter(x=>x.video==='Yellow'&&x.browser==='WebKit iPhone');
-if(!yellow.some(x=>x.result.ready&&x.result.canPlay)){
-  console.log('DIAGNOSIS: Yellow did not reach canplay in WebKit. Inspect HTTP range/CORS/network diagnostics above.');
-} else {
-  console.log('WebKit was able to load Yellow through the Cloudflare streaming Worker.');
-}
+assert(yellow.some(x=>x.result.ready&&x.result.canPlay&&!x.result.error),
+  'Yellow must reach canplay in WebKit.');
+console.log('Chromium, WebKit and same-origin CORS media probes passed.');
