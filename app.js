@@ -385,6 +385,7 @@ function render(){
     isi=[baris(ikon('+'),'Buat playlist baru','Beri nama, lalu tambah lagu',()=>buatPlaylist([])),
       baris(ikon('↓'),'Tersimpan offline',allSongs().filter(bisa).length+' lagu',()=>buka('offline')),
       ...lists.map(p=>{const li=baris(kolase(cariLagu(p.ids),p.foto),p.name,p.ids.length+' lagu',()=>buka(p.id));li.dataset.k=p.id;li.append(btn('⋮','Menu '+p.name,()=>menuPlaylist(p.id),'titik'));return li})];
+    const baru=cariLagu(riwayat.slice(0,10)); if(baru.length)isi.push(rak('Baru diputar',baru));
   }else{
     const items=shown(); $('acakSemua').hidden=!items.length;
     isi=items.map(s=>{
@@ -416,6 +417,8 @@ function render(){
       li.append(elemen('h2','','Disarankan'),...saran.map(s=>barisPilih(s,l.id))); isi.push(li);
     }
   }
+  $('lagu').classList.toggle('pl-grid',daftar);
+  $('lagu').classList.toggle('dl-lagu',['','favorit','offline'].includes(view));
   pasang($('lagu'),isi);
   tandaiSorot();
   pasangPanah();

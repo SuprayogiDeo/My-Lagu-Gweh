@@ -411,3 +411,35 @@ nav .nav-icon{display:block;width:26px;height:26px;flex:none}
   #lagu .panah button:hover{background:rgba(255,255,255,.18)}
   #lagu .panah button:disabled{opacity:.3;cursor:default}
 }
+
+/* Playlist: kartu, bukan baris panjang */
+#lagu.pl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+#lagu.pl-grid>li:not(.bagian){position:relative;display:block;min-width:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.07);border-radius:16px;background:#141a2c;overflow:hidden}
+#lagu.pl-grid>li:not(.bagian)>:is(.sampul,.kolase){display:grid;width:100%;height:auto;aspect-ratio:1.6;margin:0;border-radius:0;font-size:2rem;overflow:hidden}
+#lagu.pl-grid>li:not(.bagian)>.sampul{place-items:center}
+#lagu.pl-grid>li:not(.bagian)>.kolase{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+#lagu.pl-grid>li:not(.bagian)>.kolase.satu{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+#lagu.pl-grid>li:not(.bagian)>.kolase .sampul{width:100%;height:100%;border-radius:0}
+#lagu.pl-grid>li>.judul{display:block;width:100%;padding:10px 12px 12px;text-align:left}
+#lagu.pl-grid>li>.judul :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lagu.pl-grid>li>.titik{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border-radius:18px;background:rgba(0,0,0,.55)}
+#lagu.pl-grid>li.bagian{grid-column:1/-1;min-width:0;margin-top:10px}
+/* Favorit & Tersimpan offline: kepala ringkas menyamping */
+#lagu.dl-lagu>li.kepala{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;margin:0 0 6px;padding:8px 0;text-align:left}
+#lagu.dl-lagu>li.kepala>:is(.kolase,.sampul){flex:0 0 112px;width:112px;height:112px;margin:0}
+@media(min-width:900px){
+  #lagu.pl-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  #lagu.dl-lagu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-content:start}
+  #lagu.dl-lagu>li{min-width:0}
+  #lagu.dl-lagu>li.bagian{grid-column:1/-1}
+  /* halaman artis & album memakai lebar layar */
+  .jhal .jisi{max-width:1080px}
+  .jartis .jhero{border-radius:0 0 24px 24px;max-height:380px}
+  .jartis .jdaftar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-content:start}
+  .jartis .jdaftar>li{min-width:0}
+  .jalbum .jisi{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:32px;align-content:start}
+  .jalbum .jisi>*{grid-column:1;min-width:0}
+  .jalbum .jisi>.jatas{grid-column:1/-1;grid-row:1}
+  .jalbum .jisi>.jsampul{width:100%;margin-inline:0}
+  .jalbum .jisi>.jdaftar{grid-column:2;grid-row:2/span 5;margin-top:0;align-self:start}
+}
