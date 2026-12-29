@@ -253,15 +253,63 @@ function rak(nama,songs){
   }
   return li;
 }
+// kartu besar, petak cepat, peringkat, artis: isi beranda dibuat padat tanpa data tambahan
+function tombolLagu(kelas,s,ids,nama,...isi){
+  const b=btn('','Putar '+s.title,()=>putar(ids,s.id,nama),kelas);
+  b.oncontextmenu=e=>{e.preventDefault();menu(s)};
+  b.append(...isi); return b;
+}
+const teksLagu=s=>{const t=elemen('span','teks');t.append(elemen('b','',s.title),elemen('small','',s.artist||'Lagu dari HP'));return t};
+function kartuSorot(s,ids,label){
+  const li=elemen('li','bagian sorot'), latar=elemen('span','latar');
+  if(s.cover){const i=new Image();i.src=s.cover;i.alt='';i.onerror=()=>i.remove();latar.append(i)}
+  const t=teksLagu(s);t.prepend(elemen('em','',label));
+  li.dataset.k=s.id+label;
+  li.append(latar,tombolLagu('utama',s,ids,label,sampul(s),t,elemen('span','mainkan','▶\uFE0E')));
+  return li;
+}
+function petak(nama,songs){
+  const li=elemen('li','bagian'), g=elemen('div','petak'), ids=songs.map(s=>s.id);
+  for(const s of songs)g.append(tombolLagu('ubin',s,ids,nama,sampul(s),teksLagu(s)));
+  li.dataset.k=ids.join(); li.append(elemen('h2','',nama),g); return li;
+}
+function peringkat(nama,songs){
+  const li=elemen('li','bagian'), g=elemen('div','geser peringkat'), ids=songs.map(s=>s.id);
+  songs.forEach((s,i)=>g.append(tombolLagu('urut',s,ids,nama,sampul(s),elemen('i','',String(i+1)),teksLagu(s))));
+  li.dataset.k=ids.join(); li.append(elemen('h2','',nama),g); return li;
+}
+function rakArtis(semua){
+  const peta=new Map();
+  for(const s of semua){const a=(s.artist||'').split(',')[0].trim();if(a)(peta.get(a)||peta.set(a,[]).get(a)).push(s)}
+  const atas=[...peta].filter(x=>x[1].length>1).sort((x,y)=>y[1].length-x[1].length).slice(0,12);
+  if(!atas.length)return null;
+  const li=elemen('li','bagian'), g=elemen('div','geser artis-geser');
+  for(const [a,l] of atas){
+    const b=btn('','Putar lagu '+a,()=>putar(l.map(x=>x.id),l[0].id,a),'artis-bulat');
+    b.append(sampul(l.find(x=>x.cover)||l[0]),elemen('b','',a),elemen('small','',l.length+' lagu')); g.append(b);
+  }
+  li.dataset.k=atas.map(x=>x[0]+x[1].length).join(); li.append(elemen('h2','','Artis di koleksimu'),g); return li;
+}
+// acak yang tetap sama sepanjang hari supaya beranda tidak berubah tiap digambar ulang
+function acakHarian(daftar){
+  const hari=new Date().toDateString();
+  const nilai=s=>[...hari+s.id].reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))|0,7);
+  return [...daftar].sort((a,b)=>nilai(a)-nilai(b));
+}
 function beranda(){
-  const baru=cariLagu(riwayat).slice(0,10);
-  const sering=cariLagu(Object.keys(hitung).map(k=>k.startsWith('bank:')?k:+k).sort((x,y)=>hitung[y]-hitung[x])).slice(0,10);
-  const fav=cariLagu([...favorit]).slice(0,10);
-  const out=[];
-  if(baru.length)out.push(rak('Baru diputar',baru));
-  if(sering.length)out.push(rak('Sering diputar',sering));
+  const semua=allSongs();
+  if(!semua.length)return [];
+  const baru=cariLagu(riwayat).slice(0,7);
+  const sering=cariLagu(Object.keys(hitung).map(k=>k.startsWith('bank:')?k:+k).sort((x,y)=>hitung[y]-hitung[x])).slice(0,12);
+  const fav=cariLagu([...favorit]).slice(0,12);
+  const pilihan=acakHarian(semua.filter(s=>!hitung[s.id]));
+  const utama=baru[0]||pilihan[0]||semua[0];
+  const out=[kartuSorot(utama,(baru.length?baru:pilihan).map(s=>s.id),baru.length?'Lanjutkan mendengarkan':'Pilihan hari ini')];
+  if(baru.length>1)out.push(petak('Baru diputar',baru.slice(1,7)));
+  if(sering.length)out.push(peringkat('Sering diputar',sering));
   if(fav.length)out.push(rak('Favorit Anda',fav));
-  if(!out.length&&allSongs().length)out.push(rak('Mulai dengarkan',allSongs().slice(0,10)));
+  if(pilihan.length)out.push(rak('Coba dengarkan',pilihan.slice(0,12)));
+  const artis=rakArtis(semua); if(artis)out.push(artis);
   return out;
 }
 function pasang(ul,isi){

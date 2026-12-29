@@ -589,3 +589,27 @@ body.cu-active .cu-side-item[data-key="queue"] .cu-side-icon{color:#9ec8b7}
 @media(prefers-reduced-motion:reduce){body.cu-active .cu-card-action{transition:none!important}}
 
 body.cu-active .cu-library-shortcuts[hidden]{display:none!important}
+
+/* ===== CuTube: feed seperti YouTube, tanpa judul halaman dan kartu pajangan ===== */
+body.cu-active .cu-page-heading{display:none}
+body.cu-active .cu-main>.cu-chips{margin:0 0 12px;padding:0;border:0}
+body.cu-active .cu-featured{margin:0 0 16px}
+body.cu-active .cu-feature-layout{display:block;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+body.cu-active .cu-featured-media{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden}
+body.cu-active .cu-feature-info{display:block;min-height:0;padding:10px 2px 0;background:none}
+body.cu-active .cu-feature-info>:not(.cu-feature-title):not(.cu-feature-artist){display:none}
+body.cu-active .cu-feature-title{margin:0 0 3px!important;font-family:Inter,system-ui,sans-serif!important;font-size:15px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:0!important}
+body.cu-active .cu-feature-artist{margin:0;font-size:12px;opacity:.65}
+body.cu-active .cu-library-shortcuts{margin:0 0 16px}
+body.cu-active .cu-grid>.cu-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;column-gap:8px}
+body.cu-active .cu-grid>.cu-card>.cu-thumb{grid-column:1/-1}
+body.cu-active .cu-grid>.cu-card>.cu-card-actions{align-self:start;margin:8px 0 0;gap:0}
+body.cu-active .cu-card-title{font-size:14px;line-height:1.35}
+body.cu-active .cu-card-artist{font-size:12px}
+@media(max-width:899px){
+  body.cu-active .cu-grid{gap:18px}
+  body.cu-active .cu-featured-media,body.cu-active .cu-grid>.cu-card>.cu-thumb{width:calc(100% + 28px)!important;max-width:none!important;margin-left:-14px!important;margin-right:-14px!important;border-radius:0!important}
+  body.cu-active .cu-feature-info{padding-inline:0}
+}
+body.cu-active .cu-featured>.cu-cahaya{display:none}
+@media(min-width:900px){body.cu-active .cu-featured{max-width:720px}}
