@@ -29,6 +29,7 @@ async function start(){
       bankSongs=data.map((item,idx)=>({id:'bank:'+item.url,title:item.title,url:item.url,artist:item.artist,album:item.album,pop:item.pop,cover:item.cover,gdrive_id:item.gdrive_id||null,video_duration:Number(item.video_duration)||0,isBank:true}));
     }
   }catch{}
+  window.gabungFavorit?.();
   await cekCache().catch(()=>{});
   await load();
   if(!cur)lanjutkan();

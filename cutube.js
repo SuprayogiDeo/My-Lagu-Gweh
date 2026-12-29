@@ -14,6 +14,7 @@
       const r=await fetch('video.json',{cache:'no-cache'});
       if(!r.ok)return;
       pakaiDaftar(await r.json());
+      gabungFavorit();
       if(typeof view!=='undefined'&&view==='cutube'&&!selected)renderCuTube();
     }catch{}
   }
@@ -124,11 +125,41 @@
     try{localStorage.setItem(key,JSON.stringify([...new Set(ids.map(String))]))}catch{}
   };
   const songKey=song=>String(song?.id??song?.gdrive_id??'');
-  const isFavorite=song=>readStoredIds(FAVORITES_KEY).includes(songKey(song));
+  // Favorit bersama: video yang punya pasangan lagu memakai daftar favorit Musik ('favorit').
+  // Video tanpa pasangan tetap memakai daftar CuTube. Daftar lama tidak dihapus (cadangan).
+  const kunci=x=>[x?.artist,x?.title].map(t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')).join('|');
+  let petaLagu=null,ukuranPeta=0;
+  function idLagu(video){
+    if(typeof bankSongs==='undefined'||!bankSongs.length)return null;
+    if(!petaLagu||ukuranPeta!==bankSongs.length){
+      petaLagu=new Map();ukuranPeta=bankSongs.length;
+      for(const s of bankSongs){const k=kunci(s);petaLagu.set(k,petaLagu.has(k)?null:s.id)} // kembar = jangan digabung
+    }
+    return petaLagu.get(kunci(video))||null;
+  }
+  const GABUNG_KEY='wavera-fav-gabung-v1';
+  function gabungFavorit(){
+    try{
+      if(localStorage.getItem(GABUNG_KEY)||!daftarVideo.length||typeof bankSongs==='undefined'||!bankSongs.length)return;
+      const lama=new Set(readStoredIds(FAVORITES_KEY));
+      for(const v of daftarVideo){const id=lama.has(songKey(v))&&idLagu(v);if(id)favorit.add(id)}
+      localStorage.setItem('favorit',JSON.stringify([...favorit]));
+      localStorage.setItem(GABUNG_KEY,'1');
+    }catch{}
+  }
+  window.gabungFavorit=gabungFavorit;
+  const isFavorite=song=>{const id=idLagu(song);return id?favorit.has(id):readStoredIds(FAVORITES_KEY).includes(songKey(song))};
   const isWatchLater=song=>readStoredIds(LATER_KEY).includes(songKey(song));
   const queueIds=()=>readStoredIds(QUEUE_KEY);
   function toggleStoredSong(key,song){
     const id=songKey(song);if(!id)return false;
+    const lagu=key===FAVORITES_KEY&&idLagu(song);
+    if(lagu){
+      const ada=favorit.has(lagu);
+      ada?favorit.delete(lagu):favorit.add(lagu);
+      try{localStorage.setItem('favorit',JSON.stringify([...favorit]))}catch{}
+      return !ada;
+    }
     const ids=readStoredIds(key);
     const exists=ids.includes(id);
     writeStoredIds(key,exists?ids.filter(value=>value!==id):[id,...ids]);
