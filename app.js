@@ -466,7 +466,7 @@ function ingat(){
 }
 function lanjutkan(){
   const x=baca('terakhir'), s=x&&allSongs().find(v=>v.id===x.id); if(!s)return;
-  ({queue,order,shuffle}=x); repeat=+x.repeat===1&&x.repeat!==true?1:x.repeat?2:0; antre=x.antre||[]; jangkar=x.jangkar??x.id; sumber=x.sumber??null; cur=x.id; posisiUlang=0;
+  ({queue,order,shuffle}=x); repeat=+x.repeat===1&&x.repeat!==true?1:x.repeat?2:0; antre=x.antre||[]; jangkar=x.jangkar??x.id; sumber=x.sumber??null; cur=x.id; posisiUlang=Math.max(0,Number(x.t)||0);
   $('acak').classList.toggle('on',shuffle); labelUlang();
   muat(s); render();
 }
