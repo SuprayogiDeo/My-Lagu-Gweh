@@ -811,6 +811,158 @@ try {
     await context.close();
   }
 
+  // Real MP3, saved-position restore, repository LRC timing, and playlist CRUD.
+  const mediaBankResponse=await fetch(site+'bank.json?media-e2e='+Date.now(),{cache:'no-store'});
+  assert.equal(mediaBankResponse.status,200,'The published song bank must load for media integration tests.');
+  const mediaBank=await mediaBankResponse.json();
+  const fiveTrack=mediaBank.find(song=>song.title==='505'&&song.artist==='Arctic Monkeys');
+  const sesiTrack=mediaBank.find(song=>song.title==='Sesi Potret'&&song.artist==='eńau & Ari Lesmana');
+  const yellowTrack=mediaBank.find(song=>song.title==='Yellow'&&song.artist==='Coldplay');
+  assert(fiveTrack&&sesiTrack&&yellowTrack,'Required MP3/LRC integration samples are missing from bank.json.');
+
+  const mediaContext=await browser.newContext({
+    viewport:{width:1440,height:900},
+    serviceWorkers:'block',
+    reducedMotion:'reduce'
+  });
+  const mediaPage=await mediaContext.newPage();
+  const mediaPageErrors=[];
+  mediaPage.on('pageerror',error=>mediaPageErrors.push(error.message));
+  // Avoid the app's background duration scan; the real <audio> metadata is still tested.
+  const cachedDurations=Object.fromEntries(mediaBank.map(song=>['bank:'+song.url,999]));
+  await mediaContext.addInitScript(durations=>{
+    localStorage.setItem('durasi',JSON.stringify(durations));
+  },cachedDurations);
+  try{
+    await mediaPage.goto(site+'?media-integration='+Date.now(),{
+      waitUntil:'domcontentloaded',timeout:60000
+    });
+    await mediaPage.waitForFunction(()=>typeof bankSongs!=='undefined'&&bankSongs.length===233,null,{timeout:30000});
+
+    // Load and play an actual MP3 from the WAVERA repository.
+    await mediaPage.evaluate(id=>play(id),'bank:'+fiveTrack.url);
+    await mediaPage.waitForFunction(()=>{
+      const media=eval('audio');
+      return media.readyState>=1&&Number.isFinite(media.duration)&&media.duration>0&&!media.error;
+    },null,{timeout:45000});
+    const fiveMetadata=await mediaPage.evaluate(()=>{
+      const media=eval('audio');
+      return {source:media.currentSrc,duration:media.duration,readyState:media.readyState};
+    });
+    assert(fiveMetadata.source.includes('musik/Arctic%20Monkeys%20-%20505.mp3')
+      ||fiveMetadata.source.includes('musik/Arctic Monkeys - 505.mp3'),
+      'The MP3 player must load the real 505 audio file.');
+    assert(fiveMetadata.duration>0&&fiveMetadata.readyState>=1,'The real 505 MP3 must expose native metadata.');
+
+    const savedAudioPosition=await mediaPage.evaluate(async()=>{
+      const media=eval('audio');
+      await media.play();
+      const seeked=new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>reject(new Error('Timed out seeking the MP3')),15000);
+        media.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()},{once:true});
+      });
+      media.currentTime=35;
+      await seeked;
+      media.pause();
+      return JSON.parse(localStorage.getItem('terakhir')||'null');
+    });
+    assert.equal(savedAudioPosition?.id,'bank:'+fiveTrack.url,'MP3 playback must persist the active song.');
+    assert(Math.abs(savedAudioPosition.t-35)<1,'MP3 playback must persist its actual playback position.');
+
+    // A hard reload must restore the saved MP3 position, not restart from zero.
+    await mediaPage.reload({waitUntil:'domcontentloaded'});
+    await mediaPage.waitForFunction(()=>{
+      const media=eval('audio');
+      return media.readyState>=1&&Number.isFinite(media.duration)&&media.duration>0
+        &&media.currentTime>=33;
+    },null,{timeout:45000});
+    const restoredAudioPosition=await mediaPage.evaluate(()=>({
+      id:eval('cur'),
+      time:eval('audio').currentTime
+    }));
+    assert.equal(restoredAudioPosition.id,'bank:'+fiveTrack.url);
+    assert(Math.abs(restoredAudioPosition.time-35)<2,
+      'WAVERA must resume the MP3 near its saved position after reopening.');
+
+    // Load Sesi Potret and confirm repository LRC timestamps actually control seeking.
+    await mediaPage.evaluate(id=>play(id),'bank:'+sesiTrack.url);
+    await mediaPage.waitForFunction(()=>{
+      const media=eval('audio');
+      return media.readyState>=1&&Number.isFinite(media.duration)&&media.duration>0;
+    },null,{timeout:45000});
+    await mediaPage.evaluate(()=>eval('bukaPemutar')());
+    await mediaPage.waitForFunction(()=>document.querySelector('footer')?.classList.contains('penuh'));
+    await mediaPage.locator('#tbLirik').click();
+    await mediaPage.waitForFunction(()=>document.querySelectorAll('#panel p').length>=20,null,{timeout:15000});
+    const lyricSeek=await mediaPage.evaluate(async()=>{
+      const media=eval('audio');
+      const target=41;
+      const seeked=new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>reject(new Error('Timed out seeking the lyric sample')),15000);
+        media.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()},{once:true});
+      });
+      media.currentTime=target;
+      await seeked;
+      await new Promise(resolve=>setTimeout(resolve,250));
+      const active=document.querySelector('#panel p.kini')?.textContent||'';
+      const second=[...document.querySelectorAll('#panel p')].find(line=>line.textContent.includes('Maaf tak bisa pulang'));
+      second?.click();
+      return {active,afterClick:media.currentTime,secondLine:second?.textContent||''};
+    });
+    assert(lyricSeek.active.includes('Tahun lalu berjuta alasanku'),
+      'The timestamped Sesi Potret lyrics must highlight the line active at 41 seconds.');
+    assert(lyricSeek.secondLine.includes('Maaf tak bisa pulang'),
+      'The next timestamped Sesi Potret lyric line must be present.');
+    assert(Math.abs(lyricSeek.afterClick-46.21)<1,
+      'Clicking a synchronized lyric line must seek the MP3 to its timestamp.');
+
+    // Create a playlist, add a second song, then remove it again.
+    await mediaPage.evaluate(()=>{
+      document.querySelector('footer')?.classList.remove('penuh','lirik','antrean');
+      buka('playlist');
+    });
+    await mediaPage.waitForFunction(()=>document.querySelector('#judulTab')?.textContent==='Playlist');
+    const playlistName='WAVERA QA '+Date.now();
+    await mediaPage.evaluate(id=>buatPlaylist([id]),'bank:'+fiveTrack.url);
+    await mediaPage.locator('#menu input[aria-label="Nama playlist"]').fill(playlistName);
+    await mediaPage.locator('#menu button').filter({hasText:'Buat'}).click();
+    await mediaPage.waitForFunction(name=>document.querySelector('#judulTab')?.textContent===name,playlistName);
+    const initialPlaylist=await mediaPage.evaluate(()=>({
+      count:current()?.ids.length||0,
+      has505:current()?.ids.includes('bank:'+bankSongs.find(s=>s.title==='505'&&s.artist==='Arctic Monkeys')?.url)
+    }));
+    assert.equal(initialPlaylist.count,1,'A new playlist must retain its initial song.');
+    assert.equal(initialPlaylist.has505,true,'A new playlist must retain the selected 505 track.');
+
+    await mediaPage.evaluate(()=>pilihLagu(current()));
+    await mediaPage.locator('#menu input[placeholder="Cari lagu atau artis"]').fill('Yellow');
+    const yellowRow=mediaPage.locator('#menu .pilih').filter({hasText:'Yellow'}).filter({hasText:'Coldplay'});
+    await yellowRow.locator('button').click();
+    await mediaPage.waitForFunction(url=>current()?.ids.includes('bank:'+url),yellowTrack.url);
+    await yellowRow.locator('button').click();
+    await mediaPage.waitForFunction(url=>!current()?.ids.includes('bank:'+url),yellowTrack.url);
+    const playlistAfterToggle=await mediaPage.evaluate(()=>current()?.ids.length||0);
+    assert.equal(playlistAfterToggle,1,'Playlist add/remove controls must persist changes.');
+    await mediaPage.locator('#menu button').filter({hasText:'Selesai'}).click();
+
+    // MP3 favorites remain functional in the music library.
+    const favoriteResult=await mediaPage.evaluate(id=>{
+      suka(id);
+      const added=JSON.parse(localStorage.getItem('favorit')||'[]').includes(id);
+      suka(id);
+      const removed=!JSON.parse(localStorage.getItem('favorit')||'[]').includes(id);
+      return {added,removed};
+    },'bank:'+fiveTrack.url);
+    assert.deepEqual(favoriteResult,{added:true,removed:true},
+      'MP3 favorites must be addable and removable from the shared music player.');
+
+    assert.deepEqual(mediaPageErrors,[],
+      'MP3/LRC/playlist integration raised browser errors: '+mediaPageErrors.join(' | '));
+    console.log('WAVERA MP3 resume, synchronized lyrics, playlist CRUD and favorite integration passed.');
+  }finally{
+    await mediaContext.close();
+  }
+
   // End-to-end test against the deployed Cloudflare Worker and two real Drive MP4 files.
   const liveContext = await browser.newContext({
     viewport: { width: 1440, height: 900 },
