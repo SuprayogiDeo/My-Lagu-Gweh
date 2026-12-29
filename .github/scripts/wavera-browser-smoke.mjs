@@ -922,12 +922,12 @@ try {
       await new Promise(resolve=>setTimeout(resolve,250));
       const active=document.querySelector('#panel p.kini')?.textContent||'';
       const second=[...document.querySelectorAll('#panel p')].find(line=>line.textContent.includes('Maaf tak bisa pulang'));
-      const seeked=new Promise((resolve,reject)=>{
+      const lineSeeked=new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>reject(new Error('Timed out seeking from the lyric line')),10000);
         media.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()},{once:true});
       });
       second?.click();
-      await seeked;
+      await lineSeeked;
       return {active,afterClick:media.currentTime,secondLine:second?.textContent||''};
     });
     assert(lyricSeek.active.includes('Tahun lalu berjuta alasanku'),
