@@ -33,16 +33,18 @@ function gambar(){
   // lengkung mengecil pelan menuju puncak, tidak melurus mendadak
   const bulat=antara(30,36,p)*batas((1-p)/.25);
   pemutar.style.clipPath=`inset(${atas}px ${(1-p)*(r.right-rm.right)}px ${(1-p)*(r.bottom-rm.bottom)}px ${(1-p)*(rm.left-r.left)}px round ${bulat}px)`;
+  const q=Math.max(0,Math.min(1.08,l.p));
   const x=antara(cm.left+cm.width/2,cb.left+cb.width/2,p), y=r.top+atas+antara(cm.top+cm.height/2-rm.top,cb.top+cb.height/2-r.top,p);
   l.b.style.translate=`${x-(cb.left+cb.width/2)}px ${y-(cb.top+cb.height/2)}px`;
-  l.b.style.scale=antara(cm.width/cb.width,1,p);
+  l.b.style.scale=antara(cm.width/cb.width,1,q);
   for(const n of l.isi){n.style.translate=`0 ${atas}px`;n.style.opacity=batas((p-.35)/.55)}
   l.bayang.style.translate=`0 ${atas-l.jarak+l.geserAwal}px`; l.bayang.style.opacity=1-batas(p*6);
 }
 // geser = perpindahan jari sejak mulai (positif ke bawah)
 function tarik(geser){
   const l=lembarTurun;
-  l.p=batas(l.p0-geser/l.jarak); gambar();
+  const p=l.p0-geser/l.jarak;
+  l.p=p>1?1+Math.min(.6,p-1)*.12:Math.max(0,p); gambar(); // lewat puncak terasa lentur
 }
 // pegas; v = kecepatan awal dalam p per detik
 function jalankan(buka,v=0){
@@ -64,7 +66,7 @@ function jalankan(buka,v=0){
   l.v=v; let lalu=performance.now();
   const detak=w=>{
     const dt=Math.max(0,Math.min(.032,(w-lalu)/1000)); lalu=w;
-    for(let i=0;i<4;i++){l.v+=(260*(tuju-l.p)-32*l.v)*dt/4;l.p+=l.v*dt/4}
+    for(let i=0;i<4;i++){l.v+=(260*(tuju-l.p)-(buka?27:32)*l.v)*dt/4;l.p+=l.v*dt/4}
     if(Math.abs(tuju-l.p)<.002&&Math.abs(l.v)<.02)return l.beres();
     gambar(); l.raf=requestAnimationFrame(detak);
   };
@@ -92,6 +94,12 @@ const AMBANG_GESER=10, DOMINASI_GESER=1.18;
 const bagianGeser=()=>pemutar.classList.contains('penuh')?[$('besar')]:[$('besar'),pemutar.querySelector('.info')];
 pemutar.addEventListener('pointerdown',e=>{
   barusanGeser=false;
+  if(lembarTurun&&lembarTurun.raf&&e.isPrimary&&!g&&!e.target.closest('button,input')){
+    const l=lembarTurun; cancelAnimationFrame(l.raf); clearTimeout(l.jaga); l.raf=0; l.p0=l.p;
+    g={id:e.pointerId,x:e.clientX,y:e.clientY,y0:e.clientY,lastX:e.clientX,lastY:e.clientY,penuh:true,arah:'y',jejak:[e]};
+    barusanGeser=true; try{pemutar.setPointerCapture(e.pointerId)}catch{}
+    return;
+  }
   const penuh=pemutar.classList.contains('penuh');
   const kontrol=penuh
     ?'button:not(#tutup),input,textarea,select,a,[data-no-player-swipe],#daftarAntre'+(pemutar.classList.contains('lirik')?',#panel':'')
@@ -211,3 +219,9 @@ lembar.addEventListener('touchend',lepasLembar);
 lembar.addEventListener('touchcancel',lepasLembar);
 // isi layar berganti (langkah playlist) dengan pudar halus
 new MutationObserver(()=>{if(lembar.open&&!hemat()&&lembar.className==='layar')for(const e of lembar.children)e.animate([{opacity:0},{opacity:1}],220)}).observe(lembar,{childList:true});
+
+// ganti lagu: sampul baru muncul lembut, tidak berkedip
+audio.addEventListener('loadstart',()=>{
+  if(hemat()||lembarTurun||!pemutar.classList.contains('penuh'))return;
+  $('besar').animate([{opacity:.3,scale:.94},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
+});

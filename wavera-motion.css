@@ -182,3 +182,11 @@ footer.penuh #volume{
 @media(prefers-reduced-motion:reduce){
   #play.memuat::before{animation:none!important}
 }
+
+/* Pemutar: sampul mengembang/mengecil lentur saat putar/jeda, tombol terasa ditekan */
+@media(prefers-reduced-motion:no-preference){
+  footer.penuh #besar{transition:transform .55s cubic-bezier(.34,1.45,.5,1),box-shadow .4s ease}
+  footer.penuh.main #besar{box-shadow:0 22px 55px #000a}
+  footer button{transition:scale .3s cubic-bezier(.34,1.6,.5,1),background-color .2s,color .2s,opacity .2s}
+  footer button:active{scale:.86;transition-duration:.08s}
+}

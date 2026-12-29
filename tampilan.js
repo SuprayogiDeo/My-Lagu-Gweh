@@ -121,13 +121,24 @@ function halus(jenis,ubah){
     akar.classList.remove(jenis);sedangPindah=false;
     prosesAntreanHalus();
   };
+  // sampul yang disembunyikan (antrean) mengecil ke pojok, tidak hilang begitu saja
+  const hantu=a=>{
+    const img=$('besar').querySelector('img'); if(!img)return;
+    const h=img.cloneNode(); h.alt=''; h.setAttribute('aria-hidden','true');
+    Object.assign(h.style,{position:'fixed',left:a.x+'px',top:a.y+'px',width:a.width+'px',height:a.height+'px',objectFit:'cover',borderRadius:'12px',zIndex:9,pointerEvents:'none'});
+    document.body.append(h);
+    h.animate([{translate:'0 0',scale:1,opacity:1},{translate:`${24-a.x-a.width/2}px ${70-a.y-a.height/2}px`,scale:.16,opacity:0}],{duration:420,easing:LENTUR,fill:'forwards'});
+    setTimeout(()=>h.remove(),450);
+  };
   const ganti=()=>{
     const awal=bagian().map(e=>e.getBoundingClientRect());
     akar.classList.add(jenis); ubah();
     for(const e of [...panelBesar,$('besar'),pemutar.querySelector('.info')])e.getAnimations().forEach(a=>a.cancel());
     bagian().forEach((e,i)=>{
       const a=awal[i], b=e.getBoundingClientRect(), opsi={duration:520,easing:LENTUR};
+      if(!i&&a.width&&!b.width)return void hantu(a);
       if(!b.width||!b.height)return;
+      if(!i&&!a.width)return void e.animate([{translate:`${24-b.x-b.width/2}px ${70-b.y-b.height/2}px`,scale:.16,opacity:0},{translate:'0 0',scale:1,opacity:1}],opsi);
       if(!a.width||!a.height)return void e.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
       // sampul ikut membesar/mengecil; teks dan tombol hanya digeser supaya tidak gepeng
       if(!i)e.animate([{translate:`${a.x+a.width/2-b.x-b.width/2}px ${a.y+a.height/2-b.y-b.height/2}px`,scale:a.width/b.width},{translate:'0 0',scale:1}],opsi);
@@ -140,9 +151,9 @@ function halus(jenis,ubah){
   };
   sedangPindah=true;
   // isi lama (lirik/antrean) memudar singkat dulu, tidak hilang mendadak
-  const lama=panelBesar.filter(e=>e.offsetHeight).map(e=>e.animate([{opacity:1},{opacity:0}],{duration:110,fill:'forwards'}));
+  const lama=panelBesar.filter(e=>e.offsetHeight).map(e=>e.animate([{opacity:1},{opacity:0}],{duration:80,fill:'forwards'}));
   if(!lama.length)return ganti();
-  setTimeout(()=>{lama.forEach(a=>a.cancel());ganti()},110);
+  setTimeout(()=>{lama.forEach(a=>a.cancel());ganti()},80);
 }
 for(const id of ['tbLirik','tbAntre']){
   const lama=$(id).onclick;
