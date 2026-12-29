@@ -20,6 +20,9 @@ REMOTES = ("gdrive1", "gdrive2", "gdrive3")
 FOLDER_DRIVE = "Video_Laguku"
 BATAS_MINIMUM_BEBAS = 1024 ** 3  # 1 GiB
 FORMAT_VIDEO = (
+    # H.264 (avc1) dulu supaya iPhone lama bisa memutar; sisanya cadangan
+    "bestvideo[height<=720][vcodec^=avc1]+bestaudio[ext=m4a]/"
+    "best[height<=720][vcodec^=avc1][ext=mp4]/"
     "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/"
     "best[height<=720][ext=mp4]"
 )

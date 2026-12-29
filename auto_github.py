@@ -51,7 +51,8 @@ def unduh_video(query, nama_aman, rel_mp3):
     os.makedirs(FOLDER_VIDEO_LAGU, exist_ok=True)
     mp4 = os.path.join(FOLDER_VIDEO_LAGU, nama_aman + ".mp4")
     opsi = {
-        "format": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]",
+        # H.264 (avc1) dulu supaya iPhone lama bisa memutar; AV1/VP9 hanya cadangan
+        "format": "bestvideo[height<=720][vcodec^=avc1]+bestaudio[ext=m4a]/best[height<=720][vcodec^=avc1][ext=mp4]/bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]",
         "merge_output_format": "mp4",
         "default_search": "ytsearch1",
         "noplaylist": True,
