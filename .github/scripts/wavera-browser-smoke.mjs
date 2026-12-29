@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=127', { cache: 'no-store' });
+              const res = await fetch('app.js?v=128', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -142,7 +142,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v127'");
+              return res.ok && (await res.text()).includes("const C='wavera-v128'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -669,7 +669,7 @@ try {
     assert(Math.abs((navCss.viewportHeight-navCss.bottom)-navCss.bottomOffset) <= 3, 'CuTube navigation should align with the browser safe-area bottom inset');
     if (viewport.width >= 900) {
       assert.equal(navCss.direction, 'row', 'Desktop CuTube navigation should match the bottom tab bar');
-      assert(navCss.left <= 12 && navCss.viewportWidth-navCss.right <= 12, 'Desktop bottom tabs should span the viewport width');
+      assert(Math.abs(navCss.left-(navCss.viewportWidth-navCss.right)) <= 24 && navCss.right-navCss.left <= 340, 'Desktop bottom tabs should be a small centered pill');
     }
     await page.locator('#cutubeRoot .cu-featured-media').click();
     await page.locator('#cutubeRoot .cu-watch-page').waitFor({state:'visible'});
