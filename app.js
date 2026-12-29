@@ -264,10 +264,20 @@ function kartuSorot(s,ids,label){
   const li=elemen('li','bagian sorot'), latar=elemen('span','latar');
   if(s.cover){const i=new Image();i.src=s.cover;i.alt='';i.onerror=()=>i.remove();latar.append(i)}
   const t=teksLagu(s);t.prepend(elemen('em','',label));
-  li.dataset.k=s.id+label;
-  li.append(latar,tombolLagu('utama',s,ids,label,sampul(s),t,elemen('span','mainkan','▶\uFE0E')));
+  li.dataset.k=s.id+label; li.dataset.lagu=s.id;
+  const b=tombolLagu('utama',s,ids,label,sampul(s),t,elemen('span','mainkan','▶\uFE0E'));
+  b.onclick=()=>String(cur)===String(s.id)?toggle():putar(ids,s.id,label);
+  li.append(latar,b);
   return li;
 }
+function tandaiSorot(){
+  const li=document.querySelector('#lagu>.sorot'); if(!li)return;
+  const main=li.dataset.lagu===String(cur)&&!audio.paused;
+  li.querySelector('.mainkan').textContent=main?'⏸\uFE0E':'▶\uFE0E';
+  li.querySelector('.utama').setAttribute('aria-label',(main?'Jeda ':'Putar ')+li.querySelector('.teks b').textContent);
+}
+audio.addEventListener('play',tandaiSorot);
+audio.addEventListener('pause',tandaiSorot);
 function petak(nama,songs){
   const li=elemen('li','bagian'), g=elemen('div','petak'), ids=songs.map(s=>s.id);
   for(const s of songs)g.append(tombolLagu('ubin',s,ids,nama,sampul(s),teksLagu(s)));
@@ -296,6 +306,28 @@ function acakHarian(daftar){
   const nilai=s=>[...hari+s.id].reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))|0,7);
   return [...daftar].sort((a,b)=>nilai(a)-nilai(b));
 }
+// panah geser rak untuk mouse; di layar sentuh disembunyikan lewat CSS
+function pasangPanah(){
+  document.querySelectorAll('#lagu>li.bagian>.geser').forEach(g=>{
+    const li=g.parentElement;
+    let p=li.querySelector(':scope>.panah');
+    if(!p){
+      p=elemen('div','panah');
+      const tombol=(teks,label,arah)=>{const b=elemen('button','',teks);b.type='button';b.setAttribute('aria-label',label);
+        b.onclick=()=>g.scrollBy({left:arah*g.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return b};
+      p.append(tombol('‹','Geser ke kiri',-1),tombol('›','Geser ke kanan',1)); li.append(p);
+      g.addEventListener('scroll',()=>batasPanah(g),{passive:true});
+    }
+    batasPanah(g);
+  });
+}
+function batasPanah(g){
+  const p=g.parentElement.querySelector(':scope>.panah'); if(!p)return;
+  const max=g.scrollWidth-g.clientWidth;
+  p.hidden=max<=4;
+  p.children[0].disabled=g.scrollLeft<=4; p.children[1].disabled=g.scrollLeft>=max-4;
+}
+addEventListener('resize',()=>document.querySelectorAll('#lagu>li.bagian>.geser').forEach(batasPanah));
 function beranda(){
   const semua=allSongs();
   if(!semua.length)return [];
@@ -385,6 +417,8 @@ function render(){
     }
   }
   pasang($('lagu'),isi);
+  tandaiSorot();
+  pasangPanah();
   document.querySelectorAll('.geser').forEach((e,i)=>e.scrollLeft=posisi[i]||0);
   if(!isi.length)$('lagu').textContent='Tidak ada lagu di sini.';
 }

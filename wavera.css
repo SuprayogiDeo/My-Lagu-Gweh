@@ -384,5 +384,30 @@ nav .nav-icon{display:block;width:26px;height:26px;flex:none}
 .artis-bulat b,.artis-bulat small{max-width:96px}.artis-bulat b{font-size:13px}.artis-bulat small{font-size:11px;opacity:.6}
 #lagu :is(.utama,.ubin,.urut,.artis-bulat,.kartu){transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
 #lagu :is(.utama,.ubin,.urut,.artis-bulat,.kartu):active{transform:scale(.96);transition-duration:.08s}
-@media(min-width:900px){.petak{grid-template-columns:repeat(3,minmax(0,1fr))}#lagu>li.sorot{max-width:640px}}
+@media(min-width:900px){.petak{grid-template-columns:repeat(3,minmax(0,1fr))}body:not(.cu-active){padding-left:248px;padding-right:28px}}
 @media(prefers-reduced-motion:reduce){#lagu :is(.utama,.ubin,.urut,.artis-bulat,.kartu){transition:none}}
+
+/* PC: kartu besar berdampingan dengan Baru diputar */
+@media(min-width:1100px){
+  #lagu:has(>.sorot+li>.petak){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:24px;align-content:start}
+  #lagu:has(>.sorot+li>.petak)>li{grid-column:1/-1;min-width:0}
+  #lagu:has(>.sorot+li>.petak)>.sorot{grid-column:1;margin:0 0 22px;align-self:stretch;display:flex;flex-direction:column}
+  #lagu>.sorot+li:has(>.petak){display:flex;flex-direction:column;align-items:stretch;text-align:left}
+  #lagu:has(>.sorot+li>.petak)>.sorot+li{grid-column:2;margin-top:0}
+  #lagu>.sorot+li>h2{margin-top:0}
+  #lagu>.sorot+li>.petak{grid-template-columns:repeat(2,minmax(0,1fr));flex:1;grid-auto-rows:1fr;margin-bottom:22px}
+  #lagu>.sorot+li:has(>.petak)>h2{margin-bottom:8px}
+  #lagu:has(>.sorot+li>.petak)>.sorot .utama{flex:1;padding:22px;gap:20px}
+  #lagu:has(>.sorot+li>.petak)>.sorot .utama>.sampul{width:150px;height:150px}
+  #lagu:has(>.sorot+li>.petak)>.sorot b{font-size:26px}
+}
+/* tombol panah rak, hanya untuk mouse */
+.panah{display:none}
+@media(hover:hover) and (pointer:fine){
+  #lagu>li.bagian{position:relative}
+  #lagu .panah[hidden]{display:none}
+  #lagu .panah:not([hidden]){display:flex;gap:6px;position:absolute;right:0;top:-4px}
+  #lagu .panah button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:inherit;font-size:18px;line-height:1;cursor:pointer}
+  #lagu .panah button:hover{background:rgba(255,255,255,.18)}
+  #lagu .panah button:disabled{opacity:.3;cursor:default}
+}
