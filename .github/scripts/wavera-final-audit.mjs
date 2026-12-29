@@ -163,6 +163,7 @@ for (const file of ['tampilan.css', 'cutube.css', 'wavera-motion.css']) {
 
 assert(app.includes("audio.addEventListener('play'") && app.includes("audio.addEventListener('pause'"), 'Audio play/pause lifecycle handlers are missing');
 assert(app.includes("audio.onended") && app.includes("audio.ontimeupdate"), 'Playback progress/end handlers are missing');
+assert(app.includes('posisiUlang=Math.max(0,Number(x.t)||0)'), 'MP3 resume must restore the saved playback position before metadata is loaded');
 assert(app.includes("setActionHandler('nexttrack'") && app.includes("setActionHandler('previoustrack'"), 'Media Session track handlers are missing');
 assert(player.includes('function statusPutar(status)') && player.includes("audio.addEventListener('waiting'") && player.includes("audio.addEventListener('playing'"), 'Accessible playback status synchronization is missing');
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
