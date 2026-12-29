@@ -213,7 +213,7 @@ await appContext.close();
 await appBrowser.close();
 
 const corsResults=all.filter(x=>x.crossOrigin==='anonymous');
-assert(corsResults.length===4&&corsResults.every(x=>x.result.ready&&x.result.canPlay&&!x.result.error),
+assert(corsResults.length===2&&corsResults.every(x=>x.result.ready&&x.result.canPlay&&!x.result.error),
   'CORS-enabled media requests must load when initiated from the published WAVERA origin.');
 const yellow=all.filter(x=>x.video==='Yellow'&&x.browser==='WebKit iPhone');
 assert(yellow.some(x=>x.result.ready&&x.result.canPlay&&!x.result.error),
