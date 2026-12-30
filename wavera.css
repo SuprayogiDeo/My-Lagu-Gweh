@@ -443,3 +443,10 @@ nav .nav-icon{display:block;width:26px;height:26px;flex:none}
   .jalbum .jisi>.jsampul{width:100%;margin-inline:0}
   .jalbum .jisi>.jdaftar{grid-column:2;grid-row:2/span 5;margin-top:0;align-self:start}
 }
+
+/* cari & urutkan di daftar (16px supaya iPhone tidak memperbesar layar) */
+#lagu>li#alat{display:flex;gap:8px;margin:6px 0;padding:0;border:0;grid-column:1/-1}
+#alat input,#alat select{min-height:42px;margin:0;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#141a2c;color:#fff;font:inherit;font-size:16px;color-scheme:dark}
+#alat input{flex:1;min-width:0;width:auto;padding:0 14px}
+#alat select{flex:0 0 auto;max-width:46%;padding:0 10px}
+@media(min-width:900px){#alat{max-width:520px}}

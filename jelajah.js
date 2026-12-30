@@ -286,7 +286,7 @@ function gambarCari(){
       if(r.length)isi.push(judulBagian('Baru dicari','Hapus',()=>{tulis('riwayatCari',[]);gambarCari()}),...r.map(x=>btn(x,x,()=>isiQ(x),'jsaran')));
       else isi.push(elemen('p','jkosong','Ketik nama artis atau judul lagu.'));
     }else{
-      const n=norm(q), cocok=semua.filter(s=>norm(s.title).includes(n)||norm(nama(s)).includes(n)||norm(s.album).includes(n));
+      const n=norm(q), cocok=semua.filter(s=>cocokCari(s,q));
       const artis=daftarArtis(semua).filter(a=>norm(a.nama).includes(n)).sort((a,b)=>norm(b.nama).startsWith(n)-norm(a.nama).startsWith(n));
       const ids=cocok.map(s=>s.id), lagu=m=>daftar(...cocok.slice(0,m).map(s=>barisLagu(s,ids,'Pencarian')));
       if(baru==='ketik'){
