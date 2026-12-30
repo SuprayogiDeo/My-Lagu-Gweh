@@ -233,7 +233,7 @@ body.cu-active .cu-page{width:100%;max-width:none;margin:0;padding:0}
 body.cu-active .cu-topbar{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:24px;
   height:68px;margin:0;padding:0 clamp(18px,2.4vw,34px);
-  background:rgba(23,24,30,.97);border-bottom:1px solid #292b33;
+  background:var(--wv-bg,#080b16);border-bottom:1px solid #ffffff0f; /* sewarna halaman supaya menyatu dengan bilah status iPhone */
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
 }
 body.cu-active .cu-brand{display:flex;align-items:center;gap:9px;flex:none;min-width:205px}
