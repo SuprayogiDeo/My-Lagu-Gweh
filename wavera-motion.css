@@ -199,3 +199,6 @@ footer.penuh #volume{
 
 /* isi yang sedang meluncur tidak boleh membuat halaman bisa digeser ke samping */
 html,body{overflow-x:clip}
+
+/* daftar lagu panjang: baris di luar layar tidak ikut digambar */
+#lagu.dl-lagu>li:not(.kepala):not(.bagian){content-visibility:auto;contain-intrinsic-size:auto 59px}

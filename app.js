@@ -32,6 +32,7 @@ async function start(){
   window.gabungFavorit?.();
   await cekCache().catch(()=>{});
   await load();
+  cekLaguBaru().catch(()=>{}); // daftar lagu tadi dari simpanan; cek yang baru tanpa menahan tampilan
   if(!cur)lanjutkan();
   navigator.storage?.persist?.();
   await unduhSemua();
@@ -119,10 +120,10 @@ const shown=()=>{
 function btn(text,label,fn,cls){const b=document.createElement('button');b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;if(cls)b.className=cls;return b}
 async function saveList(l){await req(store('lists','readwrite').put(l));await load()}
 
-function sampul(s){
+function sampul(s,malas){ // malas: di daftar panjang, gambar baru diambil saat hampir terlihat
   const d=document.createElement('span'); d.className='sampul'; d.textContent=s.title[0].toUpperCase();
   d.style.background='hsl('+[...s.title].reduce((h,x)=>(h*31+x.charCodeAt(0))%360,0)+' 35% 32%)';
-  if(s.cover){const i=new Image();i.decoding='sync';i.src=s.cover;i.alt='';i.onerror=()=>i.remove();d.append(i)}
+  if(s.cover){const i=new Image();i.decoding='sync';if(malas)i.loading='lazy';i.src=s.cover;i.alt='';i.onerror=()=>i.remove();d.append(i)}
   return d;
 }
 function suka(id){
@@ -407,7 +408,7 @@ function render(){
     const items=shown(); $('acakSemua').hidden=!items.length;
     isi=items.map(s=>{
       const durasiTampil=durasiLagu(s), info=[s.artist||'Lagu dari HP',durasiTampil?jam(durasiTampil):'',bisa(s)?'↓':''].filter(Boolean).join(' · ');
-      const li=baris(sampul(s),s.title,info,()=>{queue=shown().map(x=>x.id);cur=s.id;tandaiSumber();susun();play(s.id)});
+      const li=baris(sampul(s,true),s.title,info,()=>{queue=shown().map(x=>x.id);cur=s.id;tandaiSumber();susun();play(s.id)});
       li.dataset.k=s.id; if(s.id===cur)li.className='aktif';
       if(!navigator.onLine&&!bisa(s))li.classList.add('redup');
       li.append(btn('⋮','Menu '+s.title,()=>menu(s),'titik'));
