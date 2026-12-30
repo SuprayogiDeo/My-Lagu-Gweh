@@ -670,7 +670,7 @@
     pendingResume=null;
     let resumeSeeking=false;
     const video=text('video','cu-native-video');
-    video.title='Video '+(song.title||'CuTube');
+    video.setAttribute('aria-label','Video '+(song.title||'CuTube')); // bukan title: supaya tidak muncul gelembung teks saat kursor diam
     video.controls=true;
     video.playsInline=true;
     video.preload='metadata';
@@ -808,7 +808,7 @@
       selected=baru;resumeState=null;resumeSeeking=false;lastTouchTap=null;
       hitung();
       shouldAutoplay=true;autoplayAttempted=false;
-      video.title='Video '+(song.title||'CuTube');
+      video.setAttribute('aria-label','Video '+(song.title||'CuTube')); // bukan title: supaya tidak muncul gelembung teks saat kursor diam
       streamUrl=STREAM_WORKER+'/video?id='+encodeURIComponent(song.gdrive_id);
       video.poster=thumbnailSources(song)[0]||'';
       loadVideo();
@@ -888,6 +888,8 @@
     isiInfo();
     next.append(nextList);right.append(next);
     grid.append(left,right);page.append(grid);host.append(page);
+    // HP: video menempel di atas saat daftar digulir; saat menempel cahayanya diredupkan
+    new IntersectionObserver(([e])=>player.classList.toggle('menempel',!e.isIntersecting)).observe(top);
 
     // Safari/iOS needs the media element attached before its source is assigned.
     video.src=streamUrl;

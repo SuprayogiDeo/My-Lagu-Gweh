@@ -639,3 +639,20 @@ body.cu-active .cu-pl-kartu small{color:#9a9ba5;font-size:12px}
 body.cu-active .cu-pl-bar{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 body.cu-active .cu-pl-tombol{min-height:38px;padding:0 16px;border:1px solid #393b44;border-radius:19px;background:#1b1c23;color:#eeeaf8;font:inherit;font-size:13px}
 body.cu-active .cu-pl-tombol.utama{border:0;background:#8b7cf6;color:#fff;font-weight:700}
+
+/* halaman tonton yang lebih rapi */
+body.cu-active .cu-watch-actions .cu-card-action{padding:0 16px;gap:8px;font-size:13px;font-weight:620}
+body.cu-active .cu-watch-actions .cu-action-favorite::after{content:"Favorit"}
+body.cu-active .cu-watch-actions .cu-action-later::after{content:"Tonton nanti"}
+body.cu-active .cu-next-panel h2{font-size:15px}
+body.cu-active .cu-next-info strong{font-size:13.5px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+body.cu-active .cu-next-info small{font-size:12px}
+@media(max-width:899px) and (orientation:portrait){
+  body.cu-active .cu-watch-main{display:contents}
+  body.cu-active .cu-player-shell{position:sticky;top:env(safe-area-inset-top);z-index:5;margin:0 -14px}
+  body.cu-active .cu-player-frame{border-radius:0;border-width:0}
+  body.cu-active .cu-player-shell.menempel{background:var(--wv-bg,#080b16)}
+  body.cu-active .cu-player-shell.menempel::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top);background:var(--wv-bg,#080b16)}
+  body.cu-active .cu-player-shell .cu-cahaya{transition:opacity .25s}
+  body.cu-active .cu-player-shell.menempel .cu-cahaya{opacity:0}
+}
