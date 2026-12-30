@@ -489,6 +489,43 @@ let siap={}, sedangSiap=false;
 // ∞ Lanjut: antrean diisi dari sekarang (bukan setelah habis), supaya lagu berikutnya
 // terlihat di antrean dan sudah diunduh sebelum layar mati / keluar dari app
 const otomatis=new Set();
+// Mix otomatis (∞): pilih lagu yang mirip dengan yang sedang diputar.
+// Daftar gaya per artis; artis yang belum terdaftar tetap bisa terpilih lewat artis, playlist, dan favorit.
+const GAYA={
+  'id-pop':'Aisha Retno|Aziz Hedra|Bernadya|HIVI!|Ifan Seventeen|Nadhif Basalamah|Rio Clappy|Suara Kayu|Feby Putri|Sherina|Stephanie Poetri|The Lantis|Ziva Magnolya|Umay Shahab|Natania Karin|Arash Buana|Raissa Anggiani|MASDO|Cup of Joe|Paul Partohap|Kendis|Adis|yuji|putri dahlia',
+  'id-indie':'Aku Jeje|Batas Senja|Fourtwnty|Fiersa Besari|Hindia|Rara Sekar|Nadin Amizah|Nosstress|Payung Teduh|Sal Priadi|Reality Club|eńau|Ari Lesmana|.Feast',
+  'id-band':'Dewa 19|Killing Me Inside|Naff|Nidji|SAMSONS|Seventeen|Stand Here Alone|The Rock',
+  'pop':'Adele|Alex Crichton|Ariana Grande|Billie Eilish|Bruno Mars|Charlie Puth|Selena Gomez|FIFTY FIFTY|Gracie Abrams|Katy Perry|Lady Gaga|Madison Beer|Miley Cyrus|Olivia Rodrigo|P!nk|Nate Ruess|ROSÉ|Rihanna|Sabrina Carpenter|Sia|Taylor Swift|Tyla|SIENNA SPIRO|The Script|Conan Gray|JENNIE',
+  'rnb':'Daniel Caesar|H.E.R.|Kali Uchis|Dave|Tems|GIVĒON|Justine Skye|Tyga|Kaash Paige|Keyshia Cole|LEEHI|NIKI|keshi|Joji|Ravyn Lenae|SZA|The Weeknd|Anderson .Paak|Silk Sonic|Nicki Minaj',
+  'indie':'Cafuné|Cigarettes After Sex|Clairo|Djo|Dr. Dog|Gigi Perez|Lana Del Rey|Lizzy McAlpine|Mitski|New West|Ricky Montgomery|Rex Orange County|She & Him|Suki Waterhouse|The 1975|The Marías|Tom Rosenthal|Vancouver Sleep Clinic|wave to earth|yung kai|sombr|Henry Moodie|Hildir Svensson|Six Dior|Skyline|Underground|Laufey',
+  'rock':'Arctic Monkeys|Bleachers|Bring Me The Horizon|Coldplay|Green Day|Keane|My Chemical Romance|Neck Deep|Oasis|Radiohead|The Smiths|the cranberries|Young the Giant'
+};
+const gayaArtis=new Map(Object.entries(GAYA).flatMap(([g,d])=>d.split('|').map(a=>[a.toLowerCase(),g])));
+const namaArtis=s=>(s.artist||'').toLowerCase().split(/\s*(?:,|&|\bfeat\.?)\s*/).filter(Boolean);
+const gayaLagu=s=>gayaArtis.get((s.artist||'').toLowerCase())||namaArtis(s).map(a=>gayaArtis.get(a)).find(Boolean);
+function mixMirip(calon,jumlah){
+  const semua=new Map(allSongs().map(s=>[s.id,s])), acuan=semua.get(cur);
+  if(!acuan)return kocok(calon).slice(0,jumlah);
+  const artis=namaArtis(acuan), g=gayaLagu(acuan), sePl=new Set(lists.filter(l=>l.ids.includes(cur)).flatMap(l=>l.ids)), baru=new Set(riwayat.slice(0,15));
+  const sisa=calon.map(id=>{
+    const s=semua.get(id), gs=gayaLagu(s), samaArtis=namaArtis(s).some(a=>artis.includes(a));
+    let n=Math.random()*3;
+    if(samaArtis)n+=4;
+    if(g&&gs){if(gs===g)n+=5;else if(gs.startsWith('id-')===g.startsWith('id-'))n+=1;} // bahasa sama lebih nyambung
+    if(sePl.has(id))n+=3;
+    if(favorit.has(cur)&&favorit.has(id))n+=1;
+    if(baru.has(id))n-=4;
+    return {id,n,artis:namaArtis(s)};
+  });
+  const hasil=[], dipakai={};
+  while(hasil.length<jumlah&&sisa.length){
+    // artis yang sudah terpilih diturunkan supaya tidak itu-itu saja
+    let t=0,nt=-1e9;
+    sisa.forEach((c,i)=>{const n=c.n-3*Math.max(0,...c.artis.map(a=>dipakai[a]||0));if(n>nt){nt=n;t=i}});
+    const [c]=sisa.splice(t,1); hasil.push(c.id); c.artis.forEach(a=>dipakai[a]=(dipakai[a]||0)+1);
+  }
+  return hasil;
+}
 function isiTakHingga(){
   if(!lanjut||repeat||cur===null||window.cuTubeVideoActive?.())return;
   const i=order.indexOf(jangkar); if(i<0||order.length-1-i>=5)return;
@@ -496,7 +533,7 @@ function isiTakHingga(){
   let calon=ada.filter(x=>!lewat.has(x));
   if(!calon.length)calon=ada.filter(x=>!order.slice(i).includes(x)&&!antre.includes(x)); // semua sudah lewat: putaran baru
   if(!calon.length)return;
-  const baru=kocok(calon).slice(0,10);
+  const baru=mixMirip(calon,10);
   order=[...order.filter(x=>!baru.includes(x)),...baru]; queue=[...new Set([...queue,...baru])];
   baru.forEach(x=>otomatis.add(x)); ingat();
   if(pemutar.classList.contains('antrean'))gambarAntre();
