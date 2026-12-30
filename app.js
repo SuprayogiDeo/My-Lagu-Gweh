@@ -185,17 +185,33 @@ function warnai(src){
   i.onerror=()=>{if(berlaku())lukis(WARNA_AWAL)};
   i.src=src;
 }
-// Pergantian tab dibuat instan: setiap halaman langsung dirender tanpa transisi skala/fade.
+// Halaman langsung dirender (ketukan cepat tidak tertahan), lalu isinya meluncur masuk searah perpindahan.
+const URUT_HALAMAN=['beranda','cari','cutube','playlist','','favorit'];
+const kedalaman=v=>typeof v==='number'||v==='offline'?1:0;
+function geserHalaman(lama,baru){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const masuk=kedalaman(baru)-kedalaman(lama);
+  const x=masuk?masuk*48:Math.sign(URUT_HALAMAN.indexOf(baru)-URUT_HALAMAN.indexOf(lama))*22;
+  for(const el of [$('judulTab'),$('lagu'),$('cutubeRoot')]){
+    if(!el||el.hidden)continue;
+    el.getAnimations().filter(a=>a.id==='pindah').forEach(a=>a.cancel());
+    // CuTube hanya dipudarkan: digeser akan memindahkan bilah yang menempel di dalamnya
+    const dari=el.id==='cutubeRoot'?{opacity:0}:{translate:x+'px 0',opacity:0};
+    el.animate([dari,{translate:el.id==='cutubeRoot'?'none':'0 0',opacity:1}],{id:'pindah',duration:masuk?360:260,easing:'cubic-bezier(.32,.72,0,1)'});
+  }
+}
 function buka(v){
   if(v==='cutube'&&view!=='cutube')window.cuTubePreviousView=view;
   if(v===view)return;
   const fokus=document.activeElement;
   if(fokus&&/^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))fokus.blur();
   document.documentElement.classList.remove('vt-halaman');
+  const lama=view;
   view=v;
   window.waveraTabSwitch=true;
   try{render()}finally{window.waveraTabSwitch=false;}
   window.scrollTo({top:0,left:0,behavior:'instant'});
+  geserHalaman(lama,v);
 }
 function menu(s){
   const m=$('menu'), l=current(), judul=document.createElement('b');

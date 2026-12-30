@@ -76,7 +76,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=134', { cache: 'no-store' });
+              const res = await fetch('app.js?v=135', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -142,7 +142,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v134'");
+              return res.ok && (await res.text()).includes("const C='wavera-v135'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -234,14 +234,13 @@ try {
       viewCallsBefore,
       'Tab navigation must not invoke native View Transitions'
     );
-    assert.equal(
-      await page.evaluate(() => window.__waveraMotionCalls.length),
-      motionCallsBeforeTabs,
-      'Tab navigation must not animate the page title or list'
+    assert(
+      await page.evaluate(() => window.__waveraMotionCalls.length) > motionCallsBeforeTabs,
+      'Tab navigation slides the new page in'
     );
     assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
-    // Reduced-motion preference does not change the already-instant tab behavior.
+    // Reduced-motion preference does not change immediate rendering, and no animation.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const reducedViewCallsBefore = await page.evaluate(() => window.__waveraViewTransitions);
     const reducedMotionCallsBefore = await page.evaluate(() => window.__waveraMotionCalls.length);
@@ -253,7 +252,6 @@ try {
 
     // Rapid tab taps must show the last selected tab immediately without a transition lock.
     const rapidBefore = await page.evaluate(() => window.__waveraViewTransitions);
-    const rapidMotionBefore = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.evaluate(() => {
       document.querySelector('#pustaka button[data-pustaka="favorit"]').click();
       document.querySelector('nav button[data-tab="playlist"]').click();
@@ -264,10 +262,9 @@ try {
       && !document.querySelector('#cari')?.hidden
     );
     assert.equal(await page.evaluate(() => window.__waveraViewTransitions), rapidBefore);
-    assert.equal(await page.evaluate(() => window.__waveraMotionCalls.length), rapidMotionBefore);
     assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
-    // Browser Back returns to the library home using the same instant tab switch.
+    // Browser Back returns to the library home using the same immediate tab switch.
     await page.evaluate(() => history.back());
     await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Musik');
     assert.equal(await page.locator('html.vt-halaman').count(), 0);
@@ -780,14 +777,12 @@ try {
       {timeout:6000}
     );
     const beforeCutubeExit = await page.evaluate(() => window.__waveraViewTransitions);
-    const motionBeforeCutubeExit = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.waitForFunction(() =>
       !document.body.classList.contains('cu-active')
       && document.querySelector('#judulTab')?.textContent === 'Playlist'
     );
     assert.equal(await page.evaluate(() => window.__waveraViewTransitions), beforeCutubeExit);
-    assert.equal(await page.evaluate(() => window.__waveraMotionCalls.length), motionBeforeCutubeExit);
     assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
     const overflow = await page.evaluate(() =>

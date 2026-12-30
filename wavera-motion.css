@@ -190,3 +190,12 @@ footer.penuh #volume{
   footer button{transition:scale .3s cubic-bezier(.34,1.6,.5,1),background-color .2s,color .2s,opacity .2s}
   footer button:active{scale:.86;transition-duration:.08s}
 }
+
+/* kartu terasa ditekan */
+@media(prefers-reduced-motion:no-preference){
+  .kartu,.jpetak button,#lagu.pl-grid>li:not(.bagian),.cu-pl-kartu{transition:scale .3s cubic-bezier(.34,1.45,.5,1)}
+  .kartu:active,.jpetak button:active,#lagu.pl-grid>li:not(.bagian):active,.cu-pl-kartu:active{scale:.96;transition-duration:.1s}
+}
+
+/* isi yang sedang meluncur tidak boleh membuat halaman bisa digeser ke samping */
+html,body{overflow-x:clip}
