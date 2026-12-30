@@ -215,7 +215,7 @@ function warnai(src){
   i.src=src;
 }
 // Halaman langsung dirender (ketukan cepat tidak tertahan), lalu isinya meluncur masuk searah perpindahan.
-const URUT_HALAMAN=['beranda','cari','cutube','playlist','','favorit'];
+const URUT_HALAMAN=['beranda','cari','cutube','playlist','','favorit','statistik'];
 const kedalaman=v=>typeof v==='number'||v==='offline'?1:0;
 function geserHalaman(lama,baru){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -414,9 +414,9 @@ function render(){
   gambarAlat();
   gambarAntre();
   $('suka').textContent=f?'♥':'♡'; $('suka').classList.toggle('on',f);
-  $('judulTab').textContent=l?l.name:{beranda:'Musik','':'Lagu',favorit:'Favorit',playlist:'Playlist',cari:'Cari',offline:'Tersimpan offline'}[view];
+  $('judulTab').textContent=l?l.name:{beranda:'Musik','':'Lagu',favorit:'Favorit',playlist:'Playlist',statistik:'Statistik',cari:'Cari',offline:'Tersimpan offline'}[view];
   $('cari').hidden=view!=='cari'; $('baru').hidden=$('hapusPl').hidden=$('ubahPl').hidden=$('tambahLagu').hidden=true; if($('versi'))$('versi').hidden=view!=='beranda';
-  const pustaka=['playlist','','favorit'].includes(view);
+  const pustaka=['playlist','','favorit','statistik'].includes(view);
   const tab=l||view==='offline'||pustaka?'playlist':view;
   $('pustaka').hidden=!!l||!pustaka;
   document.querySelectorAll('#pustaka button').forEach(b=>{b.classList.toggle('on',b.dataset.pustaka===view);b.setAttribute('aria-pressed',b.dataset.pustaka===view)});
@@ -428,6 +428,8 @@ function render(){
   let isi, utuh=[];
   if(view==='beranda'){
     $('acakSemua').hidden=!allSongs().length; isi=beranda();
+  }else if(view==='statistik'){
+    $('acakSemua').hidden=true; isi=statistik();
   }else if(daftar){
     $('acakSemua').hidden=true;
     const ikon=t=>Object.assign(document.createElement('span'),{className:'sampul',textContent:t});
@@ -472,12 +474,34 @@ function render(){
     }
   }
   $('lagu').classList.toggle('pl-grid',daftar);
-  $('lagu').classList.toggle('dl-lagu',['','favorit','offline'].includes(view));
+  $('lagu').classList.toggle('dl-lagu',['','favorit','offline','statistik'].includes(view));
   pasang($('lagu'),isi);
   tandaiSorot();
   pasangPanah();
   document.querySelectorAll('.geser').forEach((e,i)=>e.scrollLeft=posisi[i]||0);
   if(!isi.length)$('lagu').textContent='Tidak ada lagu di sini.';
+}
+// statistik dengaran: dari hitungan putar di perangkat ini
+function statistik(){
+  const lagu=allSongs().filter(s=>hitung[s.id]).sort((a,b)=>hitung[b.id]-hitung[a.id]||a.title.localeCompare(b.title));
+  if(!lagu.length)return [elemen('li','bagian','Belum ada data. Putar beberapa lagu dulu, nanti muncul di sini.')];
+  const artis=new Map();
+  for(const s of lagu){
+    const n=s.artist||'Lagu dari HP', a=artis.get(n)||{n,kali:0,lagu:[]};
+    a.kali+=hitung[s.id]; a.lagu.push(s); artis.set(n,a);
+  }
+  const ringkas=elemen('li','bagian angka');
+  for(const [n,t] of [[lagu.reduce((x,s)=>x+hitung[s.id],0),'kali diputar'],[lagu.length,'lagu'],[artis.size,'artis']]){
+    const d=elemen('div'); d.append(elemen('b','',String(n)),elemen('small','',t)); ringkas.append(d);
+  }
+  const judul=t=>{const li=elemen('li','bagian'); li.append(elemen('h2','',t)); return li};
+  const nomor=(li,i)=>{li.prepend(elemen('span','nomor',String(i+1)));return li};
+  const main=(daftar,s)=>putar(daftar.map(x=>x.id),s.id,'Paling sering diputar');
+  const atas=lagu.slice(0,20);
+  return [ringkas,judul('Lagu teratas'),
+    ...atas.map((s,i)=>{const li=nomor(baris(sampul(s,true),s.title,(s.artist||'Lagu dari HP')+' · '+hitung[s.id]+'×',()=>main(atas,s)),i);if(s.id===cur)li.className='aktif';li.append(btn('⋮','Menu '+s.title,()=>menu(s),'titik'));return li}),
+    judul('Artis teratas'),
+    ...[...artis.values()].sort((a,b)=>b.kali-a.kali).slice(0,8).map((a,i)=>nomor(baris(sampul(a.lagu[0],true),a.n,a.lagu.length+' lagu · '+a.kali+'×',()=>main(a.lagu,a.lagu[0])),i))];
 }
 function kocok(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function susun(){
