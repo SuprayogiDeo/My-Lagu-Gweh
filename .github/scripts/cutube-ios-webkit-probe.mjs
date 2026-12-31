@@ -134,6 +134,8 @@ const appContext=await appBrowser.newContext({
   serviceWorkers:'block'
 });
 const appPage=await appContext.newPage();
+// lewati halaman login
+await appContext.addInitScript(()=>localStorage.setItem('sudahMasuk','true'));
 const appNetwork=[];
 appPage.on('request',async req=>{
   if(req.url().includes('/video?id=')){
