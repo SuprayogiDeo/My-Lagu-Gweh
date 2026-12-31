@@ -105,7 +105,7 @@
     if(!host)return;
     host.hidden=false;host.replaceChildren();
     kembaliCari=null;document.body.classList.remove('cu-cari');
-    const videos=allVideos();
+    const videos=typeof kocok==='function'?kocok(allVideos()):allVideos(); // urutan beranda diacak tiap aplikasi dibuka
     if(selected)renderWatch(host,videos);
     else renderCatalog(host,videos);
   }
