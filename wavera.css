@@ -450,3 +450,10 @@ nav .nav-icon{display:block;width:26px;height:26px;flex:none}
 #alat input{flex:1;min-width:0;width:auto;padding:0 14px}
 #alat select{flex:0 0 auto;max-width:46%;padding:0 10px}
 @media(min-width:900px){#alat{max-width:520px}}
+
+/* akun */
+header #akun{flex:none;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;margin-left:auto}
+dialog.akun{overflow:auto;max-height:86vh}
+dialog.akun .akun-ket{margin:4px 14px 10px;color:#a7a7a7;font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+dialog.akun button{min-height:44px;text-align:center}
+dialog.akun .akun-utama{background:#f4f5fa;color:#111;border-radius:30px;font-weight:700;margin-bottom:10px}
