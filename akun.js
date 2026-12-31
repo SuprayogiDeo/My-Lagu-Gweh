@@ -37,7 +37,11 @@ const daftarLokal=()=>req(store('lists').getAll());
 const taruh=l=>req(store('lists','readwrite').put(l));
 async function potret(){
   const ls=await daftarLokal();
-  for(const l of ls)if(!l.sid){l.sid=crypto.randomUUID();await taruh(l)}
+  for(const l of ls){
+    const dipegang=lists.find(x=>x.id===l.id); // tampilan menyimpan ulang objek ini, jadi id-nya harus ikut
+    if(!l.sid){l.sid=dipegang?.sid||crypto.randomUUID();await taruh(l)}
+    if(dipegang)dipegang.sid=l.sid;
+  }
   return {favorit:[...favorit].filter(bank),
     hitung:Object.fromEntries(Object.entries(hitung).filter(([k])=>k.startsWith('bank:'))),
     riwayat:riwayat.filter(bank), lists:Object.fromEntries(ls.map(l=>[l.sid,isiList(l)]))};
@@ -222,6 +226,9 @@ addEventListener('online',otomatis);
 document.addEventListener('visibilitychange',async()=>{
   if(!document.hidden&&Date.now()-terakhir>30000)otomatis(); else if(await adaPerubahan())sinkron();
 });
-setInterval(async()=>{if(!document.hidden&&await adaPerubahan())sinkron()},20000);
+setInterval(async()=>{
+  if(document.hidden||$('menu').open)return; // jangan menimpa playlist yang sedang diubah
+  if(Date.now()-terakhir>60000||await adaPerubahan())sinkron();
+},15000);
 window.gabungData=gabung;
 })();
