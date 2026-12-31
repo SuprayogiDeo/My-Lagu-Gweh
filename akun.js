@@ -5,16 +5,37 @@ const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 let fb, janji, segar=false, sibuk=false, status='', terakhir=0;
 const pengguna=()=>fb?.auth.currentUser, sah=u=>!!u&&u.emailVerified;
 function muat(){
-  return janji??=Promise.all(['app','auth','firestore-lite'].map(n=>import(SDK+n+'.js'))).then(async([a,au,fs])=>{
+  return janji??=Promise.all(['app','auth','firestore'].map(n=>import(SDK+n+'.js'))).then(async([a,au,fs])=>{
     const app=a.initializeApp(CFG), auth=au.getAuth(app);
+    auth.languageCode='id'; // email verifikasi dan reset berbahasa Indonesia
     fb={au,fs,auth,db:fs.getFirestore(app)};
+    au.onAuthStateChanged?.(auth,dengarkan);
     await auth.authStateReady();
     return fb;
   }).catch(e=>{janji=null;throw e});
 }
 
+// kabar langsung saat perangkat lain menyimpan perubahan
+let lepas, adaKabar=false, tundaSampai=0;
+function dengarkan(u){
+  lepas?.(); lepas=null;
+  if(!sah(u))return;
+  lepas=fb.fs.onSnapshot(fb.fs.doc(fb.db,'users',u.uid,'data','utama'),d=>{
+    if(d.metadata?.hasPendingWrites||!d.exists()||d.data().json===JSON.stringify(baca('sinkron',{}).dasar))return;
+    adaKabar=true; cek();
+  },e=>console.warn('pantau',e));
+}
+// jangan menimpa playlist yang sedang diubah
+const sibukMengubah=()=>document.body.classList.contains('plEdit')||$('menu').open&&$('menu').className!=='akun';
+async function cek(){
+  if(document.hidden||sibuk||sibukMengubah()||Date.now()<tundaSampai)return;
+  if(adaKabar||await adaPerubahan()){adaKabar=false;sinkron()}
+}
+
 // ---- penggabungan tiga arah: dasar = keadaan saat terakhir sinkron ----
-const kosong=()=>({favorit:[],hitung:{},riwayat:[],lists:{}});
+const kosong=()=>({favorit:[],hitung:{},riwayat:[],lists:{},tonton:{},nanti:[]});
+const RIWAYAT_VIDEO='wavera-cutube-history-v1', TONTON_NANTI='wavera-cutube-watch-later-v1';
+const waktu=r=>r?.updatedAt||r?.watchedAt||0;
 const s=x=>x===undefined?'':JSON.stringify(x), unik=a=>[...new Set(a)], bank=i=>typeof i==='string';
 function gabung(dasar,lokal,awan){
   const dulu=new Set(dasar.favorit), kini=new Set(lokal.favorit);
@@ -28,7 +49,12 @@ function gabung(dasar,lokal,awan){
     const r=s(l)===s(d)?a:s(a)===s(d)?l:!l?a:!a?l:{...l,ids:unik([...l.ids,...a.ids])}; // dua-duanya berubah: ubahan tidak hilang
     if(r)ls[k]=r;
   }
-  return {favorit:fav,hitung:jumlah,riwayat:riw,lists:ls};
+  const nantiDulu=new Set(dasar.nanti||[]), nantiKini=new Set(lokal.nanti||[]);
+  const nanti=unik([...(awan.nanti||[]),...(lokal.nanti||[]).filter(x=>!nantiDulu.has(x))]).filter(x=>!nantiDulu.has(x)||nantiKini.has(x));
+  const tonton={...awan.tonton}; // riwayat video: yang paling baru ditonton menang
+  for(const [k,r] of Object.entries(lokal.tonton||{}))if(!tonton[k]||waktu(r)>waktu(tonton[k]))tonton[k]=r;
+  const terbaru=Object.fromEntries(Object.entries(tonton).sort((x,y)=>waktu(y[1])-waktu(x[1])).slice(0,30));
+  return {favorit:fav,hitung:jumlah,riwayat:riw,lists:ls,tonton:terbaru,nanti};
 }
 
 // ---- data di perangkat ini (lagu dari file HP tidak ikut, filenya hanya ada di sini) ----
@@ -44,7 +70,8 @@ async function potret(){
   }
   return {favorit:[...favorit].filter(bank),
     hitung:Object.fromEntries(Object.entries(hitung).filter(([k])=>k.startsWith('bank:'))),
-    riwayat:riwayat.filter(bank), lists:Object.fromEntries(ls.map(l=>[l.sid,isiList(l)]))};
+    riwayat:riwayat.filter(bank), lists:Object.fromEntries(ls.map(l=>[l.sid,isiList(l)])),
+    tonton:Object.fromEntries(baca(RIWAYAT_VIDEO,[]).filter(r=>r?.id!=null).map(r=>[r.id,r])), nanti:baca(TONTON_NANTI,[]).map(String)};
 }
 async function terapkan(d){
   const sebelum=s(await potret());
@@ -53,6 +80,7 @@ async function terapkan(d){
   favorit.clear(); [...d.favorit,...lainFav].forEach(i=>favorit.add(i)); tulis('favorit',[...favorit]);
   Object.assign(hitung,d.hitung); tulis('hitung',hitung);
   riwayat.splice(0,riwayat.length,...d.riwayat,...lainRiw); tulis('riwayat',riwayat);
+  tulis(RIWAYAT_VIDEO,Object.values(d.tonton).sort((x,y)=>waktu(y)-waktu(x))); tulis(TONTON_NANTI,d.nanti);
   const ada=new Map((await daftarLokal()).map(l=>[l.sid,l]));
   for(const [sid,l] of ada){
     if(d.lists[sid]||l.ids.some(i=>!bank(i)))continue; // playlist berisi lagu dari HP tidak dihapus dari jauh
@@ -96,7 +124,7 @@ async function sinkron(){
     if(meta.uid&&meta.uid!==u.uid&&!confirm('Perangkat ini sebelumnya memakai akun lain. Gabungkan datanya ke '+u.email+'?')){
       await fb.au.signOut(fb.auth); tulis('sudahMasuk',false); status=''; bukaGerbang(); return;
     }
-    const sama=meta.uid===u.uid, dasar=sama?meta.dasar:kosong();
+    const sama=meta.uid===u.uid, dasar={...kosong(),...(sama?meta.dasar:null)};
     const {fs,db:awan}=fb, ref=fs.doc(awan,'users',u.uid,'data','utama');
     const urai=d=>d.exists()?{...kosong(),...JSON.parse(d.data().json)}:kosong();
     await samakanNama(urai(await fs.getDoc(ref)),dasar);
@@ -115,14 +143,16 @@ async function sinkron(){
     status='Tersinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
   }catch(e){
     status='Belum tersinkron';
-    console.warn('sinkron',e);
+    console.warn('sinkron',e); tundaSampai=Date.now()+30000; // gagal: jangan dicoba terus-menerus
     if(e?.code==='permission-denied'&&!segar){segar=true;u.getIdToken?.(true).then(sinkron,()=>{})}
   }finally{sibuk=false;gambar()}
 }
 async function adaPerubahan(){
   if(!sah(pengguna())||typeof db==='undefined'||!db)return false;
   const m=baca('sinkron',{});
-  return !m.dasar||s(gabung(m.dasar,await potret(),m.dasar))!==s(m.dasar)||baca('putaran',[]).some(e=>bank(e[1])&&e[0]>(m.log||0));
+  if(!m.dasar)return true;
+  const dasar={...kosong(),...m.dasar};
+  return s(gabung(dasar,await potret(),dasar))!==s(dasar);
 }
 
 // ---- tampilan ----
@@ -202,13 +232,12 @@ function gambar(info){
   const catatan=ket(info||'','akun-ket akun-info'); catatan.setAttribute('role','status');
   const aksi=(teks,fn,kelas)=>btn(teks,teks,async()=>{try{await fn()}catch(e){catatan.textContent=salah(e)}},kelas);
   const punya=p=>u.providerData.some(x=>x.providerId===p);
-  const isi=[elemen('b','','Akun'),ket(u.email),ket(status,'akun-ket akun-status'),aksi('Sinkronkan sekarang',sinkron,'akun-utama'),
-    ket('Cara masuk akun ini: '+[punya('google.com')&&'Google',punya('password')&&'email dan password'].filter(Boolean).join(', '))];
+  const isi=[elemen('b','','Akun'),ket(u.email),ket(status,'akun-ket akun-status')];
   if(!punya('password')){
     const sandi=kolom('password','Password baru untuk WAVERA','new-password');
-    isi.push(ket('Mau bisa masuk tanpa Google juga? Buat password di sini. Datanya tetap satu akun.'),sandi,
+    isi.push(ket('Opsional: buat password supaya bisa masuk dengan email ini juga.'),sandi,
       aksi('Buat password',async()=>{await fb.au.linkWithCredential(u,fb.au.EmailAuthProvider.credential(u.email,sandi.value));gambar('Password dibuat. Sekarang bisa masuk dengan email ini juga.')}));
-  }else if(!punya('google.com'))isi.push(aksi('Hubungkan Google',async()=>{await fb.au.linkWithPopup(u,new fb.au.GoogleAuthProvider());gambar('Google terhubung.')}));
+  }
   isi.push(catatan,aksi('Keluar',async()=>{await fb.au.signOut(fb.auth);tulis('sudahMasuk',false);status='';audio.pause();bukaGerbang()}),aksi('Tutup',()=>m.close()));
   m.replaceChildren(...isi);
 }
@@ -227,9 +256,14 @@ addEventListener('online',otomatis);
 document.addEventListener('visibilitychange',async()=>{
   if(!document.hidden&&Date.now()-terakhir>30000)otomatis(); else if(await adaPerubahan())sinkron();
 });
-setInterval(async()=>{
-  if(document.hidden||$('menu').open)return; // jangan menimpa playlist yang sedang diubah
-  if(Date.now()-terakhir>60000||await adaPerubahan())sinkron();
-},15000);
+setInterval(cek,2000);
+// keyboard HP menutupi halaman depan: tinggi mengikuti layar yang terlihat, isian digulir ke tengah
+const vv=window.visualViewport;
+vv?.addEventListener('resize',()=>{
+  const naik=window.innerHeight-vv.height>120;
+  gerbang.classList.toggle('mengetik',naik); gerbang.style.height=naik?vv.height+'px':'';
+  if(naik&&gerbang.open)document.activeElement?.scrollIntoView({block:'center'});
+});
+gerbang.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),350)});
 window.gabungData=gabung;
 })();

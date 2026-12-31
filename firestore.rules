@@ -1,14 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ganti dengan email yang boleh sinkron (milikmu dan teman). Email asli cukup ditulis di console Firebase.
-    function diizinkan() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in ['emailkamu@gmail.com'];
-    }
+    // Setiap orang hanya bisa membaca dan menulis datanya sendiri (email harus terverifikasi).
     match /users/{uid}/{dokumen=**} {
-      allow read, write: if diizinkan() && request.auth.uid == uid;
+      allow read, write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == uid;
     }
   }
 }

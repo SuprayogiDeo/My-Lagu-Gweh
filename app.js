@@ -1115,13 +1115,13 @@ function panduan(){
   const m=$('menu');
   m.replaceChildren(elemen('b','','Agar musik tidak berhenti'),
     elemen('p','','Saat layar mati, penghemat baterai HP bisa menghentikan musik.'),
-    elemen('p','','Buka Pengaturan HP → Aplikasi → Chrome (dan Laguku bila ada) → Baterai → pilih "Tidak dibatasi".'),
-    elemen('small','','Nama menu bisa berbeda di tiap merek. Laguku versi '+VERSI),
+    elemen('p','','Buka Pengaturan HP → Aplikasi → Chrome → Baterai → pilih "Tidak dibatasi".'),
+    elemen('small','','WAVERA versi '+VERSI),
     btn('Mengerti','Mengerti',()=>m.close(),'utama'));
   m.className='';m.showModal();
   tulis('panduan',1);
 }
-$('lagu').after(Object.assign(btn('Laguku versi '+VERSI+' · Bantuan','Versi dan bantuan',panduan),{id:'versi'}));
+$('lagu').after(Object.assign(btn('WAVERA versi '+VERSI+' · Bantuan','Versi dan bantuan',panduan),{id:'versi'}));
 if(/Android/i.test(navigator.userAgent))setTimeout(()=>{if(!baca('panduan')&&!$('menu').open)panduan()},1500);
 
 // file lagu yang dipotong heningnya: buang salinan lama sekali saja, lalu unduh ulang

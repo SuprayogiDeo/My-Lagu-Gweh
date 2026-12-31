@@ -473,3 +473,6 @@ dialog#gerbang{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-
 #gerbang .gb-utama{background:#8274f3;color:#fff;font-weight:700}
 #gerbang .gb-tautan{background:none;min-height:44px;color:#b9b2ff;font-size:.9rem}
 #gerbang .gb-info{min-height:2.6em;color:#ffd479}
+#gerbang.mengetik{bottom:auto}
+#gerbang.mengetik .gb-logo,#gerbang.mengetik h2{display:none}
+#gerbang.mengetik .gb-isi{padding-bottom:40vh}
