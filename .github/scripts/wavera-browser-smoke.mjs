@@ -561,6 +561,7 @@ try {
 
     // Discovery: feature a catalog video as a static poster; show watch history only after viewing.
     await page.evaluate(() => {
+      window.kocok=a=>a; // urutan tetap saat diuji
       window.cuTubeSetVideos([
         {id:'smoke-video-2',title:'Video Kedua Uji',artist:'Artis Kedua',album:'Album Uji',pop:70,gdrive_id:'drive-test-2',youtube_id:'yt-test-2',video_duration:200,url:'https://example.test/two.mp3',isBank:true},
         {id:'smoke-video-1',title:'Video Pilihan Uji',artist:'Artis Uji',album:'Album Uji',pop:100,gdrive_id:'drive-test-1',youtube_id:'yt-test-1',video_duration:180,url:'https://example.test/one.mp3',isBank:true}
