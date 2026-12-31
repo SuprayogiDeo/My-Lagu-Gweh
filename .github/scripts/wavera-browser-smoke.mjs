@@ -23,6 +23,8 @@ try {
       serviceWorkers: 'block',
       reducedMotion: 'no-preference'
     });
+    // lewati halaman login
+    await context.addInitScript(()=>localStorage.setItem('sudahMasuk','true'));
     const page = await context.newPage();
     await page.addInitScript(() => {
       window.__waveraMotionCalls = [];
@@ -76,7 +78,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=143', { cache: 'no-store' });
+              const res = await fetch('app.js?v=144', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -142,7 +144,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v143'");
+              return res.ok && (await res.text()).includes("const C='wavera-v144'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -819,6 +821,8 @@ try {
     serviceWorkers:'block',
     reducedMotion:'reduce'
   });
+  // lewati halaman login
+  await mediaContext.addInitScript(()=>localStorage.setItem('sudahMasuk','true'));
   const mediaPage=await mediaContext.newPage();
   const mediaPageErrors=[];
   mediaPage.on('pageerror',error=>mediaPageErrors.push(error.message));
@@ -986,6 +990,8 @@ try {
     serviceWorkers: 'block',
     reducedMotion: 'reduce'
   });
+  // lewati halaman login
+  await liveContext.addInitScript(()=>localStorage.setItem('sudahMasuk','true'));
   const livePage = await liveContext.newPage();
   const liveErrors = [];
   livePage.on('pageerror', error => liveErrors.push(error.message));

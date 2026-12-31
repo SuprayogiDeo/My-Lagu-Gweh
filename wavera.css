@@ -455,5 +455,21 @@ nav .nav-icon{display:block;width:26px;height:26px;flex:none}
 header #akun{flex:none;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;margin-left:auto}
 dialog.akun{overflow:auto;max-height:86vh}
 dialog.akun .akun-ket{margin:4px 14px 10px;color:#a7a7a7;font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+dialog.akun .akun-info:empty{display:none}
 dialog.akun button{min-height:44px;text-align:center}
 dialog.akun .akun-utama{background:#f4f5fa;color:#111;border-radius:30px;font-weight:700;margin-bottom:10px}
+@media(min-width:700px){dialog.akun{max-width:420px;margin:auto;border-radius:22px}}
+dialog#gerbang{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% 0,#1d1a45,#080b16 70%);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:auto;transform:none;color:#f4f5fa;outline:none}
+#gerbang[open]{display:flex;animation:muncul .25s}
+#gerbang .gb-isi{width:100%;max-width:340px;margin:auto;display:flex;flex-direction:column;gap:10px;text-align:center;animation:gb-geser .25s ease}
+@keyframes gb-geser{from{opacity:0;transform:translateY(12px)}}
+#gerbang .gb-logo{width:72px;height:72px;border-radius:18px;align-self:center}
+#gerbang h2{margin:0;font-size:1.6rem;letter-spacing:.12em}
+#gerbang p{margin:0;color:#a9adc4;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
+#gerbang .gb-atau{font-size:.8rem}
+#gerbang input{width:100%;min-height:48px;margin:0;background:#ffffff12;border-radius:14px;padding:10px 16px;color:#f4f5fa;outline:none}
+#gerbang button{display:block;width:100%;min-height:48px;text-align:center;border-radius:30px}
+#gerbang .gb-google{background:#f4f5fa;color:#111;font-weight:700;margin-top:6px}
+#gerbang .gb-utama{background:#8274f3;color:#fff;font-weight:700}
+#gerbang .gb-tautan{background:none;min-height:44px;color:#b9b2ff;font-size:.9rem}
+#gerbang .gb-info{min-height:2.6em;color:#ffd479}
