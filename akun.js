@@ -2,7 +2,7 @@
 (()=>{
 const CFG={apiKey:'AIzaSyBGgZPjrSjUH2vkdzke62QQS3Y6vO8AijI',authDomain:'astrum-27.firebaseapp.com',projectId:'astrum-27',appId:'1:583967711358:web:6784950ac64d067a30f82f'};
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-let fb, janji, sibuk=false, status='', terakhir=0;
+let fb, janji, segar=false, sibuk=false, status='', terakhir=0;
 const pengguna=()=>fb?.auth.currentUser, sah=u=>!!u&&u.emailVerified;
 function muat(){
   return janji??=Promise.all(['app','auth','firestore-lite'].map(n=>import(SDK+n+'.js'))).then(async([a,au,fs])=>{
@@ -114,8 +114,9 @@ async function sinkron(){
     terakhir=Date.now();
     status='Tersinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
   }catch(e){
-    status=e?.code==='permission-denied'?'Email ini belum diizinkan di rules database.':'Gagal sinkron, dicoba lagi nanti.';
+    status=e?.code==='permission-denied'?'Akun ini belum punya akses sinkron. Hubungi pemilik aplikasi.':'Gagal sinkron, dicoba lagi nanti.';
     console.warn('sinkron',e);
+    if(e?.code==='permission-denied'&&!segar){segar=true;u.getIdToken?.(true).then(sinkron,()=>{})}
   }finally{sibuk=false;gambar()}
 }
 async function adaPerubahan(){
@@ -126,7 +127,7 @@ async function adaPerubahan(){
 
 // ---- tampilan ----
 const PESAN={'auth/invalid-credential':'Email atau password salah. Kalau biasanya pakai Google, tekan Lanjut dengan Google.','auth/email-already-in-use':'Email ini sudah terdaftar. Silakan masuk.','auth/weak-password':'Password minimal 6 karakter.','auth/invalid-email':'Tulis email yang benar.','auth/missing-email':'Tulis email dulu.','auth/missing-password':'Tulis password dulu.','auth/popup-blocked':'Jendela Google diblokir browser.','auth/popup-closed-by-user':'Login Google belum selesai.','auth/network-request-failed':'Tidak ada koneksi.','auth/too-many-requests':'Terlalu sering mencoba. Tunggu sebentar.','auth/provider-already-linked':'Password sudah pernah dibuat.'};
-const salah=e=>PESAN[e?.code]||'Gagal: '+(e?.code||e?.message);
+const salah=e=>PESAN[e?.code]||(console.warn('akun',e),'Ada kendala. Coba lagi sebentar.'); // kode teknis hanya untuk developer
 const ket=(teks,kelas)=>elemen('p',kelas||'akun-ket',teks);
 const kolom=(tipe,label,isi)=>Object.assign(elemen('input'),{type:tipe,placeholder:label,autocomplete:isi,ariaLabel:label});
 
