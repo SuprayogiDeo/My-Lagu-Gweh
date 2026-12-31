@@ -450,10 +450,3 @@ nav .nav-icon{display:block;width:26px;height:26px;flex:none}
 #alat input{flex:1;min-width:0;width:auto;padding:0 14px}
 #alat select{flex:0 0 auto;max-width:46%;padding:0 10px}
 @media(min-width:900px){#alat{max-width:520px}}
-
-/* statistik dengaran */
-#lagu>li.angka{display:flex;gap:8px;grid-column:1/-1;padding:0;border:0}
-#lagu>li.angka div{flex:1;padding:14px 8px;border-radius:14px;background:#141a2c;text-align:center}
-#lagu>li.angka b{display:block;font-size:1.5rem}
-#lagu>li.angka small{color:#B8BED4}
-#lagu>li>.nomor{flex:0 0 22px;text-align:center;color:#8f96ad;font-weight:700;font-variant-numeric:tabular-nums}
