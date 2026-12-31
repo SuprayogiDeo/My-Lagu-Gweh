@@ -114,7 +114,7 @@ async function sinkron(){
     terakhir=Date.now();
     status='Tersinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
   }catch(e){
-    status=e?.code==='permission-denied'?'Akun ini belum punya akses sinkron. Hubungi pemilik aplikasi.':'Gagal sinkron, dicoba lagi nanti.';
+    status='Belum tersinkron';
     console.warn('sinkron',e);
     if(e?.code==='permission-denied'&&!segar){segar=true;u.getIdToken?.(true).then(sinkron,()=>{})}
   }finally{sibuk=false;gambar()}
@@ -127,7 +127,7 @@ async function adaPerubahan(){
 
 // ---- tampilan ----
 const PESAN={'auth/invalid-credential':'Email atau password salah. Kalau biasanya pakai Google, tekan Lanjut dengan Google.','auth/email-already-in-use':'Email ini sudah terdaftar. Silakan masuk.','auth/weak-password':'Password minimal 6 karakter.','auth/invalid-email':'Tulis email yang benar.','auth/missing-email':'Tulis email dulu.','auth/missing-password':'Tulis password dulu.','auth/popup-blocked':'Jendela Google diblokir browser.','auth/popup-closed-by-user':'Login Google belum selesai.','auth/network-request-failed':'Tidak ada koneksi.','auth/too-many-requests':'Terlalu sering mencoba. Tunggu sebentar.','auth/provider-already-linked':'Password sudah pernah dibuat.'};
-const salah=e=>PESAN[e?.code]||(console.warn('akun',e),'Ada kendala. Coba lagi sebentar.'); // kode teknis hanya untuk developer
+const salah=e=>PESAN[e?.code]||(console.warn('akun',e),'Terjadi kesalahan. Coba lagi.'); // kode teknis hanya untuk developer
 const ket=(teks,kelas)=>elemen('p',kelas||'akun-ket',teks);
 const kolom=(tipe,label,isi)=>Object.assign(elemen('input'),{type:tipe,placeholder:label,autocomplete:isi,ariaLabel:label});
 
