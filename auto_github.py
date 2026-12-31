@@ -160,7 +160,10 @@ daftar_judul = [b.strip() for b in open(FILE_INPUT, encoding="utf-8") if b.strip
 if not any(os.path.isdir(os.path.join("_gudang", r)) for r in GUDANG):
     raise SystemExit("Folder _gudang belum ada. Jalankan lewat tambah_lagu.bat versi baru.")
 
-for query in daftar_judul:
+for baris in daftar_judul:
+    # "Artis - Judul | https://youtu.be/...": versi di link itu yang diunduh
+    query, _, tautan = (x.strip() for x in baris.partition("|"))
+    sumber = tautan if tautan.startswith(("https://", "http://")) else query
     nama_aman = bersihkan_nama(query)
     rel_mp3 = f"{FOLDER_MUSIK}/{nama_aman}.mp3"
 
@@ -175,7 +178,7 @@ for query in daftar_judul:
         baru = True
 
     # 1. Unduh MP3 jika belum ada
-    if baru and not os.path.exists(rel_mp3) and not unduh_video(query, nama_aman, rel_mp3):
+    if baru and not os.path.exists(rel_mp3) and not unduh_video(sumber, nama_aman, rel_mp3):
         opsi = {
             "format": "bestaudio/best",
             "default_search": "ytsearch1",
@@ -189,7 +192,7 @@ for query in daftar_judul:
             ],
         }
         with yt_dlp.YoutubeDL(opsi) as ydl:
-            ydl.download([query])
+            ydl.download([sumber])
 
     # 2. Daftarkan ke bank.json + ambil sampul resmi 500x500 (lirik disimpan di atas)
     if baru and os.path.exists(rel_mp3):
