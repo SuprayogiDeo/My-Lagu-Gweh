@@ -506,3 +506,4 @@ dialog#gerbang{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-
 #profil h3{color:#f4f5fa}
 #profil .pf-edit,#profil .pf-tautan,#profil .pf-ganti{width:fit-content}
 #profil .pf-tautan{text-align:center}
+#profil .pf-status:empty{display:none}
