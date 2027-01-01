@@ -25,6 +25,7 @@ function menu(){
       if(cur===null){queue=x;cur=x[0];tandaiSumber();susun();play(cur)}else{antre.unshift(...x);ingat();pesan('Diputar berikutnya')}}),
     item('M12 5v14M5 12h14','Tambah lagu',()=>pilihLagu(current())),
     item('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13','Hapus playlist',()=>$('hapusPl').click(),'merah'));
+  window.menuBareng?.(pop,item,current());
   body.classList.add('plMenu');
 }
 function edit(){

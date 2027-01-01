@@ -59,11 +59,12 @@ function gabung(dasar,lokal,awan){
 }
 
 // ---- data di perangkat ini (lagu dari file HP tidak ikut, filenya hanya ada di sini) ----
-const isiList=l=>({name:l.name,ket:l.ket||'',foto:l.foto||'',fav:!!l.fav,pin:!!l.pin,ids:l.ids.filter(bank)});
+// isi playlist bersama diurus bareng.js; di sini cukup tandanya
+const isiList=l=>l.bagi?{name:'',ket:'',foto:'',fav:!!l.fav,pin:!!l.pin,ids:[],bagi:l.bagi}:{name:l.name,ket:l.ket||'',foto:l.foto||'',fav:!!l.fav,pin:!!l.pin,ids:l.ids.filter(bank)};
 const daftarLokal=()=>req(store('lists').getAll());
 const taruh=l=>req(store('lists','readwrite').put(l));
 async function potret(){
-  const ls=await daftarLokal();
+  const ls=(await daftarLokal()).filter(l=>!l.sementara);
   for(const l of ls){
     const dipegang=lists.find(x=>x.id===l.id); // tampilan menyimpan ulang objek ini, jadi id-nya harus ikut
     if(!l.sid){l.sid=dipegang?.sid||crypto.randomUUID();await taruh(l)}
@@ -82,7 +83,7 @@ async function terapkan(d){
   Object.assign(hitung,d.hitung); tulis('hitung',hitung);
   riwayat.splice(0,riwayat.length,...d.riwayat,...lainRiw); tulis('riwayat',riwayat);
   tulis(RIWAYAT_VIDEO,Object.values(d.tonton).sort((x,y)=>waktu(y)-waktu(x))); tulis(TONTON_NANTI,d.nanti); tulis('profil',d.profil);
-  const ada=new Map((await daftarLokal()).map(l=>[l.sid,l]));
+  const ada=new Map((await daftarLokal()).filter(l=>!l.sementara).map(l=>[l.sid,l]));
   for(const [sid,l] of ada){
     if(d.lists[sid]||l.ids.some(i=>!bank(i)))continue; // playlist berisi lagu dari HP tidak dihapus dari jauh
     if(view===l.id)view='playlist';
@@ -91,6 +92,7 @@ async function terapkan(d){
   for(const [sid,x] of Object.entries(d.lists)){
     const lama=ada.get(sid);
     if(lama&&s(isiList(lama))===s(x))continue;
+    if(x.bagi){await taruh({name:'Playlist',ids:[],...lama,sid,bagi:x.bagi,fav:x.fav,pin:x.pin});continue}
     await taruh({...lama,...x,sid,foto:x.foto||undefined,ids:[...x.ids,...(lama?.ids.filter(i=>!bank(i))||[])]});
   }
   await load();
@@ -98,7 +100,7 @@ async function terapkan(d){
 // sinkron pertama: playlist bernama sama di dua perangkat dianggap satu
 async function samakanNama(awan,dasar){
   await potret();
-  const ls=await daftarLokal(), punya=new Set(ls.map(l=>l.sid));
+  const ls=(await daftarLokal()).filter(l=>!l.bagi&&!l.sementara), punya=new Set(ls.map(l=>l.sid));
   for(const l of ls){
     if(awan.lists[l.sid]||dasar.lists[l.sid])continue;
     const cocok=Object.entries(awan.lists).find(([k,x])=>x.name===l.name&&!punya.has(k)&&!dasar.lists[k]);
@@ -226,6 +228,7 @@ function tampil(nama,info=''){
 }
 
 // halaman profil (sudah masuk)
+window.akun={fb:()=>fb};
 const lembar=Object.assign(elemen('dialog'),{id:'profil'});
 document.body.append(lembar);
 const namaBawaan=u=>u.displayName||u.email.split('@')[0];
@@ -255,11 +258,13 @@ function lihat(){
     isi.push(rak);
   }
   isi.push(elemen('h3','','Playlist'));
-  if(lists.length)isi.push(...lists.map(l=>{
+  const punyaku=lists.filter(l=>!l.sementara);
+  if(punyaku.length)isi.push(...punyaku.map(l=>{
     const k=btn('',l.name,()=>{lembar.close();buka(l.id)},'pf-pl'), t=elemen('span');
     t.append(elemen('b','',l.name),elemen('small','',l.ids.length+' lagu'));
     k.append(kolase(cariLagu(l.ids),l.foto),t); return k;
   })); else isi.push(elemen('p','pf-kosong','Belum ada playlist.'));
+  isi.push(btn('Buka link playlist','Buka link playlist',bukaLink,'pf-tautan'));
   isi.push(elemen('p','pf-status',status),elemen('p','pf-kosong',u.email));
   if(!u.providerData.some(x=>x.providerId==='password'))isi.push(btn('Buat password','Buat password',buatSandi,'pf-tautan'));
   isi.push(btn('Keluar','Keluar',async()=>{await fb.au.signOut(fb.auth);tulis('sudahMasuk',false);status='';audio.pause();lembar.close();bukaGerbang()},'pf-tautan'));
@@ -288,6 +293,10 @@ function ubah(){
   formulir('Edit profil',[pratinjau,file,nama,ketIsi,elemen('h3','','Lagu favorit di profil (opsional, maks. 3)'),daftar],async()=>{
     tulis('profil',{nama:nama.value.trim(),ket:ketIsi.value.trim(),foto:foto||'',lagu:[...pilihan]});
   });
+}
+function bukaLink(){
+  const tautan=kolom('text','Tempel link playlist','off');
+  formulir('Buka link playlist',[tautan],async()=>{if(!window.bareng?.buka(tautan.value))return pesan('Link tidak valid');setTimeout(()=>lembar.close(),0)});
 }
 function buatSandi(){
   const sandi=kolom('password','Password baru','new-password');

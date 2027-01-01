@@ -507,3 +507,9 @@ dialog#gerbang{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-
 #profil .pf-edit,#profil .pf-tautan,#profil .pf-ganti{width:fit-content}
 #profil .pf-tautan{text-align:center}
 #profil .pf-status:empty{display:none}
+/* playlist bersama */
+.bareng-foto{position:relative;flex:none;width:26px;height:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#8274f3;font-size:.75rem;font-weight:700}
+.bareng-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+dialog .bareng-ket{margin:4px 14px 10px;color:#a7a7a7;font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+dialog .bareng-keluarkan{width:auto;color:#ff8a8a}
+body.hanyalihat .plPop [aria-label="Edit"],body.hanyalihat .plPop [aria-label="Tambah lagu"],body.hanyalihat .kepala [aria-label="Tambah lagu"],body.hanyalihat #lagu li[data-k^="saran"]{display:none}

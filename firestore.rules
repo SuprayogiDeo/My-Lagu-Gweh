@@ -7,5 +7,24 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.uid == uid;
     }
+    // Playlist bersama: hanya yang memegang link (tidak bisa didaftar), ditulis pembuat atau anggota.
+    match /berbagi/{id} {
+      function masuk() { return request.auth != null && request.auth.token.email_verified == true; }
+      function saya() { return request.auth.uid; }
+      function berubah() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      // mengubah hanya baris keanggotaan milik sendiri (bergabung atau keluar)
+      function hanyaDiri() {
+        return berubah().hasOnly(['anggota'])
+          && request.resource.data.anggota.diff(resource.data.anggota).affectedKeys().hasOnly([saya()]);
+      }
+      allow get: if masuk();
+      allow create: if masuk() && request.resource.data.pemilik == saya();
+      allow update: if masuk() && (
+        (resource.data.pemilik == saya() && request.resource.data.pemilik == saya())
+        || (resource.data.kolab == true && saya() in resource.data.anggota && berubah().hasOnly(['json']))
+        || (hanyaDiri() && (resource.data.kolab == true || !(saya() in request.resource.data.anggota)))
+      );
+      allow delete: if masuk() && resource.data.pemilik == saya();
+    }
   }
 }
