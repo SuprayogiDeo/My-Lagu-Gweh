@@ -141,7 +141,7 @@ function bukaArtis(a){
   const cover=coverDari(lagu), p=halaman(a,cover,'jartis'), ids=lagu.map(s=>s.id);p.artis=a;
   const hero=elemen('div','jhero');
   if(cover){const i=new Image();i.src=cover;i.alt='';hero.append(i)}
-  hero.append(elemen('h1','',a),btn('▶','Putar '+a,()=>putar(ids,ids[0],a),'jputar'));
+  hero.append(elemen('h1','',a),btn('▶\uFE0E','Putar '+a,()=>putar(ids,ids[0],a),'jputar'));
   const badan=elemen('div');p.isi.append(hero,badan);
   const bagian=(judul,songsnya,aksi)=>{
     const j=elemen('div','jjudul'), ul=elemen('ul','jdaftar');j.append(elemen('h2','',judul));
@@ -181,7 +181,7 @@ function bukaAlbum(al,asal){
   const besar=elemen('div','jsampul');
   if(al.cover){const i=new Image();i.src=al.cover;i.alt='';besar.append(i)}
   const aksi=elemen('div','jaksi');
-  aksi.append(tombolAcak('Acak',()=>acakPutar(al.lagu,al.nama)),btn('▶ Putar','Putar',()=>putar(ids,ids[0],al.nama),'jputar'),
+  aksi.append(tombolAcak('Acak',()=>acakPutar(al.lagu,al.nama)),btn('▶\uFE0E Putar','Putar',()=>putar(ids,ids[0],al.nama),'jputar'),
     btn('＋','Simpan sebagai playlist',()=>buatPlaylist([...ids])));
   const ul=elemen('ul','jdaftar');
   ul.append(...al.lagu.map((s,i)=>barisLagu(s,ids,al.nama,elemen('span','jnomor',String(i+1)))));

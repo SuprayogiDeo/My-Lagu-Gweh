@@ -924,12 +924,26 @@
   window.cuTubeSetVideos=list=>{pakaiDaftar(list);renderCuTube()};
   window.cuTubeVideoActive=()=>!!selected;
   window.cuTubeKembali=()=>!!kembaliCari?.();
+  // Daftar video disusun saat senggang supaya tab CuTube terbuka tanpa jeda.
+  let jadwal=0;
+  function siapkan(){
+    clearTimeout(jadwal);
+    jadwal=setTimeout(()=>{
+      const host=root();
+      if(!host||host.firstChild||!daftarVideo.length||(typeof view!=='undefined'&&view==='cutube'))return;
+      renderCuTube();host.hidden=true;
+      [...host.querySelectorAll('img')].slice(0,6).forEach(i=>{new Image().src=i.src});
+    },600);
+  }
   window.closeCuTube=()=>{
     stopCuTubeMedia();
-    selected=null;
-    kembaliCari=null;document.body.classList.remove('cu-cari');
-    const host=root();if(host)host.replaceChildren();
+    const host=root();
+    if(selected||kembaliCari){
+      selected=null;kembaliCari=null;document.body.classList.remove('cu-cari');
+      host?.replaceChildren();
+    }
+    siapkan();
   };
-  muatVideo();
+  muatVideo().then(siapkan);
   addEventListener('online',muatVideo);
 })();

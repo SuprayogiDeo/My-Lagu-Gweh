@@ -1,4 +1,4 @@
-const C='wavera-v150', M='laguku-musik', G='wavera-sampul', F=['./','index.html','app.js?v=150','animasi.js','tampilan.js','tampilan.css','playlist.js','playlist.css','jelajah.js','jelajah.css','cutube.js?v=150','akun.js','bareng.js','cutube.css','wavera.css','wavera-motion.css','manifest.json','bank.json','video.json','icon-192.png','icon-512.png'];
+const C='wavera-v151', M='laguku-musik', G='wavera-sampul', F=['./','index.html','app.js?v=151','animasi.js','tampilan.js','tampilan.css','playlist.js','playlist.css','jelajah.js','jelajah.css','cutube.js?v=151','akun.js','bareng.js','cutube.css','wavera.css','wavera-motion.css','manifest.json','bank.json','video.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M&&k!==G).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 async function musik(req){

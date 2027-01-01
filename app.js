@@ -224,8 +224,9 @@ function geserHalaman(lama,baru){
   for(const el of [$('judulTab'),$('lagu'),$('cutubeRoot')]){
     if(!el||el.hidden)continue;
     el.getAnimations().filter(a=>a.id==='pindah').forEach(a=>a.cancel());
-    // CuTube hanya dipudarkan: digeser akan memindahkan bilah yang menempel di dalamnya
-    const dari=el.id==='cutubeRoot'?{opacity:0}:{translate:x+'px 0',opacity:0};
+    // CuTube sudah disiapkan di belakang layar, jadi tampil seketika
+    if(!masuk&&el.id==='cutubeRoot')continue;
+    const dari=el.id==='cutubeRoot'?{opacity:0}:{translate:x+'px 0',opacity:masuk?0:1};
     el.animate([dari,{translate:el.id==='cutubeRoot'?'none':'0 0',opacity:1}],{id:'pindah',duration:masuk?360:260,easing:'cubic-bezier(.32,.72,0,1)'});
   }
 }
@@ -313,7 +314,7 @@ function kartuSorot(s,ids,label){
   if(s.cover){const i=new Image();i.src=s.cover;i.alt='';i.onerror=()=>i.remove();latar.append(i)}
   const t=teksLagu(s);t.prepend(elemen('em','',label));
   li.dataset.k=s.id+label; li.dataset.lagu=s.id;
-  const b=tombolLagu('utama',s,ids,label,sampul(s),t,elemen('span','mainkan','▶\uFE0E'));
+  const b=tombolLagu('utama',s,ids,label,sampul(s),t,elemen('span','mainkan'));
   b.onclick=()=>String(cur)===String(s.id)?toggle():putar(ids,s.id,label);
   li.append(latar,b);
   return li;
@@ -321,7 +322,7 @@ function kartuSorot(s,ids,label){
 function tandaiSorot(){
   const li=document.querySelector('#lagu>.sorot'); if(!li)return;
   const main=li.dataset.lagu===String(cur)&&!audio.paused;
-  li.querySelector('.mainkan').textContent=main?'⏸\uFE0E':'▶\uFE0E';
+  li.querySelector('.mainkan').classList.toggle('jeda',main);
   li.querySelector('.utama').setAttribute('aria-label',(main?'Jeda ':'Putar ')+li.querySelector('.teks b').textContent);
 }
 audio.addEventListener('play',tandaiSorot);

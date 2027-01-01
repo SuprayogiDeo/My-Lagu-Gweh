@@ -242,32 +242,42 @@ function gambar(){
   const u=pengguna(); if(!u||!lembar.open)return;
   const st=lembar.querySelector('.pf-status'); if(st)st.textContent=status;
 }
+// warna halaman diambil dari foto profil, atau sampul lagu favorit bila foto tidak bisa dibaca
+function warnaProfil(sumber){
+  const coba=i=>{
+    if(i>=sumber.length)return;
+    const g=new Image(); g.crossOrigin='anonymous';
+    g.onload=()=>{try{palet(g).forEach((w,n)=>lembar.style.setProperty('--p'+(n+1),w))}catch{coba(i+1)}};
+    g.onerror=()=>coba(i+1); g.src=sumber[i];
+  };
+  ['--p1','--p2','--p3'].forEach(k=>lembar.style.removeProperty(k)); coba(0);
+}
 function lihat(){
-  const u=pengguna(), p=baca('profil',{});
-  const kepala=elemen('div','pf-kepala'), src=p.foto||u.photoURL;
-  if(src)kepala.style.setProperty('--latar','url("'+src.replace(/"/g,'%22')+'")');
-  kepala.append(btn('✕','Tutup',()=>lembar.close(),'pf-tutup'),fotoBulat(u,p),elemen('h2','',p.nama||namaBawaan(u)));
+  const u=pengguna(), p=baca('profil',{}), lagu=lagunya(p), punyaku=lists.filter(l=>!l.sementara);
+  warnaProfil([p.foto||u.photoURL,...lagu.map(x=>x.cover),...punyaku.flatMap(l=>cariLagu(l.ids).map(x=>x.cover))].filter(Boolean));
+  const kepala=elemen('div','pf-kepala'), angka=elemen('div','pf-angka');
+  angka.append(...[[punyaku.length,'Playlist'],[favorit.size,'Disukai']].map(([n,nama])=>{const s=elemen('span');s.append(elemen('b','',String(n)),elemen('small','',nama));return s}));
+  kepala.append(fotoBulat(u,p),elemen('h2','',p.nama||namaBawaan(u)));
   if(p.ket)kepala.append(elemen('p','',p.ket));
-  kepala.append(btn('Edit profil','Edit profil',ubah,'pf-edit'));
-  const isi=[kepala];
-  const lagu=lagunya(p);
+  kepala.append(angka,btn('Edit profil','Edit profil',ubah,'pf-edit'));
+  const isi=[btn('✕','Tutup',()=>lembar.close(),'pf-tutup'),kepala];
   if(lagu.length){
     isi.push(elemen('h3','','Lagu favorit'));
-    const rak=elemen('div','pf-lagu');
-    rak.append(...lagu.map(x=>{const k=btn('',x.title,()=>{lembar.close();putar(lagu.map(y=>y.id),x.id,'Favorit')});k.append(sampul(x),elemen('b','',x.title),elemen('small','',x.artist||''));return k}));
+    const rak=elemen('div','pf-lagu n'+lagu.length);
+    rak.append(...lagu.map(x=>{const k=btn('',x.title,()=>{lembar.close();putar(lagu.map(y=>y.id),x.id,'Favorit')}),t=elemen('span','pf-teks');t.append(elemen('b','',x.title),elemen('small','',x.artist||''));k.append(sampul(x),t);return k}));
     isi.push(rak);
   }
   isi.push(elemen('h3','','Playlist'));
-  const punyaku=lists.filter(l=>!l.sementara);
-  if(punyaku.length)isi.push(...punyaku.map(l=>{
-    const k=btn('',l.name,()=>{lembar.close();buka(l.id)},'pf-pl'), t=elemen('span');
-    t.append(elemen('b','',l.name),elemen('small','',l.ids.length+' lagu'));
-    k.append(kolase(cariLagu(l.ids),l.foto),t); return k;
-  })); else isi.push(elemen('p','pf-kosong','Belum ada playlist.'));
-  isi.push(btn('Buka link playlist','Buka link playlist',bukaLink,'pf-tautan'));
-  isi.push(elemen('p','pf-status',status),elemen('p','pf-kosong',u.email));
-  if(!u.providerData.some(x=>x.providerId==='password'))isi.push(btn('Buat password','Buat password',buatSandi,'pf-tautan'));
-  isi.push(btn('Keluar','Keluar',async()=>{await fb.au.signOut(fb.auth);tulis('sudahMasuk',false);status='';audio.pause();lembar.close();bukaGerbang()},'pf-tautan'));
+  if(punyaku.length){
+    const rak=elemen('div','pf-rak');
+    rak.append(...punyaku.map(l=>{const k=btn('',l.name,()=>{lembar.close();buka(l.id)},'pf-pl');k.append(kolase(cariLagu(l.ids),l.foto),elemen('b','',l.name),elemen('small','',l.ids.length+' lagu'));return k}));
+    isi.push(rak);
+  }else isi.push(elemen('p','pf-kosong','Belum ada playlist.'));
+  const menu=elemen('div','pf-menu');
+  menu.append(btn('Buka link playlist','Buka link playlist',bukaLink,'pf-tautan'));
+  if(!u.providerData.some(x=>x.providerId==='password'))menu.append(btn('Buat password','Buat password',buatSandi,'pf-tautan'));
+  menu.append(btn('Keluar','Keluar',async()=>{await fb.au.signOut(fb.auth);tulis('sudahMasuk',false);status='';audio.pause();lembar.close();bukaGerbang()},'pf-tautan pf-keluar'));
+  isi.push(menu,elemen('p','pf-status',status),elemen('p','pf-kosong',u.email));
   const kotak=elemen('div','pf-isi'); kotak.append(...isi); lembar.replaceChildren(kotak);
 }
 function formulir(judul,isian,simpan){
@@ -285,12 +295,22 @@ function ubah(){
   file.onchange=async()=>{try{foto=await kecilkan(file.files[0]);pratinjau.replaceChildren(fotoBulat(u,{...p,foto}),elemen('small','','Ganti foto'))}catch{pesan('Foto tidak bisa dibaca')}};
   const nama=Object.assign(kolom('text','Nama','nickname'),{value:p.nama||namaBawaan(u),maxLength:30});
   const ketIsi=Object.assign(elemen('textarea'),{placeholder:'Deskripsi singkat',value:p.ket||'',maxLength:120,rows:2});
-  const pilihan=new Set(lagunya(p).map(x=>x.id)), daftar=elemen('div','pf-pilih');
-  daftar.append(...cariLagu([...favorit]).map(x=>{
-    const k=btn('',x.title,()=>{if(pilihan.has(x.id))pilihan.delete(x.id);else if(pilihan.size<3)pilihan.add(x.id);else return pesan('Maksimal 3 lagu');k.classList.toggle('on',pilihan.has(x.id))},pilihan.has(x.id)?'on':'');
-    k.append(sampul(x,true),elemen('b','',x.title)); return k;
-  }));
-  formulir('Edit profil',[pratinjau,file,nama,ketIsi,elemen('h3','','Lagu favorit di profil (opsional, maks. 3)'),daftar],async()=>{
+  const pilihan=new Set(lagunya(p).map(x=>x.id));
+  const terpilih=elemen('div','pf-terpilih'), daftar=elemen('div','pf-pilih');
+  const cari=Object.assign(kolom('search','Cari judul atau penyanyi','off'),{className:'pf-cari'});
+  function susunPilih(){
+    terpilih.replaceChildren(...cariLagu([...pilihan]).map(x=>{const k=btn('','Lepas '+x.title,()=>{pilihan.delete(x.id);susunPilih()});k.append(sampul(x),elemen('b','',x.title),elemen('i','','✕'));return k}));
+    const q=cari.value.trim().toLowerCase();
+    // tanpa kata cari: saran dari lagu yang disukai dan baru diputar
+    const hasil=q?allSongs().filter(x=>(x.title+' '+(x.artist||'')).toLowerCase().includes(q)):cariLagu([...new Set([...favorit,...riwayat])]);
+    daftar.replaceChildren(...hasil.slice(0,20).map(x=>{
+      const k=btn('',x.title,()=>{if(pilihan.has(x.id))pilihan.delete(x.id);else if(pilihan.size<3)pilihan.add(x.id);else return pesan('Maksimal 3 lagu');susunPilih()},pilihan.has(x.id)?'on':''), t=elemen('span','pf-teks');
+      t.append(elemen('b','',x.title),elemen('small','',x.artist||'')); k.append(sampul(x,true),t); return k;
+    }));
+    if(q&&!hasil.length)daftar.append(elemen('p','pf-kosong','Lagu tidak ditemukan.'));
+  }
+  cari.oninput=susunPilih; susunPilih();
+  formulir('Edit profil',[pratinjau,file,nama,ketIsi,elemen('h3','','Lagu favorit (opsional, maks. 3)'),terpilih,cari,daftar],async()=>{
     tulis('profil',{nama:nama.value.trim(),ket:ketIsi.value.trim(),foto:foto||'',lagu:[...pilihan]});
   });
 }
