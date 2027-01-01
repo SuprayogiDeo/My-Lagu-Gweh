@@ -273,8 +273,15 @@ function lihat(){
     rak.append(...punyaku.map(l=>{const k=btn('',l.name,()=>{lembar.close();buka(l.id)},'pf-pl');k.append(kolase(cariLagu(l.ids),l.foto),elemen('b','',l.name),elemen('small','',l.ids.length+' lagu'));return k}));
     isi.push(rak);
   }else isi.push(elemen('p','pf-kosong','Belum ada playlist.'));
+  const teman=p.teman||[];
+  if(teman.length){
+    const daftarTeman=elemen('div','pf-menu pf-teman');
+    daftarTeman.append(...teman.map(t=>btn(t.n,'Profil '+t.n,()=>lihatTeman(t.u),'pf-tautan')));
+    isi.push(elemen('h3','','Teman'),daftarTeman);
+  }
   const menu=elemen('div','pf-menu');
-  menu.append(btn('Buka link playlist','Buka link playlist',bukaLink,'pf-tautan'));
+  menu.append(btn('Bagikan profil','Bagikan profil',bagikanProfil,'pf-tautan'),btn('Buka link','Buka link',bukaLink,'pf-tautan'));
+  if(baca('profilTerbit',false))terbitkan().catch(e=>console.warn('profil',e)); // yang sudah dibagikan ikut diperbarui
   if(!u.providerData.some(x=>x.providerId==='password'))menu.append(btn('Buat password','Buat password',buatSandi,'pf-tautan'));
   menu.append(btn('Keluar','Keluar',async()=>{await fb.au.signOut(fb.auth);tulis('sudahMasuk',false);status='';audio.pause();lembar.close();bukaGerbang()},'pf-tautan pf-keluar'));
   isi.push(menu,elemen('p','pf-status',status),elemen('p','pf-kosong',u.email));
@@ -311,13 +318,65 @@ function ubah(){
   }
   cari.oninput=susunPilih; susunPilih();
   formulir('Edit profil',[pratinjau,file,nama,ketIsi,elemen('h3','','Lagu favorit (opsional, maks. 3)'),terpilih,cari,daftar],async()=>{
-    tulis('profil',{nama:nama.value.trim(),ket:ketIsi.value.trim(),foto:foto||'',lagu:[...pilihan]});
+    tulis('profil',{...p,nama:nama.value.trim(),ket:ketIsi.value.trim(),foto:foto||'',lagu:[...pilihan]});
   });
 }
-function bukaLink(){
-  const tautan=kolom('text','Tempel link playlist','off');
-  formulir('Buka link playlist',[tautan],async()=>{if(!window.bareng?.buka(tautan.value))return pesan('Link tidak valid');setTimeout(()=>lembar.close(),0)});
+// profil teman: hanya yang sengaja dibagikan; playlistnya hanya yang sudah pernah dibagikan pemiliknya
+const POLA_PROFIL=/#u=([A-Za-z0-9]{10,60})/;
+const dokProfil=uid=>fb.fs.doc(fb.db,'profil',uid);
+async function terbitkan(){
+  const u=pengguna(), p=baca('profil',{});
+  await fb.fs.setDoc(dokProfil(u.uid),{n:p.nama||namaBawaan(u),f:p.foto||u.photoURL||'',ket:p.ket||'',lagu:lagunya(p).map(x=>x.id),
+    pl:lists.filter(l=>l.bagi&&l.peran==='pemilik'&&!l.kolab).map(l=>({b:l.bagi,n:l.name,j:l.ids.length}))});
 }
+async function bagikanProfil(){
+  try{
+    await terbitkan(); tulis('profilTerbit',true);
+    const url=location.origin+location.pathname+'#u='+pengguna().uid;
+    const isian=Object.assign(kolom('text','Link profil','off'),{value:url,readOnly:true});
+    const salin=btn('Salin link','Salin link',async()=>{try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);pesan('Link disalin')}}catch{isian.select()}},'pf-edit');
+    const kotak=elemen('div','pf-isi pf-form');
+    kotak.append(elemen('h2','','Bagikan profil'),elemen('p','pf-kosong','Teman bisa melihat foto, deskripsi, lagu favorit, dan playlist yang sudah kamu bagikan.'),isian,salin,btn('Kembali','Kembali',lihat,'pf-tautan'));
+    lembar.replaceChildren(kotak);
+  }catch(e){console.warn('profil',e);pesan('Terjadi kesalahan. Coba lagi.')}
+}
+async function lihatTeman(uid){
+  try{
+    const d=await fb.fs.getDoc(dokProfil(uid));
+    if(!d.exists())return pesan('Profil tidak ditemukan');
+    const x=d.data(), lagu=cariLagu(x.lagu||[]).slice(0,3), p=baca('profil',{}), teman=p.teman||[];
+    warnaProfil([x.f,...lagu.map(y=>y.cover)].filter(Boolean));
+    const kepala=elemen('div','pf-kepala');
+    kepala.append(fotoBulat({email:x.n+'@',displayName:x.n},{foto:x.f}),elemen('h2','',x.n));
+    if(x.ket)kepala.append(elemen('p','',x.ket));
+    if(uid!==pengguna().uid){
+      const ada=teman.some(t=>t.u===uid);
+      kepala.append(btn(ada?'Hapus dari teman':'Tambah teman','Teman',()=>{tulis('profil',{...p,teman:ada?teman.filter(t=>t.u!==uid):[...teman,{u:uid,n:x.n}]});lihatTeman(uid)},'pf-edit'));
+    }
+    const isi=[btn('✕','Kembali',lihat,'pf-tutup'),kepala];
+    if(lagu.length){
+      const rak=elemen('div','pf-lagu n'+lagu.length);
+      rak.append(...lagu.map(y=>{const k=btn('',y.title,()=>{lembar.close();putar(lagu.map(z=>z.id),y.id,'Favorit '+x.n)}),t=elemen('span','pf-teks');t.append(elemen('b','',y.title),elemen('small','',y.artist||''));k.append(sampul(y),t);return k}));
+      isi.push(elemen('h3','','Lagu favorit'),rak);
+    }
+    if(x.pl?.length){
+      const daftarPl=elemen('div','pf-menu');
+      daftarPl.append(...x.pl.map(l=>btn(l.n+' · '+l.j+' lagu',l.n,()=>{if(window.bareng?.buka('#p='+l.b))lembar.close()},'pf-tautan')));
+      isi.push(elemen('h3','','Playlist'),daftarPl);
+    }
+    const kotak=elemen('div','pf-isi'); kotak.append(...isi); lembar.replaceChildren(kotak); lembar.scrollTop=0;
+  }catch(e){console.warn('profil',e);pesan('Terjadi kesalahan. Coba lagi.')}
+}
+function bukaTeman(uid){if(!lembar.open)lembar.showModal();lihatTeman(uid)}
+function bukaLink(){
+  const tautan=kolom('text','Tempel link playlist atau profil','off');
+  formulir('Buka link',[tautan],async()=>{
+    const m=POLA_PROFIL.exec(tautan.value); if(m)return void setTimeout(()=>lihatTeman(m[1]),0);
+    if(!window.bareng?.buka(tautan.value))return pesan('Link tidak valid');setTimeout(()=>lembar.close(),0)});
+}
+// link profil yang dibuka langsung: disimpan dulu, ditampilkan setelah masuk
+function tangkapProfil(){const m=POLA_PROFIL.exec(location.hash);if(m){tulis('tautanProfil',m[1]);history.replaceState(null,'',location.pathname+location.search)}}
+tangkapProfil(); addEventListener('hashchange',()=>{tangkapProfil();otomatis()});
 function buatSandi(){
   const sandi=kolom('password','Password baru','new-password');
   formulir('Buat password',[sandi],async()=>{const u=pengguna();await fb.au.linkWithCredential(u,fb.au.EmailAuthProvider.credential(u.email,sandi.value))});
@@ -331,7 +390,12 @@ b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke=
 document.querySelector('header').append(b);
 if(!baca('sudahMasuk',false))bukaGerbang();
 
-const otomatis=()=>{if(baca('sudahMasuk',false)&&navigator.onLine)muat().then(sinkron).catch(()=>{})};
+function otomatis(){
+  if(baca('sudahMasuk',false)&&navigator.onLine)muat().then(sinkron).then(()=>{
+    const uid=baca('tautanProfil',null);
+    if(uid&&sah(pengguna())){tulis('tautanProfil',null);bukaTeman(uid)}
+  }).catch(()=>{});
+}
 (function tunggu(){if(typeof db!=='undefined'&&db&&bankSongs.length)otomatis();else setTimeout(tunggu,500)})();
 addEventListener('online',otomatis);
 document.addEventListener('visibilitychange',async()=>{

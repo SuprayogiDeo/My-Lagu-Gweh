@@ -8,6 +8,10 @@ service cloud.firestore {
         && request.auth.uid == uid;
     }
     // Playlist bersama: hanya yang memegang link (tidak bisa didaftar), ditulis pembuat atau anggota.
+    match /profil/{uid} {
+      allow get: if request.auth != null && request.auth.token.email_verified == true;
+      allow create, update, delete: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == uid;
+    }
     match /berbagi/{id} {
       function masuk() { return request.auth != null && request.auth.token.email_verified == true; }
       function saya() { return request.auth.uid; }
