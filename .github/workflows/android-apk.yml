@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'feat/android-edge-to-edge-player']
     # The APK hosts the remote web app. Web/UI releases must not rebuild the native package.
-    paths: ['android-app/**']
+    paths: ['android-app/**', 'icon-512.png']
 permissions:
   contents: write
 jobs:
