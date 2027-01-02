@@ -676,7 +676,7 @@
     video.preload='metadata';
     video.setAttribute('playsinline','');
     video.setAttribute('webkit-playsinline','');
-    video.controlsList='nodownload';
+    video.controlsList='nodownload nofullscreen';
     video.poster=thumbnailSources(song)[0]||'';
     let streamUrl=STREAM_WORKER+'/video?id='+encodeURIComponent(song.gdrive_id);
 
@@ -800,7 +800,61 @@
       video.load();
       armTimeout();
     }
-    const layarPenuh=()=>!!(video.webkitDisplayingFullscreen||document.fullscreenElement||document.webkitFullscreenElement);
+    const layarPenuh=()=>!!(
+      video.webkitDisplayingFullscreen||
+      document.fullscreenElement||
+      document.webkitFullscreenElement||
+      document.body.classList.contains('cu-video-immersive')
+    );
+    const tombolPenuh=button('⛶','cu-native-fullscreen-toggle',()=>alihLayarPenuh());
+    tombolPenuh.setAttribute('aria-label','Enter fullscreen');
+    tombolPenuh.title='Fullscreen';
+    function sinkronTombolPenuh(){
+      const aktif=layarPenuh();
+      tombolPenuh.textContent=aktif?'×':'⛶';
+      tombolPenuh.setAttribute('aria-label',aktif?'Exit fullscreen':'Enter fullscreen');
+      tombolPenuh.title=aktif?'Exit fullscreen':'Fullscreen';
+    }
+    function keluarLayarPenuh(){
+      if(document.body.classList.contains('cu-video-immersive')){
+        document.body.classList.remove('cu-video-immersive');
+        frame.classList.remove('cu-video-fullscreen');
+        try{window.WAVERAAndroid?.setImmersive?.(false)}catch{}
+        try{screen.orientation?.unlock?.()}catch{}
+        sinkronTombolPenuh();
+        return true;
+      }
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        try{(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)}catch{}
+        return true;
+      }
+      if(video.webkitDisplayingFullscreen){
+        try{video.webkitExitFullscreen?.()}catch{}
+        return true;
+      }
+      return false;
+    }
+    async function alihLayarPenuh(){
+      if(layarPenuh()){keluarLayarPenuh();return}
+      if(window.WAVERAAndroid?.setImmersive){
+        document.body.classList.add('cu-video-immersive');
+        frame.classList.add('cu-video-fullscreen');
+        sinkronTombolPenuh();
+        try{window.WAVERAAndroid.setImmersive(true)}catch{}
+        try{await screen.orientation?.lock?.('landscape')}catch{}
+        return;
+      }
+      try{
+        if(frame.requestFullscreen)await frame.requestFullscreen();
+        else if(video.requestFullscreen)await video.requestFullscreen();
+        else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+        else toast('Fullscreen is not available on this device.');
+      }catch{toast('Could not enter fullscreen.')}
+      sinkronTombolPenuh();
+    }
+    window.WAVERAExitVideoFullscreen=keluarLayarPenuh;
+    video.addEventListener('webkitbeginfullscreen',sinkronTombolPenuh);
+    video.addEventListener('webkitendfullscreen',sinkronTombolPenuh);
     // Ganti lagu tanpa membongkar pemutar, supaya fullscreen tidak tertutup.
     function gantiDiTempat(baru){
       rememberVideo(baru,false);
@@ -856,7 +910,7 @@
     });
 
     activeMedia=video;
-    frame.append(video,seekFeedback,loading);
+    frame.append(video,seekFeedback,loading,tombolPenuh);
 
     player.append(cahaya(song),frame);
     const title=text('div','cu-video-heading');
@@ -936,6 +990,8 @@
     },600);
   }
   window.closeCuTube=()=>{
+    window.WAVERAExitVideoFullscreen?.();
+    window.WAVERAExitVideoFullscreen=null;
     stopCuTubeMedia();
     const host=root();
     if(selected||kembaliCari){
