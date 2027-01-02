@@ -21,7 +21,7 @@ assert(Array.isArray(videoCatalog), 'CuTube video catalog must be an array');
 assert(videoCatalog.every(v => v && v.youtube_id && v.gdrive_id), 'Every published CuTube video must have YouTube and Google Drive IDs');
 const videoPairs = videoCatalog.map(v => (v.artist || '').trim().toLowerCase() + '|' + (v.title || '').trim().toLowerCase());
 assert.equal(new Set(videoPairs).size, videoPairs.length, 'CuTube catalog must not contain duplicate artist/title pairs');
-assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search must show useful content before a query is typed');
+assert(cutube.includes('Videos in your library') && cutube.includes('Results from your library'), 'Mobile CuTube search must show useful content before a query is typed');
 assert(cutube.includes('cu-player-loading') && cutube.includes('cu-player-spinner') && cutube.includes('cu-player-retry') && cutube.includes('22000'), 'CuTube player must provide spinner-only loading and retry states');
 assert(backfill.includes('continuedl') && backfill.includes('upload_pending') && backfill.includes('needs_review'), 'Legacy video backfill must resume downloads, preserve upload-pending files, and report uncertain search matches');
 assert(backfill.includes('def opsi_youtube_403()') && backfill.includes('"player_client": ["mweb"]') && backfill.includes('versi_po_token_provider'), 'HTTP 403 recovery must use the mweb PO Token provider and report its version');
@@ -167,8 +167,8 @@ assert(app.includes('posisiUlang=Math.max(0,Number(x.t)||0)'), 'MP3 resume must 
 assert(app.includes("setActionHandler('nexttrack'") && app.includes("setActionHandler('previoustrack'"), 'Media Session track handlers are missing');
 assert(player.includes('function statusPutar(status)') && player.includes("audio.addEventListener('waiting'") && player.includes("audio.addEventListener('playing'"), 'Accessible playback status synchronization is missing');
 assert(motion.includes('--wv-playback-state:buffering-v1') && motion.includes('@keyframes wv-playback-spin'), 'Buffering feedback is missing');
-assert(cutube.includes('Ruang untuk video musikmu.') && !cutube.includes('CuTube sudah siap') && !cutube.includes('cu-add-guide'), 'CuTube empty state should contain only its concise title');
-assert(cutube.includes('Video dalam koleksi kamu') && cutube.includes('Hasil dari koleksi kamu'), 'Mobile CuTube search should not open to a blank state');
+assert(cutube.includes('A space for your music videos.') && !cutube.includes('CuTube sudah siap') && !cutube.includes('cu-add-guide'), 'CuTube empty state should contain only its concise title');
+assert(cutube.includes('Videos in your library') && cutube.includes('Results from your library'), 'Mobile CuTube search should not open to a blank state');
 assert(cutube.includes('cu-player-loading') && cutube.includes('cu-player-spinner') && cutube.includes('loading.append(spinner,retry)'), 'CuTube must use a spinner-only loading overlay');
 assert(cutube.includes('STREAM_WORKER') && cutube.includes("video.addEventListener('ended'") && cutube.includes("video.addEventListener('waiting'") && cutube.includes('openVideo(nextSong,null,true)'), 'CuTube must use native media events for buffering and silent automatic next playback');
 assert(!/cu-autonext|autoNextCountdown|Batalkan/.test(cutube), 'Automatic next must not expose a countdown or visible panel');
@@ -177,12 +177,12 @@ assert(!/cu-autonext|cu-open-drive|cu-fullscreen|cu-player-tools/.test(read('cut
 assert(!cutube.includes('drivePreview') && !cutube.includes('iframe'), 'CuTube must use the native HTML5 video player instead of the Drive iframe');
 assert(cutube.includes('Safari/iOS needs the media element attached before its source is assigned') && cutube.indexOf('host.append(page);') < cutube.lastIndexOf('video.src=streamUrl;'), 'CuTube must attach the video element before assigning the MP4 source for iOS Safari');
 assert(!/Timer lirik|cu-lyric|bank\.json|lirik\//.test(cutube), 'CuTube must stay video only, without lyrics');
-assert(cutube.includes("HISTORY_KEY='wavera-cutube-history-v1'") && cutube.includes('function readVideoHistory(videos)') && cutube.includes("text('h2','','Lanjutkan Menonton')"), 'CuTube watch history should persist and render conditionally');
+assert(cutube.includes("HISTORY_KEY='wavera-cutube-history-v1'") && cutube.includes('function readVideoHistory(videos)') && cutube.includes("text('h2','','Continue watching')"), 'CuTube watch history should persist and render conditionally');
 assert(cutube.includes("FAVORITES_KEY='wavera-cutube-favorites-v1'") && cutube.includes("LATER_KEY='wavera-cutube-watch-later-v1'") && cutube.includes("QUEUE_KEY='wavera-cutube-queue-v1'"), 'CuTube private library storage keys are missing');
 assert(cutube.includes('function readContinueWatching(videos)') && cutube.includes('function saveVideoProgress(song,media,complete=false,force=false)') && cutube.includes('video.addEventListener(\'timeupdate\''), 'CuTube must persist actual watch position and progress');
 assert(cutube.includes('pendingResume') && cutube.includes('function applyResume()') && cutube.includes('video.currentTime=target'), 'Continue Watching must resume at the saved position');
 assert(cutube.includes('function toggleStoredSong(key,song)') && cutube.includes('function addToQueue(song)') && cutube.includes('function moveQueue(songOrId,delta)'), 'CuTube favorites, Watch Later and editable queue actions are missing');
-assert(cutube.includes("shortcut('home','Semua video'") && cutube.includes("shortcut('history','Riwayat'") && cutube.includes("shortcut('favorites','Favorit'") && cutube.includes("shortcut('later','Tonton nanti'") && cutube.includes("shortcut('queue','Antrean'"), 'CuTube personal library navigation is incomplete');
+assert(cutube.includes("shortcut('home','All videos'") && cutube.includes("shortcut('history','History'") && cutube.includes("shortcut('favorites','Favorites'") && cutube.includes("shortcut('later','Watch later'") && cutube.includes("shortcut('queue','Queue'"), 'CuTube personal library navigation is incomplete');
 assert(cutube.includes("addEventListener('pagehide'") && cutube.includes("document.visibilityState==='hidden'"), 'CuTube must flush playback progress when the page is closed or backgrounded');
 assert(cutube.includes('const queueAhead=readQueue(videos)') && cutube.includes('openVideo(nextSong,null,true)'), 'CuTube auto-next must prioritize the personal queue');
 assert(cutube.includes('const featuredSong=videos[0]') && cutube.includes('cu-featured-media'), 'CuTube Discovery should automatically select a static featured video');
@@ -200,7 +200,7 @@ assert(app.includes("fokus.blur()"), 'Navigation should dismiss the focused mobi
 assert(app.includes("v.t.split('\\n').forEach(baru)"), 'Plain lyric gaps should remain empty');
 assert(app.includes('out.push({w:+m[1]*60+ +m[2],isi})'), 'Timestamped lyric gaps should remain empty rather than receiving a placeholder');
 assert(!app.includes("'♪'"), 'Lyric renderer should not inject musical-note placeholders');
-assert(app.includes("'Lirik tersedia '+tersedia"), 'Lyrics status should distinguish available text from timestamped lyrics');
+assert(app.includes("'Lyrics available '+tersedia"), 'Lyrics status should distinguish available text from timestamped lyrics');
 assert(theme.includes('.cu-search input{font-size:16px!important}'), 'CuTube search input must avoid iOS focus zoom');
 assert(!theme.includes('#panel p.nada'), 'Musical-note placeholder styling should not be present');
 

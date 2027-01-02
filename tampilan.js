@@ -5,14 +5,14 @@ audio.addEventListener('pause',()=>document.body.classList.remove('jalan'));
 // Satu sumber status untuk ikon, pembaca layar, dan indikator buffering pemutar.
 const tombolPutar=$('play');
 const labelStatusPutar={
-  idle:'Putar',loading:'Memuat lagu',playing:'Jeda',paused:'Putar',
-  buffering:'Memuat lagu',error:'Coba putar lagi',ended:'Putar lagi'
+  idle:'Play',loading:'Loading song',playing:'Pause',paused:'Play',
+  buffering:'Loading song',error:'Try playing again',ended:'Play again'
 };
 function statusPutar(status){
   tombolPutar.dataset.state=status;
   tombolPutar.classList.toggle('memuat',status==='buffering'||status==='loading');
-  tombolPutar.setAttribute('aria-label',labelStatusPutar[status]||'Putar');
-  tombolPutar.title=labelStatusPutar[status]||'Putar';
+  tombolPutar.setAttribute('aria-label',labelStatusPutar[status]||'Play');
+  tombolPutar.title=labelStatusPutar[status]||'Play';
   tombolPutar.setAttribute('aria-pressed',String(status==='playing'||status==='buffering'||status==='loading'));
   if(status==='buffering'||status==='loading')tombolPutar.setAttribute('aria-busy','true');
   else tombolPutar.removeAttribute('aria-busy');
@@ -25,9 +25,9 @@ audio.addEventListener('playing',()=>statusPutar('playing'));
 audio.addEventListener('pause',()=>statusPutar(cur===null?'idle':'paused'));
 audio.addEventListener('ended',()=>{if(audio.paused)statusPutar('ended')});
 audio.addEventListener('error',()=>statusPutar('error'));
-const tandaUlang=()=>$('ulang').classList.toggle('satu',$('ulang').textContent==='Ulang 1');
+const tandaUlang=()=>$('ulang').classList.toggle('satu',$('ulang').textContent==='Repeat one');
 new MutationObserver(tandaUlang).observe($('ulang'),{childList:true}); tandaUlang();
-for(const [id,n] of [['acak','Acak'],['ulang','Ulang'],['tbLirik','Lirik'],['tbAntre','Antrean']])$(id).setAttribute('aria-label',n);
+for(const [id,n] of [['acak','Shuffle'],['ulang','Repeat'],['tbLirik','Lyrics'],['tbAntre','Queue']])$(id).setAttribute('aria-label',n);
 
 // Status panel lirik/antrean diumumkan sebagai tombol toggle untuk pembaca layar.
 function sinkronPanelTekan(){

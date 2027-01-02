@@ -78,7 +78,7 @@ try {
           });
           const appMotionReady = await page.evaluate(async () => {
             try {
-              const res = await fetch('app.js?v=152', { cache: 'no-store' });
+              const res = await fetch('app.js?v=153', { cache: 'no-store' });
               if (!res.ok) return false;
               const source = await res.text();
               return source.includes('function buka(v){')
@@ -100,7 +100,7 @@ try {
                 && cutubeCssSource.includes('pointer-events:none!important')
                 && gestureSource.includes('const AMBANG_GESER=10, DOMINASI_GESER=1.18')
                 && gestureSource.includes("e.type==='touchcancel'")
-                && cutubeSource.includes('Ruang untuk video musikmu.')
+                && cutubeSource.includes('A space for your music videos.')
                 && cutubeSource.includes('cu-featured-media')
                 && cutubeSource.includes('wavera-cutube-history-v1')
                 && cutubeSource.includes('const thumbnailSources=video=>')
@@ -144,7 +144,7 @@ try {
           const serviceWorkerReady = await page.evaluate(async () => {
             try {
               const res = await fetch('sw.js?browser-smoke=' + Date.now(), { cache: 'no-store' });
-              return res.ok && (await res.text()).includes("const C='wavera-v152'");
+              return res.ok && (await res.text()).includes("const C='wavera-v153'");
             } catch { return false; }
           });
           const playbackReady = await page.evaluate(async () => {
@@ -230,7 +230,7 @@ try {
     const motionCallsBeforeTabs = await page.evaluate(() => window.__waveraMotionCalls.length);
     await page.locator('nav button[data-tab="playlist"]').click();
     await page.locator('#pustaka button[data-pustaka="favorit"]').click();
-    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorit');
+    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Favorites');
     assert.equal(
       await page.evaluate(() => window.__waveraViewTransitions),
       viewCallsBefore,
@@ -260,7 +260,7 @@ try {
       document.querySelector('nav button[data-tab="cari"]').click();
     });
     await page.waitForFunction(() =>
-      document.querySelector('#judulTab')?.textContent === 'Cari'
+      document.querySelector('#judulTab')?.textContent === 'Search'
       && !document.querySelector('#cari')?.hidden
     );
     assert.equal(await page.evaluate(() => window.__waveraViewTransitions), rapidBefore);
@@ -268,7 +268,7 @@ try {
 
     // Browser Back returns to the library home using the same immediate tab switch.
     await page.evaluate(() => history.back());
-    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Musik');
+    await page.waitForFunction(() => document.querySelector('#judulTab')?.textContent === 'Music');
     assert.equal(await page.locator('html.vt-halaman').count(), 0);
 
     // Exercise playback UI state transitions deterministically without relying on a real audio file.
@@ -306,23 +306,23 @@ try {
       return { loading, buffering, playing, stalled, paused, error, reset: snapshot() };
     });
     assert.equal(playbackStates.loading.state, 'loading');
-    assert.equal(playbackStates.loading.label, 'Memuat lagu');
+    assert.equal(playbackStates.loading.label, 'Loading song');
     assert.equal(playbackStates.loading.busy, 'true');
     assert.equal(playbackStates.loading.pressed, 'true');
     assert.equal(playbackStates.loading.spinner, 'wv-playback-spin');
     assert.equal(playbackStates.buffering.state, 'buffering');
-    assert.equal(playbackStates.buffering.label, 'Memuat lagu');
+    assert.equal(playbackStates.buffering.label, 'Loading song');
     assert.equal(playbackStates.playing.state, 'playing');
-    assert.equal(playbackStates.playing.label, 'Jeda');
+    assert.equal(playbackStates.playing.label, 'Pause');
     assert.equal(playbackStates.playing.pressed, 'true');
     assert.equal(playbackStates.playing.busy, null);
     assert.equal(playbackStates.stalled.state, 'buffering');
     assert.equal(playbackStates.paused.state, 'idle');
-    assert.equal(playbackStates.paused.label, 'Putar');
+    assert.equal(playbackStates.paused.label, 'Play');
     assert.equal(playbackStates.paused.pressed, 'false');
     assert.equal(playbackStates.paused.busy, null);
     assert.equal(playbackStates.error.state, 'error');
-    assert.equal(playbackStates.error.label, 'Coba putar lagi');
+    assert.equal(playbackStates.error.label, 'Try playing again');
     assert.equal(playbackStates.reset.state, 'idle');
 
     // Verify lyrics and queue panels switch smoothly and expose their toggle state.
@@ -538,7 +538,7 @@ try {
       localStorage.removeItem('wavera-cutube-queue-v1');
       window.cuTubeSetVideos([]);
     });
-    assert.equal(await page.locator('#cutubeRoot .cu-empty-copy h2').textContent(), 'Ruang untuk video musikmu.');
+    assert.equal(await page.locator('#cutubeRoot .cu-empty-copy h2').textContent(), 'A space for your music videos.');
     assert.equal(await page.locator('#cutubeRoot .cu-featured').count(), 1);
     assert.equal(await page.locator('#cutubeRoot .cu-history').count(), 0);
     assert.equal(await page.locator('nav button[data-tab="cutube"] .nav-label').isVisible(), false, 'CuTube tab should remain icon-only');
@@ -577,16 +577,16 @@ try {
     await page.locator('#cutubeRoot .cu-grid .cu-action-favorite').first().click();
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-favorites-v1')||'[]')),['drive-test-1']);
     await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="favorites"]').click();
-    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Favorit');
+    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Favorites');
     assert.equal(await page.locator('#cutubeRoot .cu-grid .cu-card-title').first().textContent(),'Video Pilihan Uji');
     await page.locator('#cutubeRoot .cu-grid .cu-action-favorite').first().click();
-    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(),'Belum ada video favorit','Removing a favorite should update its shelf immediately');
+    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(),'No favorite videos yet','Removing a favorite should update its shelf immediately');
 
     await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="home"]').click();
     await page.locator('#cutubeRoot .cu-grid .cu-action-later').nth(1).click();
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-watch-later-v1')||'[]')),['drive-test-2']);
     await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="later"]').click();
-    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Tonton nanti');
+    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Watch later');
     assert.equal(await page.locator('#cutubeRoot .cu-grid .cu-card-title').first().textContent(),'Video Kedua Uji');
 
     await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="home"]').click();
@@ -594,14 +594,14 @@ try {
     await page.locator('#cutubeRoot .cu-grid .cu-action-queue').nth(1).click();
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-queue-v1')||'[]')),['drive-test-1','drive-test-2']);
     await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="queue"]').click();
-    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Antrean video');
+    assert.equal(await page.locator('#cutubeRoot .cu-section-title').textContent(),'Video queue');
     assert.deepEqual(await page.locator('#cutubeRoot .cu-grid .cu-card-title').allTextContents(),['Video Pilihan Uji','Video Kedua Uji']);
     await page.locator('#cutubeRoot .cu-queue-card-controls .cu-queue-move').nth(1).click();
     assert.deepEqual(await page.locator('#cutubeRoot .cu-grid .cu-card-title').allTextContents(),['Video Kedua Uji','Video Pilihan Uji'],'Queue ordering should be editable');
     await page.locator('#cutubeRoot .cu-queue-remove').first().click();
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('wavera-cutube-queue-v1')||'[]')),['drive-test-1']);
     await page.locator('#cutubeRoot .cu-queue-remove').first().click();
-    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(),'Antrean video masih kosong');
+    assert.equal(await page.locator('#cutubeRoot .cu-empty strong').textContent(),'The video queue is empty');
 
     await page.locator('#cutubeRoot .cu-library-shortcut[data-mode="home"]').click();
 
@@ -609,12 +609,12 @@ try {
     if (viewport.mobile) {
       const cuSearch = page.locator('#cutubeRoot .cu-search input');
       await cuSearch.focus();
-      assert.equal(await page.locator('#cutubeRoot .cu-saran-heading').textContent(), 'Video dalam koleksi kamu');
+      assert.equal(await page.locator('#cutubeRoot .cu-saran-heading').textContent(), 'Videos in your library');
       assert.equal(await page.locator('#cutubeRoot .cu-layout').isHidden(), true, 'Focusing mobile search should present a dedicated search surface');
       assert.equal(await page.locator('nav').isHidden(), true, 'Global tabs should not cover the mobile search surface');
       assert.equal(await page.locator('#cutubeRoot .cu-saran-baris').count(), 2, 'Focus with an empty query should show videos from the private collection');
       await cuSearch.fill('query-yang-tidak-ada-123');
-      assert.equal(await page.locator('#cutubeRoot .cu-saran-empty').textContent(), 'Tidak ada video yang cocok dengan pencarian ini.');
+      assert.equal(await page.locator('#cutubeRoot .cu-saran-empty').textContent(), 'No videos match this search.');
       await cuSearch.fill('');
       assert.equal(await page.locator('#cutubeRoot .cu-saran-baris').count(), 2, 'Clearing search should restore collection suggestions');
       await page.locator('#cutubeRoot .cu-cari-back').click();
@@ -946,8 +946,8 @@ try {
     await mediaPage.waitForFunction(()=>document.querySelector('#judulTab')?.textContent==='Playlist');
     const playlistName='WAVERA QA '+Date.now();
     await mediaPage.evaluate(id=>buatPlaylist([id]),'bank:'+fiveTrack.url);
-    await mediaPage.locator('#menu input[aria-label="Nama playlist"]').fill(playlistName);
-    await mediaPage.locator('#menu button').filter({hasText:'Buat'}).click();
+    await mediaPage.locator('#menu input[aria-label="Playlist name"]').fill(playlistName);
+    await mediaPage.locator('#menu button').filter({hasText:'Create'}).click();
     await mediaPage.waitForFunction(name=>document.querySelector('#judulTab')?.textContent===name,playlistName);
     const initialPlaylist=await mediaPage.evaluate(()=>({
       count:current()?.ids.length||0,
@@ -957,7 +957,7 @@ try {
     assert.equal(initialPlaylist.has505,true,'A new playlist must retain the selected 505 track.');
 
     await mediaPage.evaluate(()=>pilihLagu(current()));
-    await mediaPage.locator('#menu input[placeholder="Cari lagu atau artis"]').fill('Yellow');
+    await mediaPage.locator('#menu input[placeholder="Search songs or artists"]').fill('Yellow');
     const yellowRow=mediaPage.locator('#menu .pilih').filter({hasText:'Yellow'}).filter({hasText:'Coldplay'});
     await yellowRow.locator('button').click();
     await mediaPage.waitForFunction(url=>current()?.ids.includes('bank:'+url),yellowTrack.url);
@@ -965,7 +965,7 @@ try {
     await mediaPage.waitForFunction(url=>!current()?.ids.includes('bank:'+url),yellowTrack.url);
     const playlistAfterToggle=await mediaPage.evaluate(()=>current()?.ids.length||0);
     assert.equal(playlistAfterToggle,1,'Playlist add/remove controls must persist changes.');
-    await mediaPage.locator('#menu button').filter({hasText:'Selesai'}).click();
+    await mediaPage.locator('#menu button').filter({hasText:'Done'}).click();
 
     // MP3 favorites remain functional in the music library.
     const favoriteResult=await mediaPage.evaluate(id=>{

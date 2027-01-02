@@ -28,7 +28,7 @@ async function selaras(bid){
     if(!d||dikeluarkan){ // dihapus pembuatnya, atau kita dikeluarkan
       if(view===l.id)view='playlist';
       await buang(l.id); lepas(bid); await segarkan();
-      return pesan(dikeluarkan?'Kamu dikeluarkan dari playlist':'Playlist sudah dihapus pembuatnya');
+      return pesan(dikeluarkan?'You were removed from the playlist':'The owner deleted this playlist');
     }
     const peran=d.pemilik===u.uid?'pemilik':d.anggota?.[u.uid]?'anggota':'pengikut';
     const bisaTulis=peran==='pemilik'||peran==='anggota'&&d.kolab;
@@ -77,20 +77,20 @@ async function jadikanBersama(l,kolab){
   await segarkan(); return bid;
 }
 async function kirimLink(l,kolab){
-  if(!aku())return pesan('Masuk dulu untuk membagikan');
-  if(!navigator.onLine)return pesan('Butuh internet');
-  if(!l.ids.some(bank))return pesan('Tambahkan lagu Bank Musik dulu');
+  if(!aku())return pesan('Sign in to share');
+  if(!navigator.onLine)return pesan('No internet connection');
+  if(!l.ids.some(bank))return pesan('Add a Music Bank song first');
   try{
     const bid=await jadikanBersama(l,kolab), url=location.origin+location.pathname+(kolab?'#g=':'#p=')+bid;
     // tombol kedua: iPhone hanya mau membuka lembar bagikan langsung dari sentuhan
-    const m=$('menu'), kirim=btn(navigator.share?'Bagikan link':'Salin link','Bagikan link',async()=>{
-      try{if(navigator.share)await navigator.share({title:l.name,url});else{await navigator.clipboard.writeText(url);pesan('Link disalin')}m.close()}catch{}
+    const m=$('menu'), kirim=btn(navigator.share?'Share link':'Copy link','Share link',async()=>{
+      try{if(navigator.share)await navigator.share({title:l.name,url});else{await navigator.clipboard.writeText(url);pesan('Link copied')}m.close()}catch{}
     },'utama');
-    m.replaceChildren(elemen('b','',kolab?'Undang kolaborator':'Bagikan playlist'),
-      elemen('p','bareng-ket',kolab?'Yang bergabung bisa menambah dan menghapus lagu, serta mengganti nama dan foto.':'Yang membuka link bisa melihat dan memutar playlist ini.'),
-      elemen('p','bareng-ket bareng-url',url),kirim,btn('Tutup','Tutup',()=>m.close()));
+    m.replaceChildren(elemen('b','',kolab?'Invite collaborators':'Share playlist'),
+      elemen('p','bareng-ket',kolab?'People who join can add and remove songs and change the name and photo.':'Anyone who opens the link can view and play this playlist.'),
+      elemen('p','bareng-ket bareng-url',url),kirim,btn('Close','Close',()=>m.close()));
     m.className=''; if(!m.open)m.showModal();
-  }catch(e){console.warn('bareng',e);pesan('Terjadi kesalahan. Coba lagi.')}
+  }catch(e){console.warn('bareng',e);pesan('Something went wrong. Try again.')}
 }
 const pola=/#([pg])=([A-Za-z0-9]{10,40})/;
 let sedangBuka=false;
@@ -101,7 +101,7 @@ async function bukaTertunda(){
   const [jenis,bid]=t.split('=');
   try{
     const d=await fb().fs.getDoc(ref(bid));
-    if(!d.exists()){tulis('tautan',null);return pesan('Playlist tidak ditemukan')}
+    if(!d.exists()){tulis('tautan',null);return pesan('Playlist not found')}
     const x=d.data(), gabungkan=jenis==='g'&&x.kolab;
     if(gabungkan&&!x.anggota?.[u.uid]){await fb().fs.updateDoc(ref(bid),{['anggota.'+u.uid]:saya()});x.anggota={...x.anggota,[u.uid]:saya()}}
     let l=(await ambil()).find(y=>y.bagi===bid);
@@ -110,8 +110,8 @@ async function bukaTertunda(){
       sementara:peran==='pengikut'&&(!l||!!l.sementara),dasarBagi:{name:y.name,ket:y.ket,foto:y.foto,ids:[...y.ids]}}; // salinan: larik yang sama akan ikut berubah
     const id=await taruh(data);
     tulis('tautan',null); await load(); buka(id); hias();
-    if(gabungkan&&peran==='anggota')pesan('Kamu bergabung ke playlist ini');
-  }catch(e){console.warn('bareng',e);tulis('tautan',null);pesan('Link tidak bisa dibuka')}
+    if(gabungkan&&peran==='anggota')pesan('You joined this playlist');
+  }catch(e){console.warn('bareng',e);tulis('tautan',null);pesan('Couldn\'t open that link')}
   finally{sedangBuka=false}
 }
 
@@ -119,34 +119,34 @@ async function bukaTertunda(){
 function anggotaPanel(l){
   const m=$('menu'), u=aku();
   const baris=Object.entries(l.anggota||{}).map(([id,a])=>{
-    const r=elemen('div','pilih'); r.append(bulat(a),elemen('span','',a.n+(id===l.pemilik?' · pembuat':'')));
-    if(u&&l.peran==='pemilik'&&id!==u.uid)r.append(btn('Keluarkan','Keluarkan '+a.n,async()=>{
-      if(!confirm('Keluarkan '+a.n+'?'))return;
-      try{await fb().fs.updateDoc(ref(l.bagi),{['anggota.'+id]:fb().fs.deleteField()});delete l.anggota[id];await taruh(l);await segarkan();anggotaPanel(l)}catch{pesan('Terjadi kesalahan. Coba lagi.')}
+    const r=elemen('div','pilih'); r.append(bulat(a),elemen('span','',a.n+(id===l.pemilik?' · owner':'')));
+    if(u&&l.peran==='pemilik'&&id!==u.uid)r.append(btn('Remove','Remove '+a.n,async()=>{
+      if(!confirm('Remove '+a.n+'?'))return;
+      try{await fb().fs.updateDoc(ref(l.bagi),{['anggota.'+id]:fb().fs.deleteField()});delete l.anggota[id];await taruh(l);await segarkan();anggotaPanel(l)}catch{pesan('Something went wrong. Try again.')}
     },'bareng-keluarkan'));
     return r;
   });
-  m.replaceChildren(elemen('b','','Anggota'),...baris,btn('Tutup','Tutup',()=>m.close()));
+  m.replaceChildren(elemen('b','','Members'),...baris,btn('Close','Close',()=>m.close()));
   m.className=''; if(!m.open)m.showModal();
 }
 window.menuBareng=(pop,item,l)=>{
-  pop.querySelector('[aria-label="Bagikan"]')?.remove();
+  pop.querySelector('[aria-label="Share"]')?.remove();
   const ikon='M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1', orang='M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c1.500-4 4.500-6 8-6s6.500 2 8 6';
-  if(l.sementara)pop.append(item('M5 12l5 5 9-10','Simpan playlist',async()=>{l.sementara=false;await saveList(l);pesan('Playlist disimpan')}));
-  pop.append(item(ikon,'Bagikan playlist',()=>kirimLink(l,false)));
-  if(!l.bagi||l.peran==='pemilik'||l.kolab&&l.peran==='anggota')pop.append(item(orang,'Undang kolaborator',()=>kirimLink(l,true)));
-  if(l.kolab)pop.append(item(orang,'Anggota',()=>anggotaPanel(l)));
+  if(l.sementara)pop.append(item('M5 12l5 5 9-10','Save playlist',async()=>{l.sementara=false;await saveList(l);pesan('Playlist saved')}));
+  pop.append(item(ikon,'Share playlist',()=>kirimLink(l,false)));
+  if(!l.bagi||l.peran==='pemilik'||l.kolab&&l.peran==='anggota')pop.append(item(orang,'Invite collaborators',()=>kirimLink(l,true)));
+  if(l.kolab)pop.append(item(orang,'Members',()=>anggotaPanel(l)));
 };
 // hapus playlist bersama: pembuat menghapus untuk semua, anggota hanya keluar
 const hapusAsli=$('hapusPl').onclick;
 $('hapusPl').onclick=async()=>{
   const l=current(); if(!l?.bagi)return hapusAsli();
   const milik=l.peran==='pemilik';
-  if(!confirm(milik?'Hapus playlist ini untuk semua orang?':'Hapus playlist ini dari perpustakaanmu?'))return;
+  if(!confirm(milik?'Delete this playlist for everyone?':'Remove this playlist from your library?'))return;
   try{
     if(aku()&&milik){lepas(l.bagi);await fb().fs.deleteDoc(ref(l.bagi))}
     else if(aku()&&l.peran==='anggota'){lepas(l.bagi);await fb().fs.updateDoc(ref(l.bagi),{['anggota.'+aku().uid]:fb().fs.deleteField()})}
-  }catch{return pesan('Butuh internet untuk menghapus')}
+  }catch{return pesan('You need internet to delete')}
   await buang(l.id); view='playlist'; await load();
 };
 

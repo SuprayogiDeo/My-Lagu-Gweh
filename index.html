@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -182,62 +182,62 @@ footer:not(.penuh){background:color-mix(in srgb,var(--c1,#46464a) 30%,rgba(60,60
 @keyframes muncul-latar{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.lapis,.lapis i{animation:none}}
 </style>
-<link rel="stylesheet" href="tampilan.css?v=152">
-<link rel="stylesheet" href="playlist.css?v=152">
-<link rel="stylesheet" href="jelajah.css?v=152">
-<link rel="stylesheet" href="cutube.css?v=152">
-<link rel="stylesheet" href="wavera.css?v=152">
-<link rel="stylesheet" href="wavera-motion.css?v=152">
+<link rel="stylesheet" href="tampilan.css?v=153">
+<link rel="stylesheet" href="playlist.css?v=153">
+<link rel="stylesheet" href="jelajah.css?v=153">
+<link rel="stylesheet" href="cutube.css?v=153">
+<link rel="stylesheet" href="wavera.css?v=153">
+<link rel="stylesheet" href="wavera-motion.css?v=153">
 </head>
 <body>
-<header><h1 id="judulTab">Lagu</h1><button id="tambah" aria-label="Tambah lagu dari HP">+</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
-<input id="cari" type="search" placeholder="Cari lagu atau artis..." hidden>
-<div id="pustaka" role="group" aria-label="Isi perpustakaan" hidden><button data-pustaka="playlist">Playlist</button><button data-pustaka="">Lagu</button><button data-pustaka="favorit">Favorit</button></div>
-<div class="aksi"><button id="putarSemua" hidden>▶&#xFE0E; Putar</button><button id="acakSemua">⇄ Acak semua</button><button id="baru" hidden>Playlist baru</button><button id="tambahLagu" hidden>+ Lagu</button><button id="ubahPl" hidden>✎ Ubah</button><button id="hapusPl" hidden>Hapus</button></div>
+<header><h1 id="judulTab">Songs</h1><button id="tambah" aria-label="Add songs from phone">+</button><input id="file" type="file" accept="audio/*" multiple hidden></header>
+<input id="cari" type="search" placeholder="Search songs or artists..." hidden>
+<div id="pustaka" role="group" aria-label="Library sections" hidden><button data-pustaka="playlist">Playlist</button><button data-pustaka="">Songs</button><button data-pustaka="favorit">Favorites</button></div>
+<div class="aksi"><button id="putarSemua" hidden>▶&#xFE0E; Play</button><button id="acakSemua">⇄ Shuffle all</button><button id="baru" hidden>New playlist</button><button id="tambahLagu" hidden>+ Song</button><button id="ubahPl" hidden>✎ Edit</button><button id="hapusPl" hidden>Delete</button></div>
 <p id="status" aria-live="polite"></p>
 <p id="infoLirik" style="font-size:.8rem;color:#a7a7a7;margin:0 0 8px"></p>
 <ul id="lagu"></ul>
 <footer>
-  <button id="tutup" aria-label="Tutup pemutar">⌄</button>
-  <div id="pegang" role="button" tabindex="0" aria-label="Tutup pemutar"></div>
+  <button id="tutup" aria-label="Close player">⌄</button>
+  <div id="pegang" role="button" tabindex="0" aria-label="Close player"></div>
   <span id="besar" class="sampul">♫</span>
   <div id="antrean">
-    <div class="kapsul"><button id="kAcak" aria-label="Acak" title="Acak"></button><button id="kUlang" aria-label="Ulang" title="Ulang"></button><button id="kLanjut" aria-label="Lanjut putar otomatis" title="Lanjut putar otomatis"></button></div>
-    <h2>Lanjut diputar</h2><small id="sumberAntre"></small>
+    <div class="kapsul"><button id="kAcak" aria-label="Shuffle" title="Shuffle"></button><button id="kUlang" aria-label="Repeat" title="Repeat"></button><button id="kLanjut" aria-label="Autoplay" title="Autoplay"></button></div>
+    <h2>Up next</h2><small id="sumberAntre"></small>
     <div id="daftarAntre"></div>
   </div>
   <div id="panel"></div>
-  <div class="info"><div id="kini">Belum ada lagu diputar</div><div id="artis"></div></div>
-  <button id="suka" aria-label="Favorit">♡</button>
+  <div class="info"><div id="kini">Nothing played yet</div><div id="artis"></div></div>
+  <button id="suka" aria-label="Favorites">♡</button>
   <div id="bawah">
-  <input id="geser" type="range" min="0" max="100" value="0" aria-label="Posisi lagu">
+  <input id="geser" type="range" min="0" max="100" value="0" aria-label="Playback position">
   <div class="waktu"><span id="lewat">0:00</span><span id="total">0:00</span></div>
-  <div class="alat"><button id="tbLirik">Lirik</button><button id="tbAntre">Antrean</button></div>
+  <div class="alat"><button id="tbLirik">Lyrics</button><button id="tbAntre">Queue</button></div>
   <div class="kontrol">
-    <button id="acak">Acak</button>
-    <button id="prev" aria-label="Sebelumnya">⏮&#xFE0E;</button>
-    <button id="play" aria-label="Putar atau jeda">▶&#xFE0E;</button>
-    <button id="next" aria-label="Berikutnya">⏭&#xFE0E;</button>
-    <button id="ulang">Ulang</button>
+    <button id="acak">Shuffle</button>
+    <button id="prev" aria-label="Previous">⏮&#xFE0E;</button>
+    <button id="play" aria-label="Play or pause">▶&#xFE0E;</button>
+    <button id="next" aria-label="Next">⏭&#xFE0E;</button>
+    <button id="ulang">Repeat</button>
   </div>
   </div>
 </footer>
-<nav aria-label="Navigasi utama">
-  <button data-tab="beranda" class="on" aria-label="Musik" title="Musik"><span class="nav-icon">♫&#xFE0E;</span><span class="nav-label">Musik</span></button>
-  <button data-tab="cari" aria-label="Jelajah" title="Jelajah"><span class="nav-icon">⌕</span><span class="nav-label">Jelajah</span></button>
+<nav aria-label="Main navigation">
+  <button data-tab="beranda" class="on" aria-label="Music" title="Music"><span class="nav-icon">♫&#xFE0E;</span><span class="nav-label">Music</span></button>
+  <button data-tab="cari" aria-label="Browse" title="Browse"><span class="nav-icon">⌕</span><span class="nav-label">Browse</span></button>
   <button data-tab="cutube" aria-label="CuTube" title="CuTube"><span class="nav-icon ikon-cutube">▶</span><span class="nav-label">CuTube</span></button>
-  <button data-tab="playlist" aria-label="Perpustakaan" title="Perpustakaan"><span class="nav-icon">☰</span><span class="nav-label">Perpustakaan</span></button>
+  <button data-tab="playlist" aria-label="Library" title="Library"><span class="nav-icon">☰</span><span class="nav-label">Library</span></button>
 </nav>
 <main id="cutubeRoot" hidden></main>
 <div id="pesan" role="status" hidden></div>
 <dialog id="menu"></dialog>
-<script src="app.js?v=152"></script>
-<script src="animasi.js?v=152"></script>
-<script src="tampilan.js?v=152"></script>
-<script src="playlist.js?v=152"></script>
-<script src="jelajah.js?v=152"></script>
-<script src="cutube.js?v=152"></script>
-<script src="akun.js?v=152"></script>
-<script src="bareng.js?v=152"></script>
+<script src="app.js?v=153"></script>
+<script src="animasi.js?v=153"></script>
+<script src="tampilan.js?v=153"></script>
+<script src="playlist.js?v=153"></script>
+<script src="jelajah.js?v=153"></script>
+<script src="cutube.js?v=153"></script>
+<script src="akun.js?v=153"></script>
+<script src="bareng.js?v=153"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ const pengguna=()=>fb?.auth.currentUser, sah=u=>!!u&&u.emailVerified;
 function muat(){
   return janji??=Promise.all(['app','auth','firestore'].map(n=>import(SDK+n+'.js'))).then(async([a,au,fs])=>{
     const app=a.initializeApp(CFG), auth=au.getAuth(app);
-    auth.languageCode='id'; // email verifikasi dan reset berbahasa Indonesia
+    auth.languageCode='en'; // email verifikasi dan reset berbahasa Indonesia
     fb={au,fs,auth,db:fs.getFirestore(app)};
     au.onAuthStateChanged?.(auth,dengarkan);
     await auth.authStateReady();
@@ -124,7 +124,7 @@ async function sinkron(){
   sibuk=true;
   try{
     const meta=baca('sinkron',{});
-    if(meta.uid&&meta.uid!==u.uid&&!confirm('Perangkat ini sebelumnya memakai akun lain. Gabungkan datanya ke '+u.email+'?')){
+    if(meta.uid&&meta.uid!==u.uid&&!confirm('This device used another account before. Merge its data into '+u.email+'?')){
       await fb.au.signOut(fb.auth); tulis('sudahMasuk',false); status=''; bukaGerbang(); return;
     }
     const sama=meta.uid===u.uid, dasar={...kosong(),...(sama?meta.dasar:null)};
@@ -145,7 +145,7 @@ async function sinkron(){
     terakhir=Date.now();
     status=''; // berhasil: tidak perlu tulisan
   }catch(e){
-    status='Belum tersinkron';
+    status='Not synced';
     console.warn('sinkron',e); tundaSampai=Date.now()+30000; // gagal: jangan dicoba terus-menerus
     if(e?.code==='permission-denied'&&!segar){segar=true;u.getIdToken?.(true).then(sinkron,()=>{})}
   }finally{sibuk=false;gambar()}
@@ -159,8 +159,8 @@ async function adaPerubahan(){
 }
 
 // ---- tampilan ----
-const PESAN={'auth/invalid-credential':'Email atau password salah. Kalau biasanya pakai Google, tekan Lanjut dengan Google.','auth/email-already-in-use':'Email ini sudah terdaftar. Silakan masuk.','auth/weak-password':'Password minimal 6 karakter.','auth/invalid-email':'Tulis email yang benar.','auth/missing-email':'Tulis email dulu.','auth/missing-password':'Tulis password dulu.','auth/popup-blocked':'Jendela Google diblokir browser.','auth/popup-closed-by-user':'Login Google belum selesai.','auth/network-request-failed':'Tidak ada koneksi.','auth/too-many-requests':'Terlalu sering mencoba. Tunggu sebentar.','auth/provider-already-linked':'Password sudah pernah dibuat.'};
-const salah=e=>PESAN[e?.code]||(console.warn('akun',e),'Terjadi kesalahan. Coba lagi.'); // kode teknis hanya untuk developer
+const PESAN={'auth/invalid-credential':'Wrong email or password. If you usually use Google, tap Continue with Google.','auth/email-already-in-use':'This email is already registered. Please sign in.','auth/weak-password':'Password minimal 6 karakter.','auth/invalid-email':'Enter a valid email.','auth/missing-email':'Enter your email first.','auth/missing-password':'Enter your password first.','auth/popup-blocked':'Jendela Google diblokir browser.','auth/popup-closed-by-user':'Google sign-in wasn\'t completed.','auth/network-request-failed':'No connection.','auth/too-many-requests':'Terlalu sering mencoba. Tunggu sebentar.','auth/provider-already-linked':'A password already exists.'};
+const salah=e=>PESAN[e?.code]||(console.warn('akun',e),'Something went wrong. Try again.'); // kode teknis hanya untuk developer
 const ket=(teks,kelas)=>elemen('p',kelas||'akun-ket',teks);
 const kolom=(tipe,label,isi)=>Object.assign(elemen('input'),{type:tipe,placeholder:label,autocomplete:isi,ariaLabel:label});
 
@@ -178,51 +178,51 @@ function bukaGerbang(){
   muat().then(async()=>{
     const u=pengguna();
     if(sah(u))await sesudahMasuk(); else tampil(u?'verifikasi':halaman);
-  },()=>{gagalMuat=true;tampil(halaman,'Layanan login tidak bisa dimuat. Cek internet.')});
+  },()=>{gagalMuat=true;tampil(halaman,'Couldn\'t load sign-in. Check your internet.')});
 }
 async function sesudahMasuk(){tulis('sudahMasuk',true);tutupGerbang();await sinkron()}
 function tampil(nama,info=''){
   halaman=nama;
-  const email=kolom('email','Email','email'), sandi=kolom('password','Password',nama==='daftar'?'new-password':'current-password'), ulang=kolom('password','Ulangi password','new-password');
+  const email=kolom('email','Email','email'), sandi=kolom('password','Password',nama==='daftar'?'new-password':'current-password'), ulang=kolom('password','Repeat password','new-password');
   email.value=gerbang.querySelector('input[type=email]')?.value||'';
   const catatan=ket(info,'gb-info'); catatan.setAttribute('role','status');
   const lapor=t=>catatan.textContent=t;
   const aksi=(teks,fn,kelas)=>{const b=btn(teks,teks,async()=>{
     lapor('');
-    if(!fb)return lapor(navigator.onLine?'Masih memuat, coba lagi sebentar.':'Butuh internet untuk masuk.');
+    if(!fb)return lapor(navigator.onLine?'Still loading, try again in a moment.':'You need internet to sign in.');
     b.disabled=true; try{await fn()}catch(e){lapor(salah(e))} b.disabled=false;
   },kelas||'gb-utama');b.type='button';return b};
   const pindah=(teks,ke)=>btn(teks,teks,()=>tampil(ke),'gb-tautan');
   const logo=Object.assign(elemen('img','gb-logo'),{src:'icon-192.png',alt:''});
   const isi=[logo,elemen('h2','','WAVERA')];
   if(nama==='masuk'){
-    isi.push(ket('Masuk supaya playlist dan favoritmu ikut ke mana pun.'),
+    isi.push(ket('Sign in to take your playlists and favorites anywhere.'),
       email,sandi,
-      aksi('Masuk',async()=>{await fb.au.signInWithEmailAndPassword(fb.auth,email.value.trim(),sandi.value);pengguna().emailVerified?await sesudahMasuk():tampil('verifikasi')}),
-      pindah('Lupa password?','lupa'),ket('atau','gb-atau'),
-      aksi('Lanjut dengan Google',async()=>{const {au,auth}=fb;await au.signInWithPopup(auth,new au.GoogleAuthProvider());await sesudahMasuk()},'gb-google'),
-      pindah('Belum punya akun? Daftar','daftar'));
+      aksi('Sign in',async()=>{await fb.au.signInWithEmailAndPassword(fb.auth,email.value.trim(),sandi.value);pengguna().emailVerified?await sesudahMasuk():tampil('verifikasi')}),
+      pindah('Forgot password?','lupa'),ket('atau','gb-atau'),
+      aksi('Continue with Google',async()=>{const {au,auth}=fb;await au.signInWithPopup(auth,new au.GoogleAuthProvider());await sesudahMasuk()},'gb-google'),
+      pindah('No account? Sign up','daftar'));
   }else if(nama==='daftar'){
-    isi.push(ket('Buat akun baru dengan email.'),email,sandi,ulang,
-      aksi('Daftar',async()=>{
-        if(sandi.value!==ulang.value)return lapor('Kedua password tidak sama.');
+    isi.push(ket('Create an account with email.'),email,sandi,ulang,
+      aksi('Sign up',async()=>{
+        if(sandi.value!==ulang.value)return lapor('Passwords don\'t match.');
         const c=await fb.au.createUserWithEmailAndPassword(fb.auth,email.value.trim(),sandi.value);
         await fb.au.sendEmailVerification(c.user); tampil('verifikasi');
       }),
-      pindah('Sudah punya akun? Masuk','masuk'));
+      pindah('Have an account? Sign in','masuk'));
   }else if(nama==='lupa'){
-    isi.push(ket('Tulis email akunmu, nanti dikirim link untuk membuat password baru.'),email,
-      aksi('Kirim link reset',async()=>{await fb.au.sendPasswordResetEmail(fb.auth,email.value.trim());lapor('Kalau email itu terdaftar, link reset sudah dikirim. Cek juga folder spam.')}),
-      pindah('Kembali ke Masuk','masuk'));
+    isi.push(ket('Enter your email and we\'ll send a link to set a new password.'),email,
+      aksi('Send reset link',async()=>{await fb.au.sendPasswordResetEmail(fb.auth,email.value.trim());lapor('If that email is registered, a reset link was sent. Check spam too.')}),
+      pindah('Back to sign in','masuk'));
   }else{
     const u=pengguna();
-    isi.push(ket('Kami kirim link verifikasi ke '+u.email+'. Klik linknya (cek juga folder spam), lalu kembali ke sini.'),
-      aksi('Sudah verifikasi',async()=>{await u.reload();if(!pengguna().emailVerified)return lapor('Belum terverifikasi.');await u.getIdToken(true);await sesudahMasuk()}),
-      aksi('Kirim ulang email',async()=>{await fb.au.sendEmailVerification(u);lapor('Terkirim.')},'gb-tautan'),
-      btn('Pakai email lain','Pakai email lain',async()=>{await fb.au.signOut(fb.auth);tampil('masuk')},'gb-tautan'));
+    isi.push(ket('We sent a verification link to '+u.email+'. Tap the link (check spam too), then come back here.'),
+      aksi('I\'ve verified',async()=>{await u.reload();if(!pengguna().emailVerified)return lapor('Not verified yet.');await u.getIdToken(true);await sesudahMasuk()}),
+      aksi('Resend email',async()=>{await fb.au.sendEmailVerification(u);lapor('Terkirim.')},'gb-tautan'),
+      btn('Use another email','Use another email',async()=>{await fb.au.signOut(fb.auth);tampil('masuk')},'gb-tautan'));
   }
   isi.push(catatan);
-  if(!navigator.onLine||gagalMuat)isi.push(btn('Pakai offline dulu','Pakai offline dulu',tutupGerbang,'gb-tautan'));
+  if(!navigator.onLine||gagalMuat)isi.push(btn('Use offline for now','Use offline for now',tutupGerbang,'gb-tautan'));
   const kotak=elemen('div','gb-isi'); kotak.append(...isi);
   gerbang.replaceChildren(kotak);
 }
@@ -256,68 +256,68 @@ function lihat(){
   const u=pengguna(), p=baca('profil',{}), lagu=lagunya(p), punyaku=lists.filter(l=>!l.sementara);
   warnaProfil([p.foto||u.photoURL,...lagu.map(x=>x.cover),...punyaku.flatMap(l=>cariLagu(l.ids).map(x=>x.cover))].filter(Boolean));
   const kepala=elemen('div','pf-kepala'), angka=elemen('div','pf-angka');
-  angka.append(...[[punyaku.length,'Playlist'],[favorit.size,'Disukai']].map(([n,nama])=>{const s=elemen('span');s.append(elemen('b','',String(n)),elemen('small','',nama));return s}));
+  angka.append(...[[punyaku.length,'Playlist'],[favorit.size,'Liked']].map(([n,nama])=>{const s=elemen('span');s.append(elemen('b','',String(n)),elemen('small','',nama));return s}));
   kepala.append(fotoBulat(u,p),elemen('h2','',p.nama||namaBawaan(u)));
   if(p.ket)kepala.append(elemen('p','',p.ket));
-  kepala.append(angka,btn('Edit profil','Edit profil',ubah,'pf-edit'));
-  const isi=[btn('✕','Tutup',()=>lembar.close(),'pf-tutup'),kepala];
+  kepala.append(angka,btn('Edit profile','Edit profile',ubah,'pf-edit'));
+  const isi=[btn('✕','Close',()=>lembar.close(),'pf-tutup'),kepala];
   if(lagu.length){
-    isi.push(elemen('h3','','Lagu favorit'));
+    isi.push(elemen('h3','','Favorite songs'));
     const rak=elemen('div','pf-lagu n'+lagu.length);
-    rak.append(...lagu.map(x=>{const k=btn('',x.title,()=>{lembar.close();putar(lagu.map(y=>y.id),x.id,'Favorit')}),t=elemen('span','pf-teks');t.append(elemen('b','',x.title),elemen('small','',x.artist||''));k.append(sampul(x),t);return k}));
+    rak.append(...lagu.map(x=>{const k=btn('',x.title,()=>{lembar.close();putar(lagu.map(y=>y.id),x.id,'Favorites')}),t=elemen('span','pf-teks');t.append(elemen('b','',x.title),elemen('small','',x.artist||''));k.append(sampul(x),t);return k}));
     isi.push(rak);
   }
   isi.push(elemen('h3','','Playlist'));
   if(punyaku.length){
     const rak=elemen('div','pf-rak');
-    rak.append(...punyaku.map(l=>{const k=btn('',l.name,()=>{lembar.close();buka(l.id)},'pf-pl');k.append(kolase(cariLagu(l.ids),l.foto),elemen('b','',l.name),elemen('small','',l.ids.length+' lagu'));return k}));
+    rak.append(...punyaku.map(l=>{const k=btn('',l.name,()=>{lembar.close();buka(l.id)},'pf-pl');k.append(kolase(cariLagu(l.ids),l.foto),elemen('b','',l.name),elemen('small','',plural(l.ids.length,'song')));return k}));
     isi.push(rak);
-  }else isi.push(elemen('p','pf-kosong','Belum ada playlist.'));
+  }else isi.push(elemen('p','pf-kosong','No playlists yet.'));
   const teman=p.teman||[];
   if(teman.length){
     const daftarTeman=elemen('div','pf-menu pf-teman');
-    daftarTeman.append(...teman.map(t=>btn(t.n,'Profil '+t.n,()=>lihatTeman(t.u),'pf-tautan')));
-    isi.push(elemen('h3','','Teman'),daftarTeman);
+    daftarTeman.append(...teman.map(t=>btn(t.n,'Profile of '+t.n,()=>lihatTeman(t.u),'pf-tautan')));
+    isi.push(elemen('h3','','Friends'),daftarTeman);
   }
   const menu=elemen('div','pf-menu');
-  menu.append(btn('Bagikan profil','Bagikan profil',bagikanProfil,'pf-tautan'),btn('Buka link','Buka link',bukaLink,'pf-tautan'));
+  menu.append(btn('Share profile','Share profile',bagikanProfil,'pf-tautan'),btn('Open link','Open link',bukaLink,'pf-tautan'));
   if(baca('profilTerbit',false))terbitkan().catch(e=>console.warn('profil',e)); // yang sudah dibagikan ikut diperbarui
-  if(!u.providerData.some(x=>x.providerId==='password'))menu.append(btn('Buat password','Buat password',buatSandi,'pf-tautan'));
-  menu.append(btn('Keluar','Keluar',async()=>{await fb.au.signOut(fb.auth);tulis('sudahMasuk',false);status='';audio.pause();lembar.close();bukaGerbang()},'pf-tautan pf-keluar'));
+  if(!u.providerData.some(x=>x.providerId==='password'))menu.append(btn('Create password','Create password',buatSandi,'pf-tautan'));
+  menu.append(btn('Sign out','Sign out',async()=>{await fb.au.signOut(fb.auth);tulis('sudahMasuk',false);status='';audio.pause();lembar.close();bukaGerbang()},'pf-tautan pf-keluar'));
   isi.push(menu,elemen('p','pf-status',status),elemen('p','pf-kosong',u.email));
   const kotak=elemen('div','pf-isi'); kotak.append(...isi); lembar.replaceChildren(kotak);
 }
 function formulir(judul,isian,simpan){
   const info=elemen('p','pf-status'), kotak=elemen('div','pf-isi pf-form');
   kotak.append(elemen('h2','',judul),...isian,info,
-    btn('Simpan','Simpan',async()=>{try{await simpan();lihat()}catch(e){info.textContent=salah(e)}},'pf-utama'),
-    btn('Batal','Batal',lihat,'pf-tautan'));
+    btn('Save','Save',async()=>{try{await simpan();lihat()}catch(e){info.textContent=salah(e)}},'pf-utama'),
+    btn('Cancel','Cancel',lihat,'pf-tautan'));
   lembar.replaceChildren(kotak); lembar.scrollTop=0;
 }
 function ubah(){
   const u=pengguna(), p=baca('profil',{});
   let foto=p.foto;
   const file=Object.assign(elemen('input'),{type:'file',accept:'image/*',hidden:true});
-  const pratinjau=btn('','Ganti foto',()=>file.click(),'pf-ganti'); pratinjau.append(fotoBulat(u,p),elemen('small','','Ganti foto'));
-  file.onchange=async()=>{try{foto=await kecilkan(file.files[0]);pratinjau.replaceChildren(fotoBulat(u,{...p,foto}),elemen('small','','Ganti foto'))}catch{pesan('Foto tidak bisa dibaca')}};
-  const nama=Object.assign(kolom('text','Nama','nickname'),{value:p.nama||namaBawaan(u),maxLength:30});
-  const ketIsi=Object.assign(elemen('textarea'),{placeholder:'Deskripsi singkat',value:p.ket||'',maxLength:120,rows:2});
+  const pratinjau=btn('','Change photo',()=>file.click(),'pf-ganti'); pratinjau.append(fotoBulat(u,p),elemen('small','','Change photo'));
+  file.onchange=async()=>{try{foto=await kecilkan(file.files[0]);pratinjau.replaceChildren(fotoBulat(u,{...p,foto}),elemen('small','','Change photo'))}catch{pesan('Couldn\'t read that photo')}};
+  const nama=Object.assign(kolom('text','Name','nickname'),{value:p.nama||namaBawaan(u),maxLength:30});
+  const ketIsi=Object.assign(elemen('textarea'),{placeholder:'Short bio',value:p.ket||'',maxLength:120,rows:2});
   const pilihan=new Set(lagunya(p).map(x=>x.id));
   const terpilih=elemen('div','pf-terpilih'), daftar=elemen('div','pf-pilih');
-  const cari=Object.assign(kolom('search','Cari judul atau penyanyi','off'),{className:'pf-cari'});
+  const cari=Object.assign(kolom('search','Search title or artist','off'),{className:'pf-cari'});
   function susunPilih(){
-    terpilih.replaceChildren(...cariLagu([...pilihan]).map(x=>{const k=btn('','Lepas '+x.title,()=>{pilihan.delete(x.id);susunPilih()});k.append(sampul(x),elemen('b','',x.title),elemen('i','','✕'));return k}));
+    terpilih.replaceChildren(...cariLagu([...pilihan]).map(x=>{const k=btn('','Remove '+x.title,()=>{pilihan.delete(x.id);susunPilih()});k.append(sampul(x),elemen('b','',x.title),elemen('i','','✕'));return k}));
     const q=cari.value.trim().toLowerCase();
     // tanpa kata cari: saran dari lagu yang disukai dan baru diputar
     const hasil=q?allSongs().filter(x=>(x.title+' '+(x.artist||'')).toLowerCase().includes(q)):cariLagu([...new Set([...favorit,...riwayat])]);
     daftar.replaceChildren(...hasil.slice(0,20).map(x=>{
-      const k=btn('',x.title,()=>{if(pilihan.has(x.id))pilihan.delete(x.id);else if(pilihan.size<3)pilihan.add(x.id);else return pesan('Maksimal 3 lagu');susunPilih()},pilihan.has(x.id)?'on':''), t=elemen('span','pf-teks');
+      const k=btn('',x.title,()=>{if(pilihan.has(x.id))pilihan.delete(x.id);else if(pilihan.size<3)pilihan.add(x.id);else return pesan('Up to 3 songs');susunPilih()},pilihan.has(x.id)?'on':''), t=elemen('span','pf-teks');
       t.append(elemen('b','',x.title),elemen('small','',x.artist||'')); k.append(sampul(x,true),t); return k;
     }));
-    if(q&&!hasil.length)daftar.append(elemen('p','pf-kosong','Lagu tidak ditemukan.'));
+    if(q&&!hasil.length)daftar.append(elemen('p','pf-kosong','No songs found.'));
   }
   cari.oninput=susunPilih; susunPilih();
-  formulir('Edit profil',[pratinjau,file,nama,ketIsi,elemen('h3','','Lagu favorit (opsional, maks. 3)'),terpilih,cari,daftar],async()=>{
+  formulir('Edit profile',[pratinjau,file,nama,ketIsi,elemen('h3','','Favorite songs (optional, up to 3)'),terpilih,cari,daftar],async()=>{
     tulis('profil',{...p,nama:nama.value.trim(),ket:ketIsi.value.trim(),foto:foto||'',lagu:[...pilihan]});
   });
 }
@@ -333,17 +333,17 @@ async function bagikanProfil(){
   try{
     await terbitkan(); tulis('profilTerbit',true);
     const url=location.origin+location.pathname+'#u='+pengguna().uid;
-    const isian=Object.assign(kolom('text','Link profil','off'),{value:url,readOnly:true});
-    const salin=btn('Salin link','Salin link',async()=>{try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);pesan('Link disalin')}}catch{isian.select()}},'pf-edit');
+    const isian=Object.assign(kolom('text','Profile link','off'),{value:url,readOnly:true});
+    const salin=btn('Copy link','Copy link',async()=>{try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);pesan('Link copied')}}catch{isian.select()}},'pf-edit');
     const kotak=elemen('div','pf-isi pf-form');
-    kotak.append(elemen('h2','','Bagikan profil'),elemen('p','pf-kosong','Teman bisa melihat foto, deskripsi, lagu favorit, dan playlist yang sudah kamu bagikan.'),isian,salin,btn('Kembali','Kembali',lihat,'pf-tautan'));
+    kotak.append(elemen('h2','','Share profile'),elemen('p','pf-kosong','Friends can see your photo, bio, favorite songs, and playlists you have shared.'),isian,salin,btn('Back','Back',lihat,'pf-tautan'));
     lembar.replaceChildren(kotak);
-  }catch(e){console.warn('profil',e);pesan('Terjadi kesalahan. Coba lagi.')}
+  }catch(e){console.warn('profil',e);pesan('Something went wrong. Try again.')}
 }
 async function lihatTeman(uid){
   try{
     const d=await fb.fs.getDoc(dokProfil(uid));
-    if(!d.exists())return pesan('Profil tidak ditemukan');
+    if(!d.exists())return pesan('Profile not found');
     const x=d.data(), lagu=cariLagu(x.lagu||[]).slice(0,3), p=baca('profil',{}), teman=p.teman||[];
     warnaProfil([x.f,...lagu.map(y=>y.cover)].filter(Boolean));
     const kepala=elemen('div','pf-kepala');
@@ -351,41 +351,41 @@ async function lihatTeman(uid){
     if(x.ket)kepala.append(elemen('p','',x.ket));
     if(uid!==pengguna().uid){
       const ada=teman.some(t=>t.u===uid);
-      kepala.append(btn(ada?'Hapus dari teman':'Tambah teman','Teman',()=>{tulis('profil',{...p,teman:ada?teman.filter(t=>t.u!==uid):[...teman,{u:uid,n:x.n}]});lihatTeman(uid)},'pf-edit'));
+      kepala.append(btn(ada?'Remove friend':'Add friend','Friends',()=>{tulis('profil',{...p,teman:ada?teman.filter(t=>t.u!==uid):[...teman,{u:uid,n:x.n}]});lihatTeman(uid)},'pf-edit'));
     }
-    const isi=[btn('✕','Kembali',lihat,'pf-tutup'),kepala];
+    const isi=[btn('✕','Back',lihat,'pf-tutup'),kepala];
     if(lagu.length){
       const rak=elemen('div','pf-lagu n'+lagu.length);
-      rak.append(...lagu.map(y=>{const k=btn('',y.title,()=>{lembar.close();putar(lagu.map(z=>z.id),y.id,'Favorit '+x.n)}),t=elemen('span','pf-teks');t.append(elemen('b','',y.title),elemen('small','',y.artist||''));k.append(sampul(y),t);return k}));
-      isi.push(elemen('h3','','Lagu favorit'),rak);
+      rak.append(...lagu.map(y=>{const k=btn('',y.title,()=>{lembar.close();putar(lagu.map(z=>z.id),y.id,'Favorites of '+x.n)}),t=elemen('span','pf-teks');t.append(elemen('b','',y.title),elemen('small','',y.artist||''));k.append(sampul(y),t);return k}));
+      isi.push(elemen('h3','','Favorite songs'),rak);
     }
     if(x.pl?.length){
       const daftarPl=elemen('div','pf-menu');
-      daftarPl.append(...x.pl.map(l=>btn(l.n+' · '+l.j+' lagu',l.n,()=>{if(window.bareng?.buka('#p='+l.b))lembar.close()},'pf-tautan')));
+      daftarPl.append(...x.pl.map(l=>btn(l.n+' · '+plural(l.j,'song'),l.n,()=>{if(window.bareng?.buka('#p='+l.b))lembar.close()},'pf-tautan')));
       isi.push(elemen('h3','','Playlist'),daftarPl);
     }
     const kotak=elemen('div','pf-isi'); kotak.append(...isi); lembar.replaceChildren(kotak); lembar.scrollTop=0;
-  }catch(e){console.warn('profil',e);pesan('Terjadi kesalahan. Coba lagi.')}
+  }catch(e){console.warn('profil',e);pesan('Something went wrong. Try again.')}
 }
 function bukaTeman(uid){if(!lembar.open)lembar.showModal();lihatTeman(uid)}
 function bukaLink(){
-  const tautan=kolom('text','Tempel link playlist atau profil','off');
-  formulir('Buka link',[tautan],async()=>{
+  const tautan=kolom('text','Paste a playlist or profile link','off');
+  formulir('Open link',[tautan],async()=>{
     const m=POLA_PROFIL.exec(tautan.value); if(m)return void setTimeout(()=>lihatTeman(m[1]),0);
-    if(!window.bareng?.buka(tautan.value))return pesan('Link tidak valid');setTimeout(()=>lembar.close(),0)});
+    if(!window.bareng?.buka(tautan.value))return pesan('Invalid link');setTimeout(()=>lembar.close(),0)});
 }
 // link profil yang dibuka langsung: disimpan dulu, ditampilkan setelah masuk
 function tangkapProfil(){const m=POLA_PROFIL.exec(location.hash);if(m){tulis('tautanProfil',m[1]);history.replaceState(null,'',location.pathname+location.search)}}
 tangkapProfil(); addEventListener('hashchange',()=>{tangkapProfil();otomatis()});
 function buatSandi(){
-  const sandi=kolom('password','Password baru','new-password');
-  formulir('Buat password',[sandi],async()=>{const u=pengguna();await fb.au.linkWithCredential(u,fb.au.EmailAuthProvider.credential(u.email,sandi.value))});
+  const sandi=kolom('password','New password','new-password');
+  formulir('Create password',[sandi],async()=>{const u=pengguna();await fb.au.linkWithCredential(u,fb.au.EmailAuthProvider.credential(u.email,sandi.value))});
 }
 function bukaAkun(){
   if(!sah(pengguna()))return bukaGerbang();
   lihat(); lembar.showModal(); lembar.scrollTop=0;
 }
-const b=Object.assign(btn('','Akun dan sinkron',bukaAkun),{id:'akun'});
+const b=Object.assign(btn('','Account',bukaAkun),{id:'akun'});
 b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.500 2 8 6"/></svg>';
 document.querySelector('header').append(b);
 if(!baca('sudahMasuk',false))bukaGerbang();
