@@ -1131,17 +1131,62 @@ if('mediaSession' in navigator){
   for(const t of ['loadedmetadata','playing','pause','seeked','ratechange','durationchange'])audio.addEventListener(t,posisi);
   try{m.setActionHandler('seekto',e=>{audio.currentTime=Math.min(e.seekTime,durasiEfektif());posisi()})}catch{}
 }
-// ---- tombol muat ulang saat versi baru sudah terpasang ----
+// ---- sinkronisasi versi otomatis tanpa dialog update ----
 if('serviceWorker' in navigator){
-  let lama=navigator.serviceWorker.controller;
+  let lama=navigator.serviceWorker.controller, updateTertunda=false, timerUpdate=null;
+  let terakhirInteraksi=Date.now();
+
+  const amanDiterapkan=()=>{
+    const videoAktif=[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended);
+    const fokus=document.activeElement;
+    const sedangMengetik=!!fokus?.matches?.('input,textarea,select,[contenteditable="true"]');
+    return document.visibilityState!=='hidden'
+      && audio.paused
+      && !videoAktif
+      && !sedangMengetik
+      && !document.querySelector('dialog[open]')
+      && Date.now()-terakhirInteraksi>=8000;
+  };
+
+  const cobaTerapkan=()=>{
+    if(!updateTertunda||document.hidden)return;
+    clearTimeout(timerUpdate);
+    if(!amanDiterapkan()){
+      timerUpdate=setTimeout(cobaTerapkan,4000);
+      return;
+    }
+    timerUpdate=setTimeout(()=>{
+      if(amanDiterapkan())location.reload();
+      else cobaTerapkan();
+    },900);
+  };
+
+  const catatInteraksi=()=>{
+    terakhirInteraksi=Date.now();
+    if(updateTertunda)cobaTerapkan();
+  };
+  ['pointerdown','touchstart','keydown'].forEach(event=>
+    document.addEventListener(event,catatInteraksi,{capture:true,passive:true})
+  );
+
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(!lama){lama=true;return} // pemasangan pertama, bukan pembaruan
-    if($('versiBaru'))return;
-    const d=Object.assign(elemen('dialog'),{id:'versiBaru'});
-    d.append(elemen('b','','A new version is here'),elemen('p','','Reload to use the update.'),btn('Update now','Update app',()=>location.reload(),'utama'),btn('Later','Later',()=>d.remove()));
-    document.body.append(d); d.showModal();
+    if(!lama){lama=navigator.serviceWorker.controller;return}
+    lama=navigator.serviceWorker.controller;
+    updateTertunda=true;
+    cobaTerapkan();
   });
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})});
+
+  ['pause','ended'].forEach(event=>audio.addEventListener(event,cobaTerapkan));
+  document.addEventListener('focusout',()=>setTimeout(cobaTerapkan,0),true);
+  document.addEventListener('close',()=>setTimeout(cobaTerapkan,0),true);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){
+      navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{});
+      cobaTerapkan();
+    }
+  });
+  window.addEventListener('online',()=>navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{}));
+  window.addEventListener('focus',cobaTerapkan);
 }
 
 // ---- versi app dan panduan agar musik tidak berhenti ----

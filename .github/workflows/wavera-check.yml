@@ -58,7 +58,7 @@ jobs:
           if (!/'wavera\.css(\?v=\d+)?'/.test(sw) || !/'wavera-motion\.css(\?v=\d+)?'/.test(sw)) {
             throw new Error('WAVERA theme is missing from the service-worker precache list');
           }
-          if (!sw.includes("const C='wavera-v158'")) {
+          if (!sw.includes("const C='wavera-v159'")) {
             throw new Error('Service-worker cache version must be bumped when cached assets change');
           }
           if (!html.includes('native-edge.css?v=158') || !sw.includes('native-edge.css?v=158')) {
