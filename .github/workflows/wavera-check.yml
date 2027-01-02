@@ -51,10 +51,10 @@ jobs:
           for (const file of required) {
             if (!fs.existsSync(file)) throw new Error('Missing stylesheet: ' + file);
           }
-          if (!html.includes('href="wavera.css"') || !html.includes('href="wavera-motion.css"')) {
+          if (!/href="wavera\.css(\?v=\d+)?"/.test(html) || !/href="wavera-motion\.css(\?v=\d+)?"/.test(html)) {
             throw new Error('WAVERA theme is not linked from index.html');
           }
-          if (!sw.includes("'wavera.css'") || !sw.includes("'wavera-motion.css'")) {
+          if (!/'wavera\.css(\?v=\d+)?'/.test(sw) || !/'wavera-motion\.css(\?v=\d+)?'/.test(sw)) {
             throw new Error('WAVERA theme is missing from the service-worker precache list');
           }
           if (!sw.includes("const C='wavera-v157'")) {
@@ -76,7 +76,7 @@ jobs:
           if (!gestures.includes('const AMBANG_GESER=10, DOMINASI_GESER=1.18') || !gestures.includes("e.type==='touchcancel'")) {
             throw new Error('WAVERA mobile gesture handling is missing');
           }
-          if (!cutube.includes('Ruang untuk video musikmu.')) {
+          if (!cutube.includes('A space for your music videos.')) {
             throw new Error('CuTube concise empty-state title is missing');
           }
           const motion = fs.readFileSync('wavera-motion.css', 'utf8');
