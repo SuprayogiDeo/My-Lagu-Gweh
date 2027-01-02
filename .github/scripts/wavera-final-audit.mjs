@@ -80,6 +80,10 @@ assert(precache.includes('app.js?v=' + appScriptVersion), 'Versioned application
 const cutubeScriptVersion = html.match(/<script[^>]*cutube[.]js[?]v=([0-9]+)/i)?.[1] || '';
 assert(cutubeScriptVersion, 'CuTube script must use an explicit cache-busting version');
 assert(precache.includes('cutube.js?v=' + cutubeScriptVersion), 'Versioned CuTube script is missing from the PWA precache');
+const nativeScriptVersion = html.match(/<script\\b[^>]*\\bsrc=["']native\\.js\\?v=(\\d+)["']/i)?.[1] || '';
+assert(nativeScriptVersion && precache.includes('native.js?v=' + nativeScriptVersion), 'Versioned native adapter is missing from the PWA precache');
+const edgeStylesheetVersion = html.match(/href=["']native-edge\\.css\\?v=(\\d+)["']/i)?.[1] || '';
+assert(edgeStylesheetVersion && precache.includes('native-edge.css?v=' + edgeStylesheetVersion), 'Versioned Android edge-to-edge stylesheet is missing from the PWA precache');
 assert(cutube.includes('const thumbnailSources=video=>') && cutube.includes('https://i.ytimg.com/vi/'), 'CuTube must use YouTube thumbnails as its primary image source');
 assert(cutube.includes('driveThumbnail(video.gdrive_id)') && cutube.includes('const setThumbnail='), 'CuTube must retain Google Drive thumbnail fallback handling');
 assert(cutube.includes('setThumbnail(featureImage,featuredSong') && cutube.includes('setThumbnail(img,song') && cutube.includes('setThumbnail(image,item)'), 'All CuTube thumbnail surfaces must use the fallback loader');
@@ -92,7 +96,7 @@ for (const file of precache.filter(file => file !== './')) {
 for (const file of [
   'app.js', 'animasi.js', 'tampilan.js', 'playlist.js', 'jelajah.js', 'cutube.js',
   'tampilan.css', 'playlist.css', 'jelajah.css', 'cutube.css', 'wavera.css',
-  'wavera-motion.css', 'manifest.json', 'bank.json', 'icon-192.png', 'icon-512.png'
+  'wavera-motion.css', 'native-edge.css', 'native.js', 'manifest.json', 'bank.json', 'icon-192.png', 'icon-512.png'
 ]) assert(precachePaths.includes(file), 'Required runtime asset is not precached: ' + file);
 
 for (const icon of manifest.icons || []) {
@@ -151,7 +155,7 @@ for (const [index, song] of bank.entries()) {
 
 const cssFiles = [
   'tampilan.css', 'playlist.css', 'jelajah.css',
-  'cutube.css', 'wavera.css', 'wavera-motion.css'
+  'cutube.css', 'wavera.css', 'wavera-motion.css', 'native-edge.css'
 ];
 for (const file of cssFiles) {
   const css = read(file);
