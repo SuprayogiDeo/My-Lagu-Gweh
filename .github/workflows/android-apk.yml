@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'feat/android-edge-to-edge-player']
-    paths: ['android-app/**', 'index.html', 'native.js', 'native-edge.css', 'cutube.js', '.github/workflows/android-apk.yml']
+    paths: ['android-app/**', 'index.html', 'native.js', 'native-edge.css', 'cutube.js', 'sw.js', '.github/workflows/android-apk.yml']
 permissions:
   contents: write
 jobs:
@@ -11,6 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate web and native integration
+        run: |
+          node --check native.js
+          node --check cutube.js
+          python -m json.tool android-app/capacitor.config.json >/dev/null
+          test -s native-edge.css
+          grep -q 'native-edge.css?v=158' index.html
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
