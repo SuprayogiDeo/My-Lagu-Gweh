@@ -80,9 +80,9 @@ assert(precache.includes('app.js?v=' + appScriptVersion), 'Versioned application
 const cutubeScriptVersion = html.match(/<script[^>]*cutube[.]js[?]v=([0-9]+)/i)?.[1] || '';
 assert(cutubeScriptVersion, 'CuTube script must use an explicit cache-busting version');
 assert(precache.includes('cutube.js?v=' + cutubeScriptVersion), 'Versioned CuTube script is missing from the PWA precache');
-const nativeScriptVersion = html.match(/<script\\b[^>]*\\bsrc=["']native\\.js\\?v=(\\d+)["']/i)?.[1] || '';
+const nativeScriptVersion = html.match(/<script\b[^>]*\bsrc=["']native\.js\?v=(\d+)["']/i)?.[1] || '';
 assert(nativeScriptVersion && precache.includes('native.js?v=' + nativeScriptVersion), 'Versioned native adapter is missing from the PWA precache');
-const edgeStylesheetVersion = html.match(/href=["']native-edge\\.css\\?v=(\\d+)["']/i)?.[1] || '';
+const edgeStylesheetVersion = html.match(/href=["']native-edge\.css\?v=(\d+)["']/i)?.[1] || '';
 assert(edgeStylesheetVersion && precache.includes('native-edge.css?v=' + edgeStylesheetVersion), 'Versioned Android edge-to-edge stylesheet is missing from the PWA precache');
 assert(cutube.includes('const thumbnailSources=video=>') && cutube.includes('https://i.ytimg.com/vi/'), 'CuTube must use YouTube thumbnails as its primary image source');
 assert(cutube.includes('driveThumbnail(video.gdrive_id)') && cutube.includes('const setThumbnail='), 'CuTube must retain Google Drive thumbnail fallback handling');
