@@ -43,12 +43,20 @@ jobs:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
           PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE" ]; then echo "::error::Secret ANDROID_KEYSTORE belum diisi"; exit 1; fi
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/wavera.jks"
           chmod +x gradlew
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Secret ANDROID_KEYSTORE belum diisi: hanya membuat APK percobaan (tidak diterbitkan)"
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/WAVERA-percobaan.apk"
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/wavera.jks"
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file="$RUNNER_TEMP/wavera.jks" -Pandroid.injected.signing.store.password="$PASS" -Pandroid.injected.signing.key.alias=wavera -Pandroid.injected.signing.key.password="$PASS"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/WAVERA.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: '*.apk' }
       - name: Publish APK
+        if: hashFiles('WAVERA.apk') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "android-${{ github.run_number }}" WAVERA.apk --title "WAVERA Android ${{ github.run_number }}" --notes "Android app"
