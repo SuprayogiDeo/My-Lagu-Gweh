@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.suprayogideo.wavera",
+  "appName": "WAVERA",
+  "webDir": "www",
+  "backgroundColor": "#080b16",
+  "server": {
+    "url": "https://suprayogideo.github.io/My-Lagu-Gweh/",
+    "errorPath": "index.html"
+  }
+}

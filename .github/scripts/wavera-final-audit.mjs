@@ -63,7 +63,7 @@ for (const ref of localRefs) {
 const jsOrder = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1].split(/[?#]/)[0]);
 assert.deepEqual(
   jsOrder,
-  ['app.js', 'animasi.js', 'tampilan.js', 'playlist.js', 'jelajah.js', 'cutube.js', 'akun.js', 'bareng.js', 'sambung.js'],
+  ['native.js', 'app.js', 'animasi.js', 'tampilan.js', 'playlist.js', 'jelajah.js', 'cutube.js', 'akun.js', 'bareng.js', 'sambung.js'],
   'Application script load order changed unexpectedly'
 );
 
