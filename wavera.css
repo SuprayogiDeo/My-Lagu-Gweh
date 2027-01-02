@@ -558,3 +558,31 @@ dialog#profil[open]{background:radial-gradient(120% 55% at 15% 0,var(--p1),trans
 #profil .pf-pilih .pf-teks{min-width:0}
 #profil .pf-pilih .pf-teks small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #profil .pf-pilih .sampul{width:44px;height:44px;flex:none;border-radius:8px;object-fit:cover}
+
+/* remote antar perangkat */
+body.jadiRemote footer:not(.penuh){visibility:hidden}
+#sambung{position:fixed;left:12px;right:12px;max-width:620px;margin:0 auto;z-index:30;display:flex;align-items:center;gap:4px;padding:8px 8px 8px 10px;border-radius:22px;background:#1a2040f2;border:1px solid #8274f366;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#sambung[hidden]{display:none}
+#sambung button{background:none;padding:0;color:#fff;flex:none;width:44px;height:44px;font-size:22px;display:grid;place-items:center}
+#sambung .sb-buka{flex:1;width:auto;min-width:0;height:auto;display:flex;align-items:center;gap:12px;font-size:1rem;text-align:left}
+#sambung .sampul{width:50px;height:50px;border-radius:10px;flex:none;object-fit:cover}
+.sb-teks{min-width:0}
+.sb-teks b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-di{display:flex;align-items:center;gap:6px;color:#b9b2ff;font-size:.8rem;font-weight:700}
+dialog#sambungLembar{width:min(420px,100%);max-width:100%;max-height:100%;margin:auto auto 0;border:0;border-radius:28px 28px 0 0;padding:20px 28px calc(20px + env(safe-area-inset-bottom));background:#221a38;color:#f4f5fa;text-align:center}
+#sambungLembar[open]{animation:gb-geser .25s ease}
+#sambungLembar .sampul{width:min(280px,70vw);height:auto;aspect-ratio:1;border-radius:18px;object-fit:cover}
+#sambungLembar h2{margin:16px 0 0;font-size:1.4rem}
+#sambungLembar p{margin:4px 0 14px;color:#c9c3e0}
+#sambungLembar input{width:100%;accent-color:#fff}
+#sambungLembar button{background:none;color:inherit;padding:0}
+.sb-kendali{display:flex;justify-content:center;align-items:center;gap:40px;margin:10px 0 18px}
+#sambungLembar .sb-kendali button{width:56px;height:56px;font-size:34px;display:grid;place-items:center}
+#sambungLembar .sb-kendali .sb-utama{width:74px;height:74px;border-radius:50%;background:#fff;color:#1a1430}
+#sambungLembar .sb-di{justify-content:center;font-size:.95rem}
+#sambungLembar .sb-sini{display:block;width:100%;min-height:48px;margin-top:14px;border-radius:24px;background:#ffffff1c;font-weight:700}
+#sambungLembar .sb-tutup{display:block;margin:6px auto 0;min-height:44px;color:#c9c3e0}
+@media (prefers-reduced-motion:reduce){#sambungLembar[open]{animation:none}}
+#sambungLembar .sampul{display:block;margin:0 auto}
+#sambungLembar .sb-sini,#sambungLembar .sb-tutup{text-align:center;justify-content:center}
+#sambungLembar .sb-tutup{width:100%}
