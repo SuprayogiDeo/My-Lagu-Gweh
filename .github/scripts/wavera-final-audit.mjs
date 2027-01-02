@@ -10,6 +10,7 @@ const manifest = JSON.parse(read('manifest.json'));
 const bank = JSON.parse(read('bank.json'));
 const sw = read('sw.js');
 const app = read('app.js');
+assert(app.includes('let lama=navigator.serviceWorker.controller, updateTertunda=false') && app.includes('Date.now()-terakhirInteraksi>=8000') && app.includes("audio.addEventListener('pause',cobaTerapkan)") && !app.includes('Reload to use the update.'), 'Web updates must apply automatically without interrupting active media or user input');
 const player = read('tampilan.js');
 const jelajah = read('jelajah.js');
 const motion = read('wavera-motion.css');
