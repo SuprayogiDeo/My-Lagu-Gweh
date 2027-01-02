@@ -108,7 +108,7 @@ async function pulihkan(){
     await cekCache();
     posisiUlang=audio.currentTime||posisiUlang;
     // sinyal hilang sebentar: tunggu dulu. Layar mati: jangan menunggu, sistem bisa menghentikan app
-    if(!bisa(s)&&!navigator.onLine&&!document.hidden){kabarLuring();await sinyalKembali(10000)}
+    if(!bisa(s)&&!navigator.onLine&&!document.hidden){kabarLuring();await sinyalKembali(15000)}
     if(cur!==s.id)return; // pengguna sudah memilih lagu lain
     if((bisa(s)||navigator.onLine)&&percobaan<3){
       percobaan++; audio.load(); audio.play().catch(()=>{});
