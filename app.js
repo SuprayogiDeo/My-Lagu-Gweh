@@ -86,22 +86,47 @@ async function unduhDaftar(daftar){
 addEventListener('online',()=>bankSongs.length?unduhSemua():start());
 
 // lagu tidak bisa diputar: lanjut ke lagu berikutnya yang tersedia offline
+let menungguSinyal=false, sedangPulih=false;
 function lompat(){
   const i=order.indexOf(jangkar), urut=[...order.slice(i+1),...order.slice(0,Math.max(i,0))];
-  const id=urut.find(x=>bisa(allSongs().find(s=>s.id===x)));
-  if(id!==undefined)return play(id);
-  audio.pause(); $('kini').textContent='No internet and no offline songs yet';
+  let id=urut.find(x=>bisa(allSongs().find(s=>s.id===x)));
+  if(id===undefined){ // antrean ini tidak ada yang diunduh: pakai semua lagu yang diunduh
+    const ada=allSongs().filter(bisa).map(s=>s.id).filter(x=>x!==cur);
+    if(ada.length){queue=ada;cur=id=ada[Math.random()*ada.length|0];susun()}
+  }
+  kabarLuring();
+  if(id!==undefined){menungguSinyal=false;return play(id)}
+  menungguSinyal=true; audio.pause(); $('kini').textContent='No internet and no offline songs yet';
 }
 // koneksi putus di tengah lagu
+const sinyalKembali=ms=>new Promise(ok=>{if(navigator.onLine)return ok(true);const selesai=v=>{clearTimeout(t);removeEventListener('online',ya);ok(v)},ya=()=>selesai(true),t=setTimeout(selesai,ms,false);addEventListener('online',ya)});
 async function pulihkan(){
   clearTimeout(tunggu);
-  const s=allSongs().find(x=>x.id===cur); if(!s)return;
-  await cekCache();
-  if((bisa(s)||navigator.onLine)&&percobaan<2){
-    percobaan++; posisiUlang=audio.currentTime||posisiUlang;
-    audio.load(); audio.play().catch(()=>{});
-  }else if(audio.error||!navigator.onLine||bisa(s))lompat();
+  const s=allSongs().find(x=>x.id===cur); if(!s||sedangPulih)return;
+  sedangPulih=true;
+  try{
+    await cekCache();
+    posisiUlang=audio.currentTime||posisiUlang;
+    // sinyal hilang sebentar: tunggu dulu. Layar mati: jangan menunggu, sistem bisa menghentikan app
+    if(!bisa(s)&&!navigator.onLine&&!document.hidden){kabarLuring();await sinyalKembali(10000)}
+    if(cur!==s.id)return; // pengguna sudah memilih lagu lain
+    if((bisa(s)||navigator.onLine)&&percobaan<3){
+      percobaan++; audio.load(); audio.play().catch(()=>{});
+    }else if(audio.error||!navigator.onLine||bisa(s))lompat();
+  }finally{sedangPulih=false}
 }
+// keterangan mode offline
+function kabarLuring(){
+  let p=$('luring');
+  if(!p){p=Object.assign(document.createElement('div'),{id:'luring',role:'status'});document.body.append(p)}
+  p.hidden=navigator.onLine;
+  if(!navigator.onLine)p.textContent=allSongs().some(bisa)?'You\u2019re offline \u00b7 downloaded songs only':'You\u2019re offline';
+}
+addEventListener('offline',kabarLuring);
+addEventListener('online',()=>{
+  kabarLuring(); percobaan=0;
+  if(menungguSinyal){menungguSinyal=false;if(cur!==null)play(cur,true)} // lanjut sendiri
+});
 async function load(){
   songs=await req(store('songs').getAll());
   lists=await req(store('lists').getAll());
@@ -569,6 +594,7 @@ function muat(s){
 function play(id,dariAntre){
   const s=allSongs().find(x=>x.id===id); if(!s)return;
   cur=id; if(!dariAntre)jangkar=id; clearTimeout(tunggu); percobaan=0; posisiUlang=0;
+  menungguSinyal=false;
   if(!navigator.onLine&&!bisa(s))return lompat();
   muat(s); audio.play().catch(e=>{if(e.name!=='AbortError')catat(e.name)});
   terhitung=false; const n=riwayat.indexOf(id); if(n>=0)riwayat.splice(n,1); riwayat.unshift(id); riwayat.length=Math.min(riwayat.length,20); tulis('riwayat',riwayat);
@@ -702,7 +728,7 @@ $('ulang').onclick=()=>{repeat=(repeat+1)%3;labelUlang();ingat()};
 addEventListener('online',render); addEventListener('offline',render);
 audio.onerror=pulihkan;
 audio.onwaiting=()=>{clearTimeout(tunggu);tunggu=setTimeout(()=>{if(!audio.paused)pulihkan()},!navigator.onLine||bisa(allSongs().find(x=>x.id===cur))?8000:20000)};
-audio.onplaying=()=>{clearTimeout(tunggu);isiTakHingga();pramuat().catch(()=>{})};
+audio.onplaying=()=>{clearTimeout(tunggu);percobaan=0;isiTakHingga();pramuat().catch(()=>{})};
 audio.addEventListener('error',()=>catat('error '+audio.error?.code));
 audio.onloadedmetadata=()=>{if(posisiUlang){audio.currentTime=Math.min(posisiUlang,durasiEfektif());posisiUlang=0}};
 audio.onplay=()=>$('play').textContent='⏸\uFE0E';

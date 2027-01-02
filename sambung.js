@@ -14,13 +14,17 @@
   // perangkat lain dianggap aktif selama masih berkabar (jeda: 10 menit)
   const segar=()=>!!jauh&&jauh.id!==ID&&navigator.onLine&&Date.now()-jauh.t<(jauh.main?90000:600000);
   const remote=()=>segar()&&audio.paused;
+  // hanya ketukan pengguna yang diteruskan; lanjut otomatis ke lagu berikutnya tetap di perangkat ini
+  const diketuk=()=>!audio.ended&&!!navigator.userActivation?.isActive;
+  let mulai=0; // kapan pengguna terakhir memulai pemutaran di sini
+  audio.addEventListener('play',()=>{if(navigator.userActivation?.isActive)mulai=Date.now()});
   const posisi=()=>Math.min((jauh.pos||0)+(jauh.main?(Date.now()-jauh.t)/1000:0),jauh.dur||1e9);
 
   function kabarkan(){
     if(!uid||cur===null)return;
     const s=allSongs().find(x=>x.id===cur); if(!s)return;
     jauh={id:ID,nama:NAMA,jenis:JENIS,lagu:String(s.id),judul:s.title,artis:s.artist||'',main:!audio.paused,
-      pos:audio.currentTime||0,dur:durasiEfektif()||0,antre:queue.slice(0,100).map(String),t:Date.now()};
+      mulai,pos:audio.currentTime||0,dur:durasiEfektif()||0,antre:queue.slice(0,100).map(String),t:Date.now()};
     kirim('putar',jauh); gambar();
   }
   audio.addEventListener('playing',kabarkan);
@@ -32,6 +36,7 @@
     if(aksi==='toggle'){jauh={...jauh,pos:posisi(),main:!jauh.main,t:Date.now()};gambar()} // tombol langsung berubah
   };
   function jalankan(p){
+    if(p.aksi==='toggle'||p.aksi==='putar')mulai=Date.now();
     if(p.aksi==='toggle')toggleAsli();
     else if(p.aksi==='next')stepAsli(1);
     else if(p.aksi==='prev')stepAsli(-1);
@@ -42,11 +47,11 @@
   // saat jadi remote, tombol dan pilihan lagu mengatur perangkat yang sedang memutar
   play=function(id,...a){
     const s=allSongs().find(x=>x.id===id);
-    if(remote()&&s?.isBank){perintah('putar',{lagu:id,antre:queue.slice(0,100).map(String)});return pesan('Playing on '+jauh.nama)}
+    if(s?.isBank&&diketuk()&&remote()){perintah('putar',{lagu:id,antre:queue.slice(0,100).map(String)});return pesan('Playing on '+jauh.nama)}
     return playAsli(id,...a);
   };
-  toggle=function(...a){return remote()?perintah('toggle'):toggleAsli(...a)};
-  step=function(d,...a){return remote()?perintah(d<0?'prev':'next'):stepAsli(d,...a)};
+  toggle=function(...a){return diketuk()&&remote()?perintah('toggle'):toggleAsli(...a)};
+  step=function(d,...a){return diketuk()&&remote()?perintah(d<0?'prev':'next'):stepAsli(d,...a)};
   $('play').onclick=()=>toggle(); $('next').onclick=()=>step(1); $('prev').onclick=()=>step(-1);
 
   function pindahkeSini(){
@@ -105,7 +110,7 @@
     lepas.push(fb().fs.onSnapshot(dok('putar'),d=>{
       if(!d.exists()||d.metadata?.hasPendingWrites)return;
       jauh=d.data();
-      if(jauh.id!==ID&&jauh.main&&Date.now()-jauh.t<15000&&!audio.paused)audio.pause(); // satu suara saja
+      if(jauh.id!==ID&&jauh.main&&Date.now()-jauh.t<15000&&!audio.paused&&(jauh.mulai||0)>mulai)audio.pause(); // satu suara saja
       gambar();
     },e=>console.warn('sambung',e)));
     lepas.push(fb().fs.onSnapshot(dok('perintah'),d=>{

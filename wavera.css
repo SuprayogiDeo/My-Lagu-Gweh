@@ -586,3 +586,6 @@ dialog#sambungLembar{width:min(420px,100%);max-width:100%;max-height:100%;margin
 #sambungLembar .sampul{display:block;margin:0 auto}
 #sambungLembar .sb-sini,#sambungLembar .sb-tutup{text-align:center;justify-content:center}
 #sambungLembar .sb-tutup{width:100%}
+
+#luring{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:60;padding:7px 14px;border-radius:20px;background:#2a2f52f2;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;pointer-events:none}
+#luring[hidden]{display:none}
