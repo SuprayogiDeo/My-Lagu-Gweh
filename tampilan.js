@@ -20,7 +20,13 @@ function statusPutar(status){
 statusPutar(cur===null?'idle':audio.paused?'paused':'playing');
 audio.addEventListener('play',()=>statusPutar('loading'));
 audio.addEventListener('waiting',()=>{if(!audio.paused)statusPutar('buffering')});
-audio.addEventListener('stalled',()=>{if(!audio.paused)statusPutar('buffering')});
+audio.addEventListener('stalled',()=>{if(!audio.paused&&audio.readyState<3)statusPutar('buffering')});
+// 'stalled' bisa muncul saat lagu masih jalan dari cadangan: kalau waktunya bergerak, berarti sedang diputar
+let detikTadi=0;
+audio.addEventListener('timeupdate',()=>{
+  if(tombolPutar.classList.contains('memuat')&&!audio.paused&&audio.readyState>=3&&audio.currentTime>detikTadi)statusPutar('playing');
+  detikTadi=audio.currentTime;
+});
 audio.addEventListener('playing',()=>statusPutar('playing'));
 audio.addEventListener('pause',()=>statusPutar(cur===null?'idle':'paused'));
 audio.addEventListener('ended',()=>{if(audio.paused)statusPutar('ended')});

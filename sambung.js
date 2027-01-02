@@ -6,7 +6,7 @@
   const JENIS=/iPhone|iPad|Android/.test(UA)?'hp':'pc';
   if(NAMA==='Android')navigator.userAgentData?.getHighEntropyValues(['model']).then(d=>{if(d.model&&d.model!=='K')NAMA=d.model}).catch(()=>{});
   const playAsli=play, toggleAsli=toggle, stepAsli=step;
-  let uid=null, lepas=[], jauh=null, terakhirPerintah=null;
+  let uid=null, lepas=[], jauh=null, terakhirPerintah=null, antrean=[];
   const fb=()=>window.akun?.fb();
   const dok=n=>fb().fs.doc(fb().db,'users',uid,'data',n);
   const kirim=(n,isi)=>fb().fs.setDoc(dok(n),isi).catch(e=>console.warn('sambung',e));
@@ -32,7 +32,9 @@
   setInterval(()=>{if(!audio.paused)kabarkan()},20000);
 
   const perintah=(aksi,lebih={})=>{
-    kirim('perintah',{ke:jauh.id,aksi,...lebih,n:Date.now()});
+    const n=Math.max(Date.now(),(antrean.at(-1)?.n||0)+1);
+    antrean=[...antrean.filter(x=>n-x.n<10000),{ke:jauh.id,aksi,...lebih,n}].slice(-5);
+    kirim('perintah',{daftar:antrean});
     if(aksi==='toggle'){jauh={...jauh,pos:posisi(),main:!jauh.main,t:Date.now()};gambar()} // tombol langsung berubah
   };
   function jalankan(p){
@@ -115,10 +117,11 @@
     },e=>console.warn('sambung',e)));
     lepas.push(fb().fs.onSnapshot(dok('perintah'),d=>{
       if(d.metadata?.hasPendingWrites)return;
-      const p=d.exists()?d.data():{n:0};
+      const semua=(d.exists()&&d.data().daftar)||[];
       // saat pertama mendengar, hanya perintah yang baru saja dikirim yang dijalankan
-      const baru=terakhirPerintah===null?Date.now()-p.n<10000:p.n!==terakhirPerintah;
-      terakhirPerintah=p.n; if(baru&&p.ke===ID)jalankan(p);
+      if(terakhirPerintah===null)terakhirPerintah=Date.now()-10000;
+      for(const p of semua)if(p.n>terakhirPerintah&&p.ke===ID)jalankan(p);
+      terakhirPerintah=Math.max(terakhirPerintah,...semua.map(p=>p.n));
     },e=>console.warn('sambung',e)));
   }
   setInterval(()=>{dengar();gambar()},1000);

@@ -89,14 +89,14 @@ addEventListener('online',()=>bankSongs.length?unduhSemua():start());
 let menungguSinyal=false, sedangPulih=false;
 function lompat(){
   const i=order.indexOf(jangkar), urut=[...order.slice(i+1),...order.slice(0,Math.max(i,0))];
-  let id=urut.find(x=>bisa(allSongs().find(s=>s.id===x)));
+  let id=urut.find(x=>siapMain(allSongs().find(s=>s.id===x)));
   if(id===undefined){ // antrean ini tidak ada yang diunduh: pakai semua lagu yang diunduh
     const ada=allSongs().filter(bisa).map(s=>s.id).filter(x=>x!==cur);
     if(ada.length){queue=ada;cur=id=ada[Math.random()*ada.length|0];susun()}
   }
   kabarLuring();
   if(id!==undefined){menungguSinyal=false;return play(id)}
-  menungguSinyal=true; audio.pause(); $('kini').textContent='No internet and no offline songs yet';
+  menungguSinyal=true; audio.pause(); window.statusPutar?.('paused'); $('kini').textContent='No internet and no offline songs yet';
 }
 // koneksi putus di tengah lagu
 const sinyalKembali=ms=>new Promise(ok=>{if(navigator.onLine)return ok(true);const selesai=v=>{clearTimeout(t);removeEventListener('online',ya);ok(v)},ya=()=>selesai(true),t=setTimeout(selesai,ms,false);addEventListener('online',ya)});
@@ -108,7 +108,7 @@ async function pulihkan(){
     await cekCache();
     posisiUlang=audio.currentTime||posisiUlang;
     // sinyal hilang sebentar: tunggu dulu. Layar mati: jangan menunggu, sistem bisa menghentikan app
-    if(!bisa(s)&&!navigator.onLine&&!document.hidden){kabarLuring();await sinyalKembali(15000)}
+    if(!siapMain(s)&&!navigator.onLine&&!document.hidden){kabarLuring();window.statusPutar?.('buffering');await sinyalKembali(15000)}
     if(cur!==s.id)return; // pengguna sudah memilih lagu lain
     if((bisa(s)||navigator.onLine)&&percobaan<3){
       percobaan++; audio.load(); audio.play().catch(()=>{});
@@ -123,6 +123,7 @@ function kabarLuring(){
   if(!navigator.onLine)p.textContent=allSongs().some(bisa)?'You\u2019re offline \u00b7 downloaded songs only':'You\u2019re offline';
 }
 addEventListener('offline',kabarLuring);
+setTimeout(()=>$('kerangka')?.remove(),10000);
 addEventListener('online',()=>{
   kabarLuring(); percobaan=0;
   if(menungguSinyal){menungguSinyal=false;if(cur!==null)play(cur,true)} // lanjut sendiri
@@ -136,6 +137,7 @@ async function load(){
     await req(store('lists','readwrite').put(l));
   }
   render();
+  $('kerangka')?.remove();
 }
 const current=()=>lists.find(l=>l.id===view);
 // cari & urutkan di daftar lagu dan playlist
@@ -514,7 +516,8 @@ function susun(){
   else order=queue.includes(cur)?[cur,...kocok(queue.filter(i=>i!==cur))]:kocok([...queue]);
 }
 // lagu berikutnya disiapkan di memori supaya pergantian tanpa jeda saat layar mati
-let siap={}, sedangSiap=false;
+let sedangSiap=false;
+const cadangan=new Map(), siapMain=s=>!!s&&(bisa(s)||cadangan.has(s.id));
 // ∞ Lanjut: antrean diisi dari sekarang (bukan setelah habis), supaya lagu berikutnya
 // terlihat di antrean dan sudah diunduh sebelum layar mati / keluar dari app
 const otomatis=new Set();
@@ -571,21 +574,25 @@ async function pramuat(){
   if(sedangSiap)return; sedangSiap=true;
   try{await siapkanBerikut()}finally{sedangSiap=false}
 }
+const bolehCadang=()=>{const c=navigator.connection;return !(c&&(c.saveData||c.type==='cellular'))}; // iPhone tidak memberi tahu jenis jaringan
 async function siapkanBerikut(){
-  const i=order.indexOf(jangkar), id=antre[0]??order[i+1]??order[0];
-  if(repeat===2||id===cur||id===siap.id)return;
-  const s=allSongs().find(x=>x.id===id); if(!s?.isBank||!('caches' in window))return;
-  const r=await (await caches.open(M)).match(s.url,{ignoreVary:true})||(navigator.onLine?await fetch(s.url):null); if(r?.status!==200)return;
-  const b=await r.blob();
-  URL.revokeObjectURL(siap.url);
-  siap={id,url:URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))};
+  if(repeat===2||!('caches' in window))return;
+  const i=order.indexOf(jangkar), urut=[...new Set([...antre,...order.slice(i+1),...order.slice(0,3)])].filter(x=>x!==cur);
+  const mau=urut.slice(0,bolehCadang()?3:1);
+  for(const [id,u] of cadangan)if(id!==cur&&!mau.includes(id)){URL.revokeObjectURL(u);cadangan.delete(id)}
+  for(const id of mau){
+    const s=allSongs().find(x=>x.id===id); if(!s?.isBank||cadangan.has(id))continue;
+    const r=await (await caches.open(M)).match(s.url,{ignoreVary:true})||(navigator.onLine?await fetch(s.url):null); if(r?.status!==200)continue;
+    const b=await r.blob();
+    cadangan.set(id,URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})));
+  }
 }
 // catat penyebab kalau pemutaran gagal, ditampilkan saat app dibuka lagi
 const catat=sebab=>tulis('gagal',{sebab,lagu:allSongs().find(x=>x.id===cur)?.title});
 document.addEventListener('visibilitychange',()=>{const g=!document.hidden&&baca('gagal');if(g){pesan('Couldn\'t play '+g.lagu+' ('+g.sebab+')');tulis('gagal',null)}});
 function muat(s){
   URL.revokeObjectURL(url);
-  if(s.isBank&&siap.id===s.id){url=siap.url;siap={};audio.src=url}
+  if(s.isBank&&cadangan.has(s.id))audio.src=cadangan.get(s.id);
   else if(s.isBank)audio.src=s.url;
   else{url=URL.createObjectURL(s.file);audio.src=url}
   tampilKini();
@@ -595,7 +602,7 @@ function play(id,dariAntre){
   const s=allSongs().find(x=>x.id===id); if(!s)return;
   cur=id; if(!dariAntre)jangkar=id; clearTimeout(tunggu); percobaan=0; posisiUlang=0;
   menungguSinyal=false;
-  if(!navigator.onLine&&!bisa(s))return lompat();
+  if(!navigator.onLine&&!siapMain(s))return lompat();
   muat(s); audio.play().catch(e=>{if(e.name!=='AbortError')catat(e.name)});
   terhitung=false; const n=riwayat.indexOf(id); if(n>=0)riwayat.splice(n,1); riwayat.unshift(id); riwayat.length=Math.min(riwayat.length,20); tulis('riwayat',riwayat);
   ingat(); render(); siapkan();
@@ -626,14 +633,14 @@ async function hitungDurasi(){
 function step(d){
   if(window.cuTubeVideoActive?.())return;
   const ada=new Set(allSongs().map(s=>s.id)); order=order.filter(i=>ada.has(i)); if(!order.length)return;
-  while(d>0&&antre.length){const id=antre.shift();if(allSongs().some(s=>s.id===id&&(navigator.onLine||bisa(s))))return play(id,true)}
+  while(d>0&&antre.length){const id=antre.shift();if(allSongs().some(s=>s.id===id&&(navigator.onLine||siapMain(s))))return play(id,true)}
   if(d<0&&cur!==jangkar)return play(jangkar);
   let i=order.indexOf(jangkar)+d;
   if(shuffle&&i>=order.length){kocok(order);if(order.length>1&&order[0]===jangkar)order.push(order.shift());i=0}
   const n=order.length;
   for(let k=0;k<n;k++){
     const id=order[((i+d*k)%n+n)%n];
-    if(navigator.onLine||bisa(allSongs().find(s=>s.id===id)))return play(id);
+    if(navigator.onLine||siapMain(allSongs().find(s=>s.id===id)))return play(id);
   }
   lompat();
 }
